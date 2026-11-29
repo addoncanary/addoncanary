@@ -1,0 +1,669 @@
+"""AddonCanary: run every operator of one add-on in two Blender versions and show what broke.
+
+    python src/addoncanary.py addons/storypencil-1.2.0.zip
+    python src/addoncanary.py addons/x.zip --versions 4.5 5.3 --timeout 30
+    python src/addoncanary.py addons/x.zip --old C:/b/4.5/blender.exe --new C:/b/5.3/blender.exe
+
+Portable Blender builds are looked up in blender/blender-<version>*-windows-x64/ (or -linux-x64/);
+another folder: --blender-dir DIR or the ADDONCANARY_BLENDER_DIR environment variable.
+
+Per version:
+  1. listing: install the add-on in a fresh Blender, list its operators (poll, kind, danger);
+  2. standard pass: every operator in its own Blender process on a cube scene, trying object
+     modes until poll() passes (dangerous and dialog-only operators are not run);
+  3. recipe pass (if recipes/<add-on id>.py exists): a chain of steps in one Blender with a
+     window; after a crash Blender is restarted and the chain goes on without the crashed step.
+Then both versions are compared; the report goes to the console and to reports/<id>-<date>.md/.json.
+With --expect FILE the result is also checked against a hand-made table (see tests/expected/).
+"""
+import sys
+
+if sys.version_info < (3, 11):
+    sys.exit(f"AddonCanary needs Python 3.11 or newer (this is {sys.version.split()[0]}).")
+
+import argparse  # noqa: E402
+import datetime  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import re  # noqa: E402
+import time  # noqa: E402
+import tomllib  # noqa: E402
+import zipfile  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import run as runner  # noqa: E402
+from run import (ROOT, TOOL_VERSION, SetupError, check_addon, find_blender, last_step,  # noqa: E402
+                 parse_log, run_once, scrub)
+
+# --- statuses ----------------------------------------------------------------
+GROUP = {  # status -> ok / fail / crash / warn
+    "OK": "ok",
+    "ERROR": "fail", "CONSOLE_ERROR": "fail", "MISSING": "fail", "RECIPE_ERROR": "warn",
+    "CRASH": "crash", "TIMEOUT": "crash",
+}
+ICON = {"ok": "✅", "fail": "❌", "crash": "💥", "warn": "⚠️"}
+WHY = {  # plain words for ⚠️ and errors
+    "POLL_FAILED": "poll() did not pass in any mode/area",
+    "NO_AREA": "needed editor area is missing",
+    "NOT_FINISHED": "needs a dialog (did nothing with default values)",
+    "NEEDS_INPUT": "needs a dialog or the mouse (invoke/modal only)",
+    "SKIPPED_DANGER": "skipped as dangerous",
+    "SKIPPED": "recipe condition not met",
+    "NOT_RUN": "did not get to the operator",
+    "NOT_TESTED": "not tested",
+    "RECIPE_ERROR": "recipe error (our side)",
+    "MISSING": "operator is gone in this version",
+    "CONSOLE_ERROR": "returned OK, but Python errors in the console",
+    "TIMEOUT": "Blender hung (killed by time limit)",
+    "CRASH": "Blender crashed",
+}
+# when one operator is tested by several recipe steps, the worst one counts
+SEVERITY = ["CRASH", "TIMEOUT", "ERROR", "CONSOLE_ERROR", "MISSING", "OK", "NOT_FINISHED",
+            "POLL_FAILED", "NO_AREA", "NEEDS_INPUT", "SKIPPED_DANGER", "RECIPE_ERROR",
+            "SKIPPED", "NOT_RUN", "NOT_TESTED"]
+
+
+def group(status):
+    return GROUP.get(status, "warn")
+
+
+def icon(status):
+    return ICON[group(status)]
+
+
+def worst(results):
+    return min(results, key=lambda r: SEVERITY.index(r["status"]) if r["status"] in SEVERITY else 99)
+
+
+# --- error text -----------------------------------------------------------------
+FILE_LINE = re.compile(r'File "([^"]+)", line (\d+)')
+
+
+def short_error(detail, addon_dirs=("bl_ext", "addons", "extensions")):
+    """Last line of a traceback + the add-on's own file:line, e.g. "synchro.py:716"."""
+    if not detail:
+        return "", None
+    text = detail if isinstance(detail, str) else json.dumps(detail)
+    lines = [l.strip() for l in text.strip().splitlines() if l.strip()]
+    msg = next((l for l in reversed(lines) if not l.startswith(("File ", "Traceback", "^", "~", "Location:"))),
+               lines[-1] if lines else "")
+    where = None
+    for path, line in FILE_LINE.findall(text):
+        p = path.replace("\\", "/")
+        if any(f"/{d}/" in p for d in addon_dirs) or p.startswith("<"):
+            where = f"{os.path.basename(path)}:{line}"
+    if where is None:
+        hits = FILE_LINE.findall(text)
+        if hits:
+            where = f"{os.path.basename(hits[-1][0])}:{hits[-1][1]}"
+    msg = re.sub(r"^Error: Python: ", "", msg)
+    return msg[:300], where
+
+
+# --- add-on info ------------------------------------------------------------------
+def addon_info(path):
+    info = {"file": os.path.basename(path), "id": os.path.splitext(os.path.basename(path))[0],
+            "name": None, "version": None}
+    if path.lower().endswith(".zip"):
+        with zipfile.ZipFile(path) as z:
+            m = next((n for n in z.namelist() if n.endswith("blender_manifest.toml")), None)
+            if m:
+                man = tomllib.loads(z.read(m).decode("utf-8"))
+                info.update(id=man.get("id"), name=man.get("name"), version=man.get("version"))
+    return info
+
+
+def find_recipe(addon_id):
+    p = os.path.join(ROOT, "recipes", f"{addon_id}.py")
+    return p if os.path.exists(p) else None
+
+
+def recipe_flags(path):
+    """GUI / TEMPLATE constants of a recipe without importing it (it needs bpy)."""
+    src = open(path, encoding="utf-8").read()
+    gui = re.search(r"^GUI\s*=\s*(True|False)", src, re.M)
+    tpl = re.search(r"^TEMPLATE\s*=\s*['\"]([^'\"]+)['\"]", src, re.M)
+    return (gui.group(1) == "True") if gui else True, tpl.group(1) if tpl else None
+
+
+# --- passes ------------------------------------------------------------------------
+def say(msg):
+    print(msg, flush=True)
+
+
+def listing_pass(version, addon, out_root, timeout, gui=False):
+    s = run_once(version, addon, gui=gui, timeout=max(timeout, 60), out_root=out_root,
+                 label=f"{version}-list" + ("-gui" if gui else ""))
+    return s
+
+
+def std_result(s):
+    v = s["verdict"] or {"status": "NOT_RUN"}
+    rec = s.get("run_record") or {}
+    return {"status": v["status"], "detail": v.get("detail"), "stack": v.get("stack"),
+            "mode": rec.get("object_mode"), "area": rec.get("area"),
+            "seconds": s["seconds"], "dir": s["dir"], "during": v.get("during")}
+
+
+def say_result(oid, r, prefix="    "):
+    where = f" in {r.get('mode')}/{r.get('area') or '(no area)'}" if r.get("mode") else ""
+    say(f"{prefix}{icon(r['status'])} {oid:<45} {r['status']}{where}")
+
+
+def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, setup_ops=None):
+    """One Blender process per operator, cube scene, modes tried until poll() passes.
+
+    gui=True: with a window (for add-ons that register nothing in --background).
+    Then every operator whose poll() failed is tried once more after the add-on's own operators
+    that worked (they create the state it needs: an object, a preset). setup_ops: that list; the
+    new version gets the old version's list, so both run the same chain. Returns (results, setup_ops)."""
+    results = {}
+    for o in ops:
+        oid = o["id"]
+        if o.get("danger"):
+            results[oid] = {"status": "SKIPPED_DANGER", "detail": "; ".join(o["danger"])}
+        elif o.get("kind") in ("invoke-only", "modal"):
+            results[oid] = {"status": "NEEDS_INPUT", "detail": f"kind: {o.get('kind')}"}
+        else:
+            s = run_once(version, addon, gui=gui, op=oid, try_modes=True, settle=settle, timeout=timeout,
+                         out_root=out_root, label=f"{version}-std-{oid}")
+            results[oid] = std_result(s)
+        say_result(oid, results[oid])
+    if setup_ops is None:
+        setup_ops = [oid for oid, r in results.items() if r["status"] == "OK"]
+    retry = [oid for oid, r in results.items() if r["status"] == "POLL_FAILED"]
+    if retry and setup_ops:
+        say(f"  poll() failed: again after the add-on's own operators ({', '.join(setup_ops)}):")
+        for oid in retry:
+            chain = [x for x in setup_ops if x != oid]
+            if not chain:
+                continue
+            s = run_once(version, addon, gui=gui, op=oid, try_modes=True, settle=settle, timeout=timeout,
+                         out_root=out_root, label=f"{version}-std2-{oid}", probe_args=["--setup", ",".join(chain)])
+            r = std_result(s)
+            if r["status"] == "POLL_FAILED" or (r.get("during") or "").startswith("setup"):
+                # still no state for it, or a setup operator crashed: the first result stays
+                results[oid]["after_setup"] = r["status"] + (" during setup" if r["status"] != "POLL_FAILED" else "")
+                say(f"    {icon(results[oid]['status'])} {oid:<45} still {results[oid]['status']}"
+                    + ("" if r["status"] == "POLL_FAILED" else f" (setup {r['status']})"))
+                continue
+            r["setup"] = chain
+            results[oid] = r
+            say_result(oid, r)
+    return results, setup_ops
+
+
+def recipe_pass(version, addon, recipe, out_root, timeout):
+    """Run the recipe chain; restart after a crash/hang without the crashed step."""
+    gui, template = recipe_flags(recipe)
+    crashed = {}          # step id -> {"status", "detail", "stack", "attempt"}
+    attempts = []
+    for attempt in range(1, 30):
+        s = run_once(version, addon, gui=gui, template=template, timeout=600, idle_timeout=timeout,
+                     out_root=out_root, label=f"{version}-recipe-{attempt}",
+                     probe_args=["--recipe", recipe, "--crashed", ",".join(crashed)])
+        try:
+            records = json.load(open(os.path.join(s["dir"], "result.json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            records = []
+        text = open(os.path.join(s["dir"], "console.log"), encoding="utf-8", errors="replace").read()
+        _, tbs = parse_log(text)
+        attempts.append({"attempt": attempt, "records": records, "tracebacks": tbs, "summary": s})
+        if not (s["crashed"] or s["timed_out"]):
+            break
+        step = last_step(text) or ""
+        sid = step.split(":")[1] if step.startswith("c:") else None
+        status = "TIMEOUT" if s["timed_out"] else "CRASH"
+        if sid is None or sid in crashed:
+            say(f"    {ICON['crash']} {status} outside a recipe step ({step or 'before the chain'}), stopping")
+            crashed[f"(outside: {step})"] = {"status": status, "attempt": attempt}
+            break
+        crashed[sid] = {"status": status, "attempt": attempt, "stack": s.get("crash_stack"),
+                        "detail": f"exit code {s['exit_code']}" + (" (killed)" if s["timed_out"] else ""),
+                        "during": step}
+        say(f"    {ICON['crash']} {status} during step {step}; restarting without it")
+    return collect_recipe(attempts, crashed)
+
+
+def collect_recipe(attempts, crashed):
+    """Per-step results: each step is taken from the first run that got to it."""
+    plan = next((r for a in attempts for r in a["records"] if r.get("step") == "chain_plan"), {"steps": []})
+    steps = {}
+    for st in plan["steps"]:
+        sid = st["id"]
+        res = dict(st)
+        if sid in crashed and crashed[sid]["status"] in ("CRASH", "TIMEOUT"):
+            res.update(status=crashed[sid]["status"], detail=crashed[sid].get("detail"),
+                       stack=crashed[sid].get("stack"), during=crashed[sid].get("during"))
+            a = attempts[crashed[sid]["attempt"] - 1]
+            main = next((r for r in a["records"] if r.get("step") == f"c:{sid}"), None)
+            if main:
+                res["returned"] = main.get("status")   # e.g. returned OK, then crashed in settle
+            res["console"] = [t["text"] for t in a["tracebacks"] if t["step"].startswith(f"c:{sid}")]
+            steps[sid] = res
+            continue
+        for a in attempts:
+            if crashed.get(sid, {}).get("attempt") == a["attempt"]:
+                continue
+            main = next((r for r in a["records"] if r.get("step") == f"c:{sid}"), None)
+            if main is None:
+                continue
+            own = [t["text"] for t in a["tracebacks"] if t["step"] in (f"c:{sid}", f"c:{sid}:settle")]
+            hooks = [t["text"] for t in a["tracebacks"]
+                     if t["step"].startswith(f"c:{sid}:") and t["step"] != f"c:{sid}:settle"]
+            res.update(status=main["status"], detail=main.get("detail"), info=main.get("info"),
+                       attempt=a["attempt"], console=own, hook_console=hooks)
+            if main["status"] == "OK" and own:
+                res.update(status="CONSOLE_ERROR", detail=own[0][-1500:], console_count=len(own))
+            if st["kind"] == "check" and main["status"] == "OK" and own:
+                res["status"] = "ERROR"
+            after = next((r for r in a["records"] if r.get("step") == f"c:{sid}:after"), None)
+            if after:
+                res["after"] = after.get("info") or after.get("detail")
+            break
+        res.setdefault("status", "NOT_RUN")
+        steps[sid] = res
+    problems = [{"step": r["step"], "detail": r.get("detail")} for a in attempts[:1] for r in a["records"]
+                if r.get("status") in ("ERROR", "RUNNER_CRASH") and r.get("step", "").count(":") >= 2
+                or r.get("status") == "RUNNER_CRASH"]
+    return {"steps": steps, "crashed": crashed, "attempts": len(attempts),
+            "runs": [a["summary"]["dir"] for a in attempts], "recipe_problems": problems,
+            "seconds": round(sum(a["summary"]["seconds"] for a in attempts), 1)}
+
+
+def run_version(version, addon, recipe, out_root, timeout, settle, no_standard, setup_ops=None):
+    say(f"\n== Blender {version}")
+    t0 = time.time()
+    lst = listing_pass(version, addon, out_root, timeout)
+    ops = lst["operators"]
+    say(f"  installed: {lst['install'].get('status')} · Blender {lst['blender_version']} · {len(ops)} operators")
+    gui = False
+    if lst["install"].get("status") == "OK" and not ops:
+        # Some add-ons register nothing in --background (e.g. `if bpy.app.background: return`).
+        # Without this the report would say "0 operators, all fine".
+        lst_gui = listing_pass(version, addon, out_root, timeout, gui=True)
+        if lst_gui["install"].get("status") == "OK" and lst_gui["operators"]:
+            lst, ops, gui = lst_gui, lst_gui["operators"], True
+            settle = max(settle, 1.0)
+        say(f"  0 operators without a window; with a window: {len(lst_gui['operators'])} operators")
+    out = {"version": version, "blender_version": lst["blender_version"], "install": lst["install"],
+           "operators": {o["id"]: o for o in ops}, "standard": {}, "recipe": None, "gui": gui}
+    if lst["install"].get("status") != "OK":
+        return out
+    if not no_standard:
+        say("  standard scene, one process per operator" + (", with a window:" if gui else ":"))
+        out["standard"], out["setup_ops"] = standard_pass(version, addon, ops, out_root, timeout, settle,
+                                                          gui=gui, setup_ops=setup_ops)
+    if recipe:
+        say(f"  recipe {os.path.basename(recipe)}:")
+        out["recipe"] = recipe_pass(version, addon, recipe, out_root, timeout)
+        for sid, r in out["recipe"]["steps"].items():
+            say(f"    {icon(r['status'])} {sid:<22} {r.get('op') or r.get('label') or r['kind']:<45} {r['status']}")
+    out["seconds"] = round(time.time() - t0, 1)
+    return out
+
+
+# --- merge + compare ------------------------------------------------------------------
+def final_results(v):
+    """One result per operator: the recipe if it tested it (and did not end in ⚠️), else the standard scene."""
+    res = {}
+    rsteps = (v["recipe"] or {}).get("steps", {})
+    for oid in v["operators"]:
+        std = v["standard"].get(oid)
+        tests = [dict(r, step=sid) for sid, r in rsteps.items() if r.get("kind") == "test" and r.get("op") == oid]
+        rec = worst(tests) if tests else None
+        if rec and (group(rec["status"]) != "warn" or not std or group(std["status"]) == "warn"):
+            pick = dict(rec, source="recipe", steps=[t["step"] for t in tests])
+        elif std:
+            pick = dict(std, source="standard scene")
+        else:
+            pick = {"status": "NOT_TESTED", "source": None}
+        msg, where = short_error(pick.get("detail")) if group(pick["status"]) in ("fail",) else ("", None)
+        pick["error"], pick["where"] = msg, where
+        res[oid] = pick
+    return res
+
+
+def compare(old, new):
+    go, gn = group(old), group(new)
+    bad = ("fail", "crash")
+    if go == "ok" and gn in bad:
+        return "REGRESSION"
+    if go == "ok" and gn == "warn":
+        return "suspicious"
+    if go in bad and gn in bad:
+        return "broken in both"
+    if go in bad and gn == "ok":
+        return "fixed"
+    if go == "warn" and gn in bad:
+        return "fails in new (old not tested)"
+    return ""
+
+
+def build_report(addon, info, versions, runs, expect_path):
+    old, new = versions
+    finals = {v: final_results(runs[v]) for v in versions}
+    ids = sorted(set(finals[old]) | set(finals[new]))
+    rows = []
+    for oid in ids:
+        a = finals[old].get(oid) or {"status": "MISSING", "source": None, "error": "", "where": None}
+        b = finals[new].get(oid) or {"status": "MISSING", "source": None, "error": "", "where": None}
+        sa = runs[old]["standard"].get(oid) or {"status": "NOT_TESTED"}
+        sb = runs[new]["standard"].get(oid) or {"status": "NOT_TESTED"}
+        rows.append({"op": oid, old: a, new: b, "compare": compare(a["status"], b["status"]),
+                     "standard": {old: sa["status"], new: sb["status"],
+                                  "compare": compare(sa["status"], sb["status"])}})
+    checks = []
+    rec_old = (runs[old]["recipe"] or {}).get("steps", {})
+    rec_new = (runs[new]["recipe"] or {}).get("steps", {})
+    for sid in list(dict.fromkeys(list(rec_old) + list(rec_new))):
+        a, b = rec_old.get(sid, {"status": "NOT_RUN"}), rec_new.get(sid, {"status": "NOT_RUN"})
+        if (a.get("kind") or b.get("kind")) == "check":
+            checks.append({"id": sid, "label": a.get("label") or b.get("label"), old: a, new: b,
+                           "compare": compare(a["status"], b["status"])})
+    summary = {}
+    for v in versions:
+        cnt = {"ok": 0, "fail": 0, "crash": 0, "warn": 0}
+        for r in rows:
+            cnt[group(r[v]["status"])] += 1
+        summary[v] = cnt
+    why = {}
+    for r in rows:
+        for v in versions:
+            if group(r[v]["status"]) == "warn":
+                why[WHY.get(r[v]["status"], r[v]["status"])] = why.get(WHY.get(r[v]["status"], r[v]["status"]), 0) + 1
+    report = {
+        "tool": f"AddonCanary {TOOL_VERSION}", "date": datetime.date.today().isoformat(),
+        "addon": info, "versions": {v: runs[v]["blender_version"] for v in versions},
+        "summary": {"operators": len(rows), "per_version": summary,
+                    "regressions": sum(r["compare"] == "REGRESSION" for r in rows),
+                    "suspicious": sum(r["compare"] == "suspicious" for r in rows),
+                    "broken_in_both": sum(r["compare"] == "broken in both" for r in rows),
+                    "regressions_standard_scene_only": sum(r["standard"]["compare"] == "REGRESSION" for r in rows),
+                    "warn_reasons": why},
+        "operators": rows, "checks": checks,
+        "install": {v: runs[v]["install"] for v in versions},
+        "gui": {v: runs[v].get("gui", False) for v in versions},
+        "recipe": {v: {k: (runs[v]["recipe"] or {}).get(k) for k in ("attempts", "crashed", "runs", "seconds", "recipe_problems")}
+                   for v in versions},
+        "seconds": {v: runs[v].get("seconds") for v in versions},
+    }
+    if expect_path:
+        report["expected"] = check_expected(report, versions, expect_path)
+    return report
+
+
+def check_expected(report, versions, path):
+    exp = json.load(open(path, encoding="utf-8"))
+    out = {"source": exp.get("source"), "items": [], "mismatches": 0}
+    for oid, by_v in exp.get("operators", {}).items():
+        row = next((r for r in report["operators"] if r["op"] == oid), None)
+        for v in versions:
+            want = by_v.get(v)
+            got = icon(row[v]["status"]) if row else "—"
+            ok = want == got
+            out["mismatches"] += not ok
+            out["items"].append({"what": oid, "version": v, "expected": want, "got": got, "match": ok})
+    for cid, by_v in exp.get("checks", {}).items():
+        row = next((c for c in report["checks"] if c["id"] == cid), None)
+        for v in versions:
+            want = by_v.get(v)
+            got = icon(row[v]["status"]) if row else "—"
+            ok = want == got
+            out["mismatches"] += not ok
+            out["items"].append({"what": cid, "version": v, "expected": want, "got": got, "match": ok})
+    return out
+
+
+# --- output ----------------------------------------------------------------------
+def clean_stack(stack):
+    """'blender.exe   :0x00007FF7...  blender::seq::foo' -> 'blender::seq::foo'"""
+    return [re.sub(r"^\S+\s*:0x[0-9A-Fa-f]+\s+", "", l) for l in stack or []]
+
+
+def cell(r):
+    s = f"{icon(r['status'])} {r['status']}"
+    return s
+
+
+def note_for(r, v):
+    x = r[v]
+    if group(x["status"]) == "fail":
+        return f"{x.get('error', '')}" + (f" ({x['where']})" if x.get("where") else "")
+    if group(x["status"]) == "crash":
+        stack = clean_stack(x.get("stack"))
+        return WHY[x["status"]] + (f": {stack[0]}" if stack else "") + (" (after returning OK)" if x.get("returned") == "OK" else "")
+    if group(x["status"]) == "warn":
+        return WHY.get(x["status"], x["status"]) + (f": {x['detail']}" if x["status"] == "SKIPPED_DANGER" else "")
+    return ""
+
+
+def print_report(rep, versions):
+    old, new = versions
+    s = rep["summary"]
+    say(f"\n=== {rep['addon']['name'] or rep['addon']['id']} {rep['addon']['version'] or ''} · "
+        f"Blender {rep['versions'][old]} vs {rep['versions'][new]}")
+    say(f"operators: {s['operators']} · regressions: {s['regressions']} · suspicious: {s['suspicious']} · "
+        f"broken in both: {s['broken_in_both']} · standard scene alone finds: {s['regressions_standard_scene_only']}")
+    for v in versions:
+        c = s["per_version"][v]
+        say(f"  {v}: ✅ {c['ok']}  ❌ {c['fail']}  💥 {c['crash']}  ⚠️ {c['warn']}")
+    say("")
+    w = max(len(r["op"]) for r in rep["operators"]) if rep["operators"] else 20
+    say(f"{'operator':<{w}}  {old:<18} {new:<18} {'compare':<14} source / {new} details")
+    for r in rep["operators"]:
+        detail = note_for(r, new) or note_for(r, old)
+        say(f"{r['op']:<{w}}  {cell(r[old]):<18} {cell(r[new]):<18} {r['compare']:<14} "
+            f"[{r[new].get('source') or '-'}] {detail[:110]}")
+    if rep["checks"]:
+        say("\nother checks (not operators):")
+        for c in rep["checks"]:
+            say(f"  {c['label'] or c['id']}: {old} {cell(c[old])} · {new} {cell(c[new])}  {c['compare']}")
+    if s["warn_reasons"]:
+        say("\n⚠️ reasons: " + "; ".join(f"{k} × {n}" for k, n in sorted(s["warn_reasons"].items(), key=lambda x: -x[1])))
+    e = rep.get("expected")
+    if e:
+        say(f"\ncheck against {e['source']}: "
+            + ("ALL MATCH" if not e["mismatches"] else f"{e['mismatches']} MISMATCH(ES)"))
+        for it in e["items"]:
+            if not it["match"]:
+                say(f"  {it['what']} {it['version']}: expected {it['expected']}, got {it['got']}")
+
+
+def md_escape(t):
+    return str(t or "").replace("|", "\\|").replace("\n", " ")
+
+
+def write_markdown(rep, versions, path):
+    old, new = versions
+    s = rep["summary"]
+    a = rep["addon"]
+    L = [f"# AddonCanary: {a['name'] or a['id']} {a['version'] or ''}", "",
+         f"{rep['date']} · Blender **{rep['versions'][old]}** vs **{rep['versions'][new]}** · file `{a['file']}`", "",
+         "## Summary", "",
+         f"- Operators: **{s['operators']}**",
+         f"- **Regressions (✅ in {old}, ❌/💥 in {new}): {s['regressions']}**",
+         f"- Suspicious (✅ in {old}, ⚠️ in {new}): {s['suspicious']}",
+         f"- Broken in both: {s['broken_in_both']}",
+         f"- Regressions the standard scene alone finds (without the recipe): {s['regressions_standard_scene_only']}", "",
+         "| Version | ✅ | ❌ | 💥 | ⚠️ |", "| --- | --- | --- | --- | --- |"]
+    for v in versions:
+        c = s["per_version"][v]
+        L.append(f"| {rep['versions'][v]} | {c['ok']} | {c['fail']} | {c['crash']} | {c['warn']} |")
+    L += ["", "Legend: ✅ ran without errors · ❌ Python error (in the operator or in the console) · "
+          "💥 Blender crashed or hung · ⚠️ not tested, with the reason.", "",
+          "## Operators", "",
+          f"| Operator | {old} | {new} | Compare | Tested by | Details ({new}) | Standard scene only |",
+          "| --- | --- | --- | --- | --- | --- | --- |"]
+    for r in rep["operators"]:
+        src = r[new].get("source") or r[old].get("source") or "—"
+        if src == "recipe":
+            src = "recipe: " + ", ".join(r[new].get("steps") or r[old].get("steps") or [])
+        elif r[new].get("mode"):
+            src += f" ({r[new]['mode']}, {r[new].get('area') or 'no area'})"
+        if r[new].get("setup") or r[old].get("setup"):
+            src += ", after the add-on's own operators"
+        comp = f"**{r['compare']}**" if r["compare"] == "REGRESSION" else r["compare"]
+        L.append(f"| `{r['op']}` | {cell(r[old])} | {cell(r[new])} | {comp} | {md_escape(src)} | "
+                 f"{md_escape(note_for(r, new) or note_for(r, old))} | "
+                 f"{icon(r['standard'][old])} → {icon(r['standard'][new])} |")
+    if rep["checks"]:
+        L += ["", "## Other checks (not operators)", "", f"| Check | {old} | {new} | Details |", "| --- | --- | --- | --- |"]
+        for c in rep["checks"]:
+            d = c[new].get("detail") or c[old].get("detail")
+            msg, where = short_error(d)
+            L.append(f"| {md_escape(c['label'] or c['id'])} | {cell(c[old])} | {cell(c[new])} | "
+                     f"{md_escape(msg)}{f' ({where})' if where else ''} |")
+    if s["warn_reasons"]:
+        L += ["", "## Why ⚠️", ""] + [f"- {k}: {n}" for k, n in sorted(s["warn_reasons"].items(), key=lambda x: -x[1])]
+    crashes = [(v, r) for r in rep["operators"] for v in versions if group(r[v]["status"]) == "crash" and r[v].get("stack")]
+    if crashes:
+        L += ["", "## Crash stacks", ""]
+        for v, r in crashes:
+            L += [f"**`{r['op']}` in {rep['versions'][v]}**", "", "```"] + clean_stack(r[v]["stack"]) + ["```", ""]
+    fails = [(v, r) for r in rep["operators"] for v in versions if group(r[v]["status"]) == "fail"]
+    if fails:
+        L += ["", "## Error texts", ""]
+        for v, r in fails:
+            d = r[v].get("detail")
+            d = d if isinstance(d, str) else json.dumps(d)
+            L += [f"**`{r['op']}` in {rep['versions'][v]}** ({WHY.get(r[v]['status'], r[v]['status'])})", "",
+                  "```", (d or "").strip()[-1500:], "```", ""]
+    e = rep.get("expected")
+    if e:
+        L += ["", f"## Check against the manual table ({e['source']})", "",
+              "All match." if not e["mismatches"] else f"**{e['mismatches']} mismatch(es).**", "",
+              "| What | Version | Expected | Got | |", "| --- | --- | --- | --- | --- |"]
+        for it in e["items"]:
+            L.append(f"| `{it['what']}` | {it['version']} | {it['expected']} | {it['got']} | {'✓' if it['match'] else '✗'} |")
+    rc = rep["recipe"]
+    L += ["", "## How it was run", "",
+          "- Standard scene: every operator in its own Blender process (`--background`, fresh config folder), "
+          "cube selected and active, modes tried in order until poll() passes: object, edit, sculpt, "
+          "vertex/weight/texture paint, pose (armature with a bone), Grease Pencil object/edit/draw, "
+          "3D view through the camera. Default property values.",
+          "- Dangerous operators (files, network, closing Blender, by name and by the operator's code) are not run there.",
+          "- An operator whose poll() failed everywhere is tried again after the add-on's own operators that worked "
+          f"in {old} (same chain in both versions).",
+          "- A recipe (if any) is a chain of steps in one Blender with a window, written for this add-on."]
+    for v in versions:
+        if rep.get("gui", {}).get(v):
+            L.append(f"- {rep['versions'][v]}: the add-on registers no operators in `--background`, "
+                     "so the listing and the standard scene ran with a window.")
+    for v in versions:
+        if rc[v].get("attempts"):
+            cr = ", ".join(f"{k} ({x['status']})" for k, x in (rc[v].get("crashed") or {}).items()) or "none"
+            L.append(f"- Recipe in {rep['versions'][v]}: {rc[v]['attempts']} Blender start(s), "
+                     f"crashed steps: {cr}, {rc[v]['seconds']} s.")
+    L.append(f"- Time: " + ", ".join(f"{rep['versions'][v]} {rep['seconds'][v]} s" for v in versions))
+    L += ["", f"Made with {rep['tool']}."]
+    open(path, "w", encoding="utf-8", newline="\n").write(scrub("\n".join(L)) + "\n")
+
+
+# --- main --------------------------------------------------------------------------
+def existing_file(path, what):
+    p = os.path.abspath(path)
+    if not os.path.isfile(p):
+        raise SetupError(f"{what} not found: {path}")
+    return p
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(prog="addoncanary", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("addon", help="the add-on to check: extension .zip, legacy add-on .zip or single .py")
+    ap.add_argument("--versions", nargs=2, default=["4.5", "5.3"], metavar=("OLD", "NEW"),
+                    help="portable Blender versions to compare (default: 4.5 5.3)")
+    ap.add_argument("--old", metavar="PATH", help="path to the old Blender executable (instead of --versions)")
+    ap.add_argument("--new", metavar="PATH", help="path to the new Blender executable")
+    ap.add_argument("--blender-dir", metavar="DIR",
+                    help="folder with portable Blender builds (default: blender/ in this project)")
+    ap.add_argument("--recipe", default="auto",
+                    help="recipe file, 'auto' (recipes/<add-on id>.py if it exists) or 'none'")
+    ap.add_argument("--no-standard", action="store_true", help="skip the standard-scene pass (recipe only)")
+    ap.add_argument("--timeout", type=float, default=30, help="seconds per operator (default: 30)")
+    ap.add_argument("--settle", type=float, default=0, help="seconds to wait after each operator (window runs only)")
+    ap.add_argument("--out", metavar="DIR", default=os.path.join(ROOT, "reports"),
+                    help="where to write the report (default: reports/)")
+    ap.add_argument("--name", help="report file name without extension (default: <add-on id>-<date>)")
+    ap.add_argument("--expect", default="auto",
+                    help="table to check against, 'auto' (tests/expected/<id>.json if it exists) or 'none'")
+    ap.add_argument("--rebuild", metavar="JSON", help="rebuild the report from an earlier JSON report, no Blender runs")
+    ap.add_argument("--version", action="version", version=f"AddonCanary {TOOL_VERSION}")
+    a = ap.parse_args()
+    try:
+        return check(a)
+    except SetupError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        print("\nstopped (Ctrl+C); Blender runs so far are in reports/tmp/canary/", file=sys.stderr)
+        return 130
+
+
+def check(a):
+    if a.blender_dir:
+        if not os.path.isdir(a.blender_dir):
+            raise SetupError(f"--blender-dir: folder not found: {a.blender_dir}")
+        runner.BLENDER_DIR = os.path.abspath(a.blender_dir)
+    addon = os.path.abspath(a.addon)
+    check_addon(addon)
+    info = addon_info(addon)
+    versions = list(a.versions)
+    if a.old:
+        versions[0] = a.old
+    if a.new:
+        versions[1] = a.new
+    if a.recipe == "auto":
+        recipe = find_recipe(info["id"])
+    else:
+        recipe = None if a.recipe == "none" else existing_file(a.recipe, "Recipe")
+    expect = a.expect
+    if expect == "auto":
+        p = os.path.join(ROOT, "tests", "expected", f"{info['id']}.json")
+        expect = p if os.path.exists(p) else None
+    elif expect == "none":
+        expect = None
+    else:
+        expect = existing_file(expect, "Expected table (--expect)")
+
+    if a.rebuild:
+        old_rep = json.load(open(existing_file(a.rebuild, "Report to rebuild"), encoding="utf-8"))
+        if "raw" not in old_rep:
+            raise SetupError(f"{a.rebuild} has no raw run data (not an AddonCanary JSON report?)")
+        runs, out_root = old_rep["raw"], old_rep.get("runs_dir")
+        versions = list(runs)
+    else:
+        for v in versions:   # fail now, in plain words, not after the first Blender run
+            find_blender(v)
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        out_root = os.path.join(ROOT, "reports", "tmp", "canary", f"{info['id']}-{stamp}")
+    say(f"AddonCanary {TOOL_VERSION} · {info['name'] or info['id']} {info['version'] or ''} · "
+        f"{scrub(versions[0])} vs {scrub(versions[1])}")
+    say(f"recipe: {scrub(recipe) if recipe else 'none'} · runs in {scrub(out_root)}")
+    if not a.rebuild:
+        runs = {}
+        for v in versions:   # the new version reuses the old version's setup chain (see standard_pass)
+            runs[v] = run_version(v, addon, recipe, out_root, a.timeout, a.settle, a.no_standard,
+                                  setup_ops=runs[versions[0]].get("setup_ops") if runs else None)
+    rep = build_report(addon, info, versions, runs, expect)
+    rep["runs_dir"] = out_root
+    rep["raw"] = runs
+    rep = scrub(rep)   # no folders of this computer in the report (user name, drive): relative paths
+    versions = scrub(versions)   # dict keys too, when --old/--new are paths
+    print_report(rep, versions)
+
+    os.makedirs(a.out, exist_ok=True)
+    base = os.path.join(os.path.abspath(a.out), a.name or f"{info['id']}-{rep['date']}")
+    with open(base + ".json", "w", encoding="utf-8", newline="\n") as f:
+        json.dump(rep, f, indent=1, ensure_ascii=False, default=str)
+    write_markdown(rep, versions, base + ".md")
+    say(f"\nreport: {scrub(base)}.md\n        {scrub(base)}.json")
+    e = rep.get("expected")
+    return 1 if e and e["mismatches"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

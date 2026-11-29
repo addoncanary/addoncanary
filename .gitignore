@@ -1,0 +1,20 @@
+# Portable Blender builds (large, downloaded)
+blender/
+# Downloaded third-party add-ons
+addons/
+# Reports and Blender run folders you generate
+reports/*
+!reports/.gitkeep
+# Local notes and old local Blender config, not part of the project
+notes/
+docs/
+# Python
+__pycache__/
+*.pyc
+.venv/
+# OS / editors
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+.blender-config/

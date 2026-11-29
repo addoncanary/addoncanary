@@ -1,0 +1,20 @@
+{
+ "source": "manual check of every operator, done by hand",
+ "operators": {
+  "storypencil.setup": {"4.5": "✅", "5.3": "💥"},
+  "storypencil.new_scene": {"4.5": "✅", "5.3": "❌"},
+  "storypencil.switch": {"4.5": "✅", "5.3": "❌"},
+  "storypencil.tabswitch": {"4.5": "✅", "5.3": "❌"},
+  "storypencil.render_vse": {"4.5": "✅", "5.3": "❌"},
+  "storypencil.sync_set_main": {"4.5": "✅", "5.3": "❌"},
+  "storypencil.create_secondary_window": {"4.5": "✅", "5.3": "❌"},
+  "storypencil.sync_window_bring_front": {"4.5": "✅", "5.3": "✅"},
+  "storypencil.close_secondary_window": {"4.5": "✅", "5.3": "✅"},
+  "storypencil.sync_toggle_secondary": {"4.5": "✅", "5.3": "✅"},
+  "storypencil.duplicate_sound_in_edit_scene": {"4.5": "✅", "5.3": "❌"}
+ },
+ "checks": {
+  "frame_change_post": {"4.5": "✅", "5.3": "❌"},
+  "save_mode": {"4.5": "❌", "5.3": "❌"}
+ }
+}

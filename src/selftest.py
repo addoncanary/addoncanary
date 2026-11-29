@@ -1,0 +1,96 @@
+"""Self-check: run every case (operator errors, console errors, crashes, hangs, mode search, danger
+check, recipe chain with restarts, Grease Pencil and camera scenes, the add-on's own state) in both
+Blender versions and compare with what we expect.
+Exit code 0 = everything as expected.
+
+    python src/selftest.py            # all cases, ~2 minutes, opens Blender windows briefly
+    python src/selftest.py --no-gui   # background cases only
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from run import ICON, ROOT, run_once  # noqa: E402
+from addoncanary import recipe_pass  # noqa: E402
+
+SELFTEST = os.path.join(ROOT, "tests", "fixtures", "canary_selftest.py")
+SELFTEST_RECIPE = os.path.join(ROOT, "tests", "fixtures", "canary_selftest_recipe.py")
+STORYPENCIL = os.path.join(ROOT, "addons", "storypencil-1.2.0.zip")
+
+# (name, run_once kwargs, expected status in 4.5, expected status in 5.3)
+CASES = [
+    ("selftest ok", dict(addon=SELFTEST, op="canary_selftest.ok"), "OK", "OK"),
+    ("selftest exception", dict(addon=SELFTEST, op="canary_selftest.fail"), "ERROR", "ERROR"),
+    ("selftest handler error", dict(addon=SELFTEST, op="canary_selftest.handler_error"),
+     "CONSOLE_ERROR", "CONSOLE_ERROR"),
+    ("selftest dialog only", dict(addon=SELFTEST, op="canary_selftest.dialog"), "NOT_FINISHED", "NOT_FINISHED"),
+    ("selftest poll fails", dict(addon=SELFTEST, op="canary_selftest.needs_mesh"), "POLL_FAILED", "POLL_FAILED"),
+    ("v1: modes tried until poll ok", dict(addon=SELFTEST, op="canary_selftest.needs_mesh", try_modes=True),
+     "OK in EDIT", "OK in EDIT"),
+    ("v1: danger check", dict(addon=SELFTEST), "only writes_file", "only writes_file"),
+    ("v1: recipe chain + restarts", dict(addon=SELFTEST, recipe=SELFTEST_RECIPE), "steps as expected",
+     "steps as expected"),
+    ("v4: Grease Pencil edit mode", dict(addon=SELFTEST, op="canary_selftest.needs_gp_edit", try_modes=True),
+     "OK in GP_EDIT", "OK in GP_EDIT"),
+    ("v4: 3D view through camera", dict(addon=SELFTEST, op="canary_selftest.needs_camera_view", try_modes=True),
+     "OK in CAMERA_VIEW", "OK in CAMERA_VIEW"),
+    ("v4: no state, poll fails", dict(addon=SELFTEST, op="canary_selftest.needs_state", try_modes=True),
+     "POLL_FAILED in None", "POLL_FAILED in None"),
+    ("v4: state from add-on's own op", dict(addon=SELFTEST, op="canary_selftest.needs_state", try_modes=True,
+                                            probe_args=["--setup", "canary_selftest.make_state"]),
+     "OK in OBJECT", "OK in OBJECT"),
+    ("selftest crash", dict(addon=SELFTEST, op="canary_selftest.crash"), "CRASH", "CRASH"),
+    ("selftest hang", dict(addon=SELFTEST, op="canary_selftest.hang", timeout=15), "TIMEOUT", "TIMEOUT"),
+    ("storypencil setup, background",
+     dict(addon=STORYPENCIL, op="storypencil.setup", area="VIEW_3D"), "OK", "ERROR"),
+    ("storypencil setup, window",
+     dict(addon=STORYPENCIL, op="storypencil.setup", area="VIEW_3D", gui=True,
+          template="2D_Animation", settle=4), "OK", "CRASH"),
+]
+
+
+def special(name, version, kw, out_root, label):
+    """Run one case; returns (status text, number of operators, seconds)."""
+    if "recipe" in kw:
+        src = open(kw["recipe"], encoding="utf-8").read()
+        expected = eval(src.split("EXPECTED = ", 1)[1])   # plain dict literal at the end of the file
+        res = recipe_pass(version, kw["addon"], kw["recipe"], os.path.join(out_root, label), timeout=15)
+        got = {sid: r["status"] for sid, r in res["steps"].items()}
+        bad = {k: (v, got.get(k)) for k, v in expected.items() if got.get(k) != v}
+        st = "steps as expected" if not bad else "mismatch " + ", ".join(f"{k}: want {w} got {g}" for k, (w, g) in bad.items())
+        return st, len(got), res["seconds"]
+    s = run_once(version, out_root=out_root, label=label, **kw)
+    n_ops = len(s["operators"])
+    if name == "v1: danger check":
+        risky = sorted(o["id"].split(".")[1] for o in s["operators"] if o.get("danger"))
+        return ("only " + ",".join(risky)) if risky else "none found", n_ops, s["seconds"]
+    st = s["verdict"]["status"]
+    if kw.get("try_modes"):
+        st += f" in {(s.get('run_record') or {}).get('object_mode')}"
+    return st, n_ops, s["seconds"]
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    no_gui = "--no-gui" in sys.argv
+    out_root = os.path.join(ROOT, "reports", "tmp", "selftest")
+    rows, bad = [], 0
+    for name, kw, *expected in CASES:
+        if no_gui and kw.get("gui"):
+            continue
+        got = []
+        for version, exp in zip(("4.5", "5.3"), expected):
+            label = f"{version}-{name.replace(' ', '_').replace(',', '').replace(':', '')}"
+            st, n_ops, secs = special(name, version, kw, out_root, label)
+            ok = st == exp
+            bad += not ok
+            got.append(f"{ICON.get(st.split()[0], '✅' if ok else '?')} {st}" + ("" if ok else f" (expected {exp})")
+                       + f" [{n_ops} ops, {secs}s]")
+        rows.append((name, *got))
+        print(f"{name:<32} 4.5: {got[0]:<40} 5.3: {got[1]}", flush=True)
+    print(f"\n{'ALL AS EXPECTED' if not bad else f'{bad} UNEXPECTED RESULT(S)'}  · runs in {out_root}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,120 @@
+# AddonCanary
+
+**Know what breaks before your users do.**
+
+AddonCanary installs a Blender add-on in two Blender versions, runs every operator it registers, and shows what broke in the new version: Python errors, crashes, operators that are gone.
+
+![AddonCanary report for Storypencil 1.2.0: 8 of 11 operators fail in Blender 5.3](assets/report-storypencil.png)
+
+*Storypencil 1.2.0, Blender 4.5 LTS vs 5.3. In a load check both versions give the same result. When the operators actually run, 8 of 11 fail in 5.3. Full report: [examples/](examples/).*
+
+## How it differs from other checks
+
+- **Static analysis** reads the add-on's code and looks for API names that were removed. It is fast and needs no Blender, but it does not see what happens at runtime.
+- **A load check** installs the add-on, enables it and calls `poll()`. It catches import and registration errors, but no operator is executed.
+- **AddonCanary executes the operators** in both versions, each in a fresh Blender process, and compares the results. It finds errors that appear only when someone presses the button.
+
+> **Warning: AddonCanary runs the add-on's code on your computer**, with your user's permissions, in two Blender versions. Only check add-ons you would install yourself. Operators that look dangerous (deleting or writing files, network, closing Blender) are skipped on the standard scene, but this is a heuristic, not a sandbox.
+
+## Don't want to run it yourself?
+
+[Open a "Check my add-on" issue](https://github.com/addoncanary/addoncanary/issues/new?template=check-my-addon.md) with a link to your add-on (extensions.blender.org or a public repository), and I'll post the report there. Free while the project is young.
+
+## Quick start
+
+You need Python 3.11+ (no packages) and Git. Tested on Windows; Linux partly (see [Platforms](#platforms)).
+
+```
+git clone https://github.com/addoncanary/addoncanary && cd addoncanary
+python tools/get_blender.py 4.5 5.3
+python src/addoncanary.py path/to/your-addon.zip
+```
+
+The first command gets the code. The second downloads portable Blender 4.5 and 5.3 from [download.blender.org](https://download.blender.org/release/) into `blender/` (about 400 MB each, sha256 checked against the official checksum file). The third checks your add-on: about 30 seconds to a few minutes, depending on the number of operators.
+
+The report is printed to the console and written to `reports/<add-on id>-<date>.md` and `.json`.
+
+### Getting Blender yourself
+
+You can also download the **portable** archive (not the installer) from [download.blender.org/release](https://download.blender.org/release/) and unpack it into `blender/`, keeping the original folder name: `blender/blender-4.5.17-windows-x64/blender.exe` or `blender/blender-5.3.0-linux-x64/blender`. Blender builds you already have work too:
+
+```
+python src/addoncanary.py my-addon.zip --old "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe" --new D:/blender-5.3/blender.exe
+```
+
+Each run uses its own fresh config folder, so your installed add-ons and preferences are never touched.
+
+## Reading the report
+
+| Icon | Meaning |
+| --- | --- |
+| ✅ | The operator ran without errors |
+| ❌ | Python error: the operator raised, or errors were printed to the console while it ran (handlers, draw callbacks) |
+| 💥 | Blender crashed or hung (killed after the time limit) |
+| ⚠️ | Not tested, with the reason: `poll()` did not pass in any mode, it needs a dialog or the mouse, or it was skipped as dangerous |
+
+Comparing versions: **REGRESSION** means ✅ in the old version and ❌/💥 in the new one. *Suspicious* means ✅ in old, ⚠️ in new. *Broken in both* is usually the add-on's own bug, or an operator that our scene cannot satisfy. The Markdown report also contains the error texts with the add-on's file and line (e.g. `synchro.py:475`) and the crash stacks.
+
+Examples: [Storypencil with a recipe](examples/storypencil-1.2.0-with-recipe.md) (8 regressions) and [the same add-on on the standard scene only](examples/storypencil-1.2.0-standard-scene.md) (2 regressions).
+
+## What it does
+
+For each of the two versions:
+
+1. **Listing.** Install the add-on in a clean Blender and list its operators: does `poll()` pass, does it have `execute`, does it look dangerous. If an add-on registers nothing without a window (some do `if bpy.app.background: return`), the listing is repeated with a window.
+2. **Standard scene.** Every operator in its own Blender process with a time limit, default property values. The scene: a selected cube, an armature with a bone, a Grease Pencil object, a camera. Modes are tried until `poll()` passes: object, edit, sculpt, vertex/weight/texture paint, pose, Grease Pencil edit/draw, 3D view through the camera. An operator whose `poll()` failed everywhere is tried again after the add-on's own operators that worked (they often create the object or preset it needs).
+3. **Recipe** (optional). A chain of steps written for one add-on, run in one Blender with a window: operators, state preparation and checks of handlers. If Blender crashes on a step, it is restarted and the chain goes on.
+
+Then the two versions are compared, operator by operator.
+
+### Recipes
+
+The standard scene is enough for many add-ons. Add-ons that need their own workspaces, a second window or sequencer strips need a recipe: `recipes/<add-on id>.py`, picked up automatically. See [recipes/storypencil_storyboard_tools.py](recipes/storypencil_storyboard_tools.py) and the step types in [src/chain.py](src/chain.py): `Test` (run an operator), `Prep` (build state without testing), `Check` (not an operator: a handler, a property). A step that may crash Blender can have a `fallback` that builds the same state another way. For Storypencil the standard scene finds 2 of the 8 regressions; the recipe finds all 8.
+
+### Options
+
+| Option | What it does |
+| --- | --- |
+| `--versions 4.5 5.3` | Which portable versions in `blender/` to compare (default 4.5 and 5.3; the newest patch release is used) |
+| `--old PATH`, `--new PATH` | Use these Blender executables instead |
+| `--blender-dir DIR` | Look for portable builds in another folder (or set `ADDONCANARY_BLENDER_DIR`) |
+| `--timeout 30` | Time limit per operator, seconds |
+| `--recipe FILE` / `--recipe none` | Use this recipe / no recipe (default: `recipes/<id>.py` if it exists) |
+| `--no-standard` | Recipe only, skip the standard scene |
+| `--out DIR`, `--name NAME` | Where to write the report and under which name |
+| `--expect FILE` | Compare with a hand-made table (see `tests/expected/`) |
+| `--rebuild REPORT.json` | Rebuild the report from an earlier JSON report without running Blender |
+
+Exit code: 0 done, 1 mismatch with `--expect`, 2 setup problem (no Blender, not an add-on, missing file).
+
+Files of every Blender run (console log, results, crash report) stay in `reports/tmp/canary/` for debugging. Reports contain only relative paths.
+
+## What it can't do yet
+
+- **Dialogs, the mouse and modal operators.** Only `execute` with default property values. Operators that need a file selector, a popup or mouse input are marked ⚠️, not tested.
+- **Correctness.** It sees errors and crashes, not wrong results. An operator that silently does nothing, or returns "cancelled" after swallowing an exception, looks fine.
+- **One standard scene.** A cube, an armature, a Grease Pencil object, a camera. No node trees, sequencer strips, curves or annotations yet. Complex add-ons need a recipe.
+- **Danger detection is a heuristic.** It looks at operator names and at the code of the operator class, not at the functions it calls. It is not a sandbox (see the warning above).
+- **Two versions per run.** Windows is tested; Linux only partly, macOS not at all (see below).
+- On the 5 add-ons tried so far, 70% of operator runs were actually tested, and 30% ended as ⚠️.
+
+## Platforms
+
+- **Windows 10/11**: developed and tested here.
+- **Linux**: partly tested, under WSL2 (Ubuntu 24.04) only. Runs without a window (listing, standard scene, load check) work in both Blender versions and give the same results as on Windows. Window runs (recipes, add-ons that register nothing in background mode) work with Blender 5.3. Blender 4.5 cannot open a window under WSLg (graphics driver: `EGL_BAD_MATCH`), so a recipe run there is incomplete. A regular Linux desktop is not tested yet. Use `python3` and `tools/get_blender.py` as above. If Blender reports a missing `libSM.so.6`, install `libsm6 libice6` (`sudo apt install libsm6 libice6`).
+- **macOS**: not supported yet (the `.app` layout is not handled). Pull requests welcome.
+
+## Other tools in this repository
+
+- `python src/loadcheck.py addon.zip`: load check only (install, enable, `poll()`, disable, enable again), for comparison.
+- `python src/selftest.py`: self-test with test add-ons and known results in both versions, about 3 minutes. Run it after changing `src/`.
+- `python src/run.py 5.3 addon.zip --op some.operator`: one Blender run of one operator, for debugging.
+- `python tools/report_image.py report.json out.png`: a picture of a report (used for this README).
+
+## Status
+
+Version 0.1. So far it has been tried on 5 add-ons from [extensions.blender.org](https://extensions.blender.org). Storypencil has 8 regressions in Blender 5.x; in the other four, no operator that works in 4.5 fails in 5.3. Feedback from add-on developers is the most useful thing right now. Please open an issue: what was useful, what was noise, which add-on it failed on.
+
+## License
+
+[AGPL-3.0-or-later](LICENSE): the GPL that Blender uses, plus one rule: if you run a modified AddonCanary as a web service, you share your changes too.
