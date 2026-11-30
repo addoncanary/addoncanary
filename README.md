@@ -64,21 +64,21 @@ storypencil.switch   ✅ OK   ❌ ERROR   REGRESSION   AttributeError: 'Sequence
 
 "Use" means a known rename (`sequence` → `strip`, `grease_pencil` → `annotation`); "Maybe" is a guess by name and type. A few changes in behaviour have a hand-written note (since 5.0 the sequencer has its own scene). Errors in the add-on's own logic get no hint. For Storypencil all 8 regressions get one.
 
-Examples: [Storypencil with a recipe](examples/storypencil-1.2.0-with-recipe.md) (8 regressions) and [the same add-on on the standard scene only](examples/storypencil-1.2.0-standard-scene.md) (2 regressions).
+Examples: [Storypencil with a recipe](examples/storypencil-1.2.0-with-recipe.md) (8 regressions) and [the same add-on on the standard scene only](examples/storypencil-1.2.0-standard-scene.md) (3 regressions).
 
 ## What it does
 
 For each of the two versions:
 
 1. **Listing.** Install the add-on in a clean Blender and list its operators: does `poll()` pass, does it have `execute`, does it look dangerous. If an add-on registers nothing without a window (some do `if bpy.app.background: return`), the listing is repeated with a window.
-2. **Standard scene.** Every operator in its own Blender process with a time limit, default property values. The scene: a selected cube, an armature with a bone, a Grease Pencil object, a camera. Modes are tried until `poll()` passes: object, edit, sculpt, vertex/weight/texture paint, pose, Grease Pencil edit/draw, 3D view through the camera. An operator whose `poll()` failed everywhere is tried again after the add-on's own operators that worked (they often create the object or preset it needs).
+2. **Standard scene.** Every operator in its own Blender process with a time limit, default property values. The scene: a selected cube, an armature with a bone, a Grease Pencil object, a camera, an annotation, and Video Sequencer strips (a color strip, an image and a sound under the playhead, a scene strip later on the timeline). Modes are tried until `poll()` passes: object, edit, sculpt, vertex/weight/texture paint, pose, Grease Pencil edit/draw, 3D view through the camera, Video Sequencer (since 5.0 with the workspace's sequencer scene set). An operator whose `poll()` failed everywhere is tried again after the add-on's own operators that worked (they often create the object or preset it needs).
 3. **Recipe** (optional). A chain of steps written for one add-on, run in one Blender with a window: operators, state preparation and checks of handlers. If Blender crashes on a step, it is restarted and the chain goes on.
 
-Then the two versions are compared, operator by operator.
+Then the two versions are compared, operator by operator. A `poll()` that raises an error in an editor and never passes counts as ❌ (`POLL_ERROR`): the button can't be used. When an operator is broken in both versions but the new one fails on a removed name (it has a 💡 hint) or crashes, it is shown as *fails differently*: a regression hidden behind an older error.
 
 ### Recipes
 
-The standard scene is enough for many add-ons. Add-ons that need their own workspaces, a second window or sequencer strips need a recipe: `recipes/<add-on id>.py`, picked up automatically. See [recipes/storypencil_storyboard_tools.py](recipes/storypencil_storyboard_tools.py) and the step types in [src/chain.py](src/chain.py): `Test` (run an operator), `Prep` (build state without testing), `Check` (not an operator: a handler, a property). A step that may crash Blender can have a `fallback` that builds the same state another way. For Storypencil the standard scene finds 2 of the 8 regressions; the recipe finds all 8.
+The standard scene is enough for many add-ons. Add-ons that need their own workspaces, a second window or a chain of their own steps need a recipe: `recipes/<add-on id>.py`, picked up automatically. See [recipes/storypencil_storyboard_tools.py](recipes/storypencil_storyboard_tools.py) and the step types in [src/chain.py](src/chain.py): `Test` (run an operator), `Prep` (build state without testing), `Check` (not an operator: a handler, a property). A step that may crash Blender can have a `fallback` that builds the same state another way. For Storypencil the standard scene finds 3 of the 8 regressions; the recipe finds all 8.
 
 ### Options
 
@@ -103,7 +103,8 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 
 - **Dialogs, the mouse and modal operators.** Only `execute` with default property values. Operators that need a file selector, a popup or mouse input are marked ⚠️, not tested.
 - **Correctness.** It sees errors and crashes, not wrong results. An operator that silently does nothing, or returns "cancelled" after swallowing an exception, looks fine.
-- **One standard scene.** A cube, an armature, a Grease Pencil object, a camera. No node trees, sequencer strips, curves or annotations yet. Complex add-ons need a recipe.
+- **One standard scene.** A cube, an armature, a Grease Pencil object, a camera, an annotation, sequencer strips. No node trees or curves yet. Complex add-ons need a recipe.
+- **The editor is guessed.** An operator runs in the first mode and editor where its `poll()` passes. An operator meant for the Video Sequencer whose `poll()` also passes elsewhere runs there and may fail for that reason in both versions.
 - **Danger detection is a heuristic.** It looks at operator names and at the code of the operator class, not at the functions it calls. It is not a sandbox (see the warning above).
 - **Two versions per run.** Windows is tested; Linux only partly, macOS not at all (see below).
 - On the 5 add-ons tried so far, 70% of operator runs were actually tested, and 30% ended as ⚠️.

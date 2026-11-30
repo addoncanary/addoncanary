@@ -188,17 +188,174 @@ def install(path):
 
 
 # --- standard scene + modes (idea from bl_run_operators.py) -------------------
-# The last ones are a Grease Pencil object (object, edit, draw mode) and the 3D view looking through
-# the camera. They come last, so operators that find a mode earlier always run the same way.
+# The last ones are a Grease Pencil object (object, edit, draw mode), the 3D view looking through
+# the camera and the Video Sequencer. They come last, so operators that find a mode earlier always
+# run the same way. The scene always has sequencer strips and an annotation (see scene_content).
 MODES = ["OBJECT", "EDIT", "SCULPT", "VERTEX_PAINT", "WEIGHT_PAINT", "TEXTURE_PAINT", "POSE",
-         "GP_OBJECT", "GP_EDIT", "GP_DRAW", "CAMERA_VIEW"]
+         "GP_OBJECT", "GP_EDIT", "GP_DRAW", "CAMERA_VIEW", "SEQUENCER"]
 GP_MODE_SET = {"GP_OBJECT": None, "GP_EDIT": "EDIT", "GP_DRAW": "PAINT_GREASE_PENCIL"}
+_scene_notes = {}      # what scene_content created (or why not), recorded once in the result
+_seq_area = []         # [(area, old ui_type, workspace, old sequencer_scene)] while in SEQUENCER mode
+
+
+def _files_dir():
+    d = os.path.join(os.path.dirname(os.path.abspath(args.out)), "canary_media")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def _write_png(path):
+    img = bpy.data.images.new("CanaryImageSrc", 16, 16)
+    img.pixels[:] = [0.2, 0.5, 0.8, 1.0] * (16 * 16)
+    img.filepath_raw = path
+    img.file_format = 'PNG'
+    img.save()
+    bpy.data.images.remove(img)
+
+
+def _write_wav(path):
+    import wave
+    with wave.open(path, "wb") as w:   # 1 second of silence, mono, 16 bit
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(22050)
+        w.writeframes(b"\0\0" * 22050)
+
+
+def sequencer_strips(scene):
+    """Video Sequencer of the scene: a color strip (active, selected), an image and a sound under the
+    playhead (frame 1), and a scene strip (selected) from frame 60, so add-ons that act on "the strip
+    under the playhead" do not jump into their scene-switching logic. Channels 1-4; same in 4.5 and
+    5.x (only new_effect's length argument differs)."""
+    if scene.sequence_editor and len(scene.sequence_editor.strips_all):
+        return
+    ed = scene.sequence_editor_create()
+    made = []
+    shot = bpy.data.scenes.get("CanaryShot") or bpy.data.scenes.new("CanaryShot")
+    steps = [
+        ("scene", lambda: ed.strips.new_scene("CanaryShot", shot, 1, 60)),
+        ("color", lambda: _color_strip(ed)),
+        ("image", lambda: (_write_png(os.path.join(_files_dir(), "canary.png")),
+                           ed.strips.new_image("CanaryImage", os.path.join(_files_dir(), "canary.png"), 3, 1))[1]),
+        ("sound", lambda: (_write_wav(os.path.join(_files_dir(), "canary.wav")),
+                           ed.strips.new_sound("CanarySound", os.path.join(_files_dir(), "canary.wav"), 4, 1))[1]),
+    ]
+    shot.sequence_editor_create()   # the shot has its own (empty) sequencer, like a storyboard shot
+    strips = {}
+    for name, make in steps:
+        try:
+            strips[name] = make()
+            strips[name].select = name in ("scene", "color")
+            made.append(name)
+        except Exception as exc:
+            _scene_notes.setdefault("problems", []).append(f"{name} strip: {str(exc).strip()[-200:]}")
+    # active: the color strip, the most neutral one (an active scene strip makes some add-ons
+    # jump into their own scene-switching logic, which needs their setup first)
+    active = strips.get("color") or next(iter(strips.values()), None)
+    if active is not None:
+        ed.active_strip = active
+    _scene_notes["strips"] = made
+
+
+def _color_strip(ed):
+    try:
+        return ed.strips.new_effect("CanaryColor", 'COLOR', 2, 1, length=50)       # 5.0+
+    except TypeError:
+        return ed.strips.new_effect("CanaryColor", 'COLOR', 2, 1, frame_end=51)    # 4.5
+
+
+def annotation(scene):
+    """An annotation (the "note" pencil) with one stroke: scene.grease_pencil up to 4.5,
+    scene.annotation since 5.0. Only with a window: in 4.5 the data has no Python API to add
+    strokes, so the stroke is drawn with gpencil.annotate in the 3D view, and without a window
+    both versions get none (so the scene is the same in both)."""
+    attr = "annotation" if hasattr(scene, "annotation") else "grease_pencil"
+    if getattr(scene, attr) is not None:
+        return
+    win = run.window()
+    if win is None:
+        _scene_notes["annotation"] = "none (no window)"
+        return
+    try:
+        if not hasattr(bpy.data, "annotations"):   # 4.5: draw it
+            ov, problem = run.override('VIEW_3D')
+            if ov is None:
+                raise RuntimeError(problem)
+            region = ov["region"]
+            cx, cy = region.width // 2, region.height // 2
+            pts = [{"name": "", "location": (0, 0, 0), "mouse": (cx + i * 30, cy + (i % 2) * 30),
+                    "mouse_event": (0, 0), "is_start": i == 0, "pressure": 1.0, "size": 1.0,
+                    "time": i * 0.01, "x_tilt": 0.0, "y_tilt": 0.0} for i in range(3)]
+            with bpy.context.temp_override(**ov):
+                bpy.ops.gpencil.annotate(mode='DRAW', stroke=pts, wait_for_input=False)
+            if scene.grease_pencil is None:
+                raise RuntimeError("gpencil.annotate made no annotation")
+            _scene_notes["annotation"] = "scene.grease_pencil (drawn)"
+            return
+        notes = bpy.data.annotations.new("CanaryNotes")
+        setattr(scene, attr, notes)
+        frame = notes.layers.new("Note").frames.new(scene.frame_current)
+        stroke = frame.strokes.new()
+        stroke.points.add(3)
+        for i, p in enumerate(stroke.points):
+            p.co = (i * 0.5, 0.0, 1.0 + (i % 2) * 0.3)
+        _scene_notes["annotation"] = f"scene.{attr}"
+    except Exception as exc:
+        _scene_notes.setdefault("problems", []).append(f"annotation: {str(exc).strip()[-200:]}")
+
+
+def scene_content():
+    """Sequencer strips and an annotation, created once in the window's scene."""
+    scene = bpy.context.scene
+    first = not _scene_notes
+    sequencer_strips(scene)
+    annotation(scene)
+    if first:
+        run.record({"step": "scene", "status": "INFO", **_scene_notes})
+
+
+def sequencer_view(on):
+    """SEQUENCER mode: the timeline area becomes a Video Sequencer, and since 5.0 the workspace's
+    sequencer scene is the window scene. Any other mode puts both back."""
+    if not on:
+        while _seq_area:
+            area, ui_type, ws, old_scene = _seq_area.pop()
+            try:
+                area.ui_type = ui_type
+                if ws is not None:
+                    ws.sequencer_scene = old_scene
+            except Exception:
+                pass
+        return
+    win = run.window()
+    if win is None or _seq_area:
+        return
+    areas = [a for a in win.screen.areas if a.type == 'SEQUENCE_EDITOR']
+    if not areas:
+        area = next((a for a in win.screen.areas if a.ui_type == 'TIMELINE'), None) \
+            or next((a for a in win.screen.areas if a.type in ('DOPESHEET_EDITOR', 'FILE_BROWSER')), None)
+        if area is None:
+            raise RuntimeError("no area to turn into a Video Sequencer")
+        old = area.ui_type
+        area.ui_type = 'SEQUENCE_EDITOR'
+        area.spaces.active.view_type = 'SEQUENCER'
+    else:
+        area, old = None, None
+    ws = win.workspace if hasattr(win.workspace, "sequencer_scene") else None
+    old_scene = ws.sequencer_scene if ws is not None else None
+    if ws is not None:
+        ws.sequencer_scene = bpy.context.scene
+    if area is not None or ws is not None:
+        _seq_area.append((area or areas[0], old or areas[0].ui_type, ws, old_scene))
 
 
 def make_active(obj):
     vl = bpy.context.view_layer
     if vl.objects.active and vl.objects.active.mode != 'OBJECT':
         bpy.ops.object.mode_set(mode='OBJECT')
+    if obj.name not in vl.objects:
+        # the add-on switched the window to another scene (Storypencil's Setup makes an "Edit" scene)
+        bpy.context.scene.collection.objects.link(obj)
     for o in vl.objects:
         o.select_set(o == obj)
     vl.objects.active = obj
@@ -274,9 +431,13 @@ def standard_object(mode):
 
 
 def enter_mode(mode):
+    scene_content()
+    sequencer_view(mode == "SEQUENCER")
     obj = standard_object(mode)
     make_active(obj)
-    if mode == "CAMERA_VIEW":
+    if mode == "SEQUENCER":
+        pass   # the cube in object mode, the work happens in the sequencer area
+    elif mode == "CAMERA_VIEW":
         camera_view()
     elif mode in GP_MODE_SET:
         if GP_MODE_SET[mode]:
@@ -324,8 +485,12 @@ def run_setup(ops):
 
 def try_modes(idname):
     """Find the first (mode, area) where poll() passes and run the operator there."""
+    import traceback
     op = run.op(idname)
+    cls = getattr(bpy.types, op.get_rna_type().identifier, None)
+    py_poll = cls is not None and "poll" in own_methods(cls)
     tried = []
+    poll_errors = {}   # error text -> [where]; poll() that raises in an editor area (not "no area")
     run.log(f"STEP_BEGIN try {idname}")
     found = None
     for mode in MODES:
@@ -343,6 +508,12 @@ def try_modes(idname):
                 with bpy.context.temp_override(**ov):
                     if op.poll():
                         passes.append(area)
+                    elif py_poll and area:
+                        # Blender prints an exception in poll() and answers False; call it directly to get it
+                        try:
+                            cls.poll(bpy.context)
+                        except Exception:
+                            poll_errors.setdefault(traceback.format_exc().strip(), []).append(f"{mode}/{area}")
             except Exception:
                 pass
         tried.append({"mode": mode, "object": obj, "poll_ok_in": [a or "(no area)" for a in passes]})
@@ -354,6 +525,12 @@ def try_modes(idname):
     run.log(f"STEP_END try {found}")
     if not found:
         run.log(f"STEP_BEGIN run {idname}")
+        if poll_errors:
+            text, where = max(poll_errors.items(), key=lambda kv: len(kv[1]))
+            run.record({"step": "run", "op": idname, "status": "POLL_ERROR", "poll_raised_in": where[:20],
+                        "detail": "Error: Python: " + text[-2500:]})
+            run.log("STEP_END run POLL_ERROR")
+            return
         run.record({"step": "run", "op": idname, "status": "POLL_FAILED",
                     "detail": "poll() failed in modes " + ", ".join(t["mode"] for t in tried)})
         run.log("STEP_END run POLL_FAILED")

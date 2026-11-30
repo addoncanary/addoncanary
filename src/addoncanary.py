@@ -41,12 +41,13 @@ from run import (ROOT, TOOL_VERSION, SetupError, check_addon, find_blender, last
 # --- statuses ----------------------------------------------------------------
 GROUP = {  # status -> ok / fail / crash / warn
     "OK": "ok",
-    "ERROR": "fail", "CONSOLE_ERROR": "fail", "MISSING": "fail", "RECIPE_ERROR": "warn",
+    "ERROR": "fail", "CONSOLE_ERROR": "fail", "POLL_ERROR": "fail", "MISSING": "fail", "RECIPE_ERROR": "warn",
     "CRASH": "crash", "TIMEOUT": "crash",
 }
 ICON = {"ok": "✅", "fail": "❌", "crash": "💥", "warn": "⚠️"}
 WHY = {  # plain words for ⚠️ and errors
     "POLL_FAILED": "poll() did not pass in any mode/area",
+    "POLL_ERROR": "poll() raised an error and never passed",
     "NO_AREA": "needed editor area is missing",
     "NOT_FINISHED": "needs a dialog (did nothing with default values)",
     "NEEDS_INPUT": "needs a dialog or the mouse (invoke/modal only)",
@@ -61,7 +62,7 @@ WHY = {  # plain words for ⚠️ and errors
     "CRASH": "Blender crashed",
 }
 # when one operator is tested by several recipe steps, the worst one counts
-SEVERITY = ["CRASH", "TIMEOUT", "ERROR", "CONSOLE_ERROR", "MISSING", "OK", "NOT_FINISHED",
+SEVERITY = ["CRASH", "TIMEOUT", "ERROR", "CONSOLE_ERROR", "POLL_ERROR", "MISSING", "OK", "NOT_FINISHED",
             "POLL_FAILED", "NO_AREA", "NEEDS_INPUT", "SKIPPED_DANGER", "RECIPE_ERROR",
             "SKIPPED", "NOT_RUN", "NOT_TESTED"]
 
@@ -174,7 +175,7 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
         say_result(oid, results[oid])
     if setup_ops is None:
         setup_ops = [oid for oid, r in results.items() if r["status"] == "OK"]
-    retry = [oid for oid, r in results.items() if r["status"] == "POLL_FAILED"]
+    retry = [oid for oid, r in results.items() if r["status"] in ("POLL_FAILED", "POLL_ERROR")]
     if retry and setup_ops:
         say(f"  poll() failed: again after the add-on's own operators ({', '.join(setup_ops)}):")
         for oid in retry:
@@ -184,11 +185,11 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
             s = run_once(version, addon, gui=gui, op=oid, try_modes=True, settle=settle, timeout=timeout,
                          out_root=out_root, label=f"{version}-std2-{oid}", probe_args=["--setup", ",".join(chain)])
             r = std_result(s)
-            if r["status"] == "POLL_FAILED" or (r.get("during") or "").startswith("setup"):
+            if r["status"] in ("POLL_FAILED", "POLL_ERROR") or (r.get("during") or "").startswith("setup"):
                 # still no state for it, or a setup operator crashed: the first result stays
-                results[oid]["after_setup"] = r["status"] + (" during setup" if r["status"] != "POLL_FAILED" else "")
+                results[oid]["after_setup"] = r["status"] + (" during setup" if r["status"] not in ("POLL_FAILED", "POLL_ERROR") else "")
                 say(f"    {icon(results[oid]['status'])} {oid:<45} still {results[oid]['status']}"
-                    + ("" if r["status"] == "POLL_FAILED" else f" (setup {r['status']})"))
+                    + ("" if r["status"] in ("POLL_FAILED", "POLL_ERROR") else f" (setup {r['status']})"))
                 continue
             r["setup"] = chain
             results[oid] = r
@@ -343,6 +344,25 @@ def compare(old, new):
     return ""
 
 
+def _err_key(r):
+    """What a failure looks like, for comparing two failures: group + error text without numbers."""
+    msg = r.get("error")
+    if msg is None:
+        msg = short_error(r.get("detail"))[0] if group(r.get("status")) == "fail" else ""
+    return group(r.get("status")), re.sub(r"0x[0-9A-Fa-f]+|\d+", "#", msg or "")
+
+
+def refine(comp, old, new, hint=None):
+    """"broken in both", but the new version fails another way, and that way is a removed name (it has
+    a 💡 hint) or a crash: shown apart, it is a regression hidden behind an older error. Other
+    differences (the add-on's own logic, an API the old version doesn't have yet) stay "broken in both"."""
+    if comp != "broken in both" or _err_key(old) == _err_key(new):
+        return comp
+    if hint or (group(new.get("status")) == "crash" and group(old.get("status")) != "crash"):
+        return "fails differently"
+    return comp
+
+
 def fix_hint(api, *results):
     """💡 text for an error in the new version, from the API diff; None if the diff can't explain it."""
     if not api:
@@ -366,10 +386,10 @@ def build_report(addon, info, versions, runs, expect_path, api=None):
         b = finals[new].get(oid) or {"status": "MISSING", "source": None, "error": "", "where": None}
         sa = runs[old]["standard"].get(oid) or {"status": "NOT_TESTED"}
         sb = runs[new]["standard"].get(oid) or {"status": "NOT_TESTED"}
-        row = {"op": oid, old: a, new: b, "compare": compare(a["status"], b["status"]),
-               "standard": {old: sa["status"], new: sb["status"],
-                            "compare": compare(sa["status"], sb["status"])}}
         h = fix_hint(api, b, sb)
+        row = {"op": oid, old: a, new: b, "compare": refine(compare(a["status"], b["status"]), a, b, h),
+               "standard": {old: sa["status"], new: sb["status"],
+                            "compare": refine(compare(sa["status"], sb["status"]), sa, sb, fix_hint(api, sb))}}
         if h:
             row["hint"] = h
         rows.append(row)
@@ -402,7 +422,8 @@ def build_report(addon, info, versions, runs, expect_path, api=None):
         "summary": {"operators": len(rows), "per_version": summary,
                     "regressions": sum(r["compare"] == "REGRESSION" for r in rows),
                     "suspicious": sum(r["compare"] == "suspicious" for r in rows),
-                    "broken_in_both": sum(r["compare"] == "broken in both" for r in rows),
+                    "broken_in_both": sum(r["compare"] in ("broken in both", "fails differently") for r in rows),
+                    "fails_differently": sum(r["compare"] == "fails differently" for r in rows),
                     "regressions_standard_scene_only": sum(r["standard"]["compare"] == "REGRESSION" for r in rows),
                     "regressions_with_hint": sum(r["compare"] == "REGRESSION" and "hint" in r for r in rows),
                     "warn_reasons": why},
@@ -470,7 +491,9 @@ def print_report(rep, versions):
     say(f"\n=== {rep['addon']['name'] or rep['addon']['id']} {rep['addon']['version'] or ''} · "
         f"Blender {rep['versions'][old]} vs {rep['versions'][new]}")
     say(f"operators: {s['operators']} · regressions: {s['regressions']} · suspicious: {s['suspicious']} · "
-        f"broken in both: {s['broken_in_both']} · standard scene alone finds: {s['regressions_standard_scene_only']}"
+        f"broken in both: {s['broken_in_both']}"
+        + (f" (fails differently in {new}: {s['fails_differently']})" if s.get("fails_differently") else "")
+        + f" · standard scene alone finds: {s['regressions_standard_scene_only']}"
         + (f" · with a fix hint: {s.get('regressions_with_hint', 0)}" if rep.get("hints") else ""))
     for v in versions:
         c = s["per_version"][v]
@@ -515,7 +538,9 @@ def write_markdown(rep, versions, path):
          f"- Operators: **{s['operators']}**",
          f"- **Regressions (✅ in {old}, ❌/💥 in {new}): {s['regressions']}**",
          f"- Suspicious (✅ in {old}, ⚠️ in {new}): {s['suspicious']}",
-         f"- Broken in both: {s['broken_in_both']}",
+         f"- Broken in both: {s['broken_in_both']}"
+         + (f", of them failing differently in {new}: **{s['fails_differently']}** (a removed name is hit "
+            "before the old error, see the 💡 hints, or Blender crashes)" if s.get("fails_differently") else ""),
          f"- Regressions the standard scene alone finds (without the recipe): {s['regressions_standard_scene_only']}"]
     if rep.get("hints"):
         L.append(f"- Regressions with a 💡 fix hint: {s.get('regressions_with_hint', 0)} (see Fix hints below)")
@@ -537,7 +562,8 @@ def write_markdown(rep, versions, path):
             src += f" ({r[new]['mode']}, {r[new].get('area') or 'no area'})"
         if r[new].get("setup") or r[old].get("setup"):
             src += ", after the add-on's own operators"
-        comp = f"**{r['compare']}**" if r["compare"] == "REGRESSION" else r["compare"]
+        comp = (f"**{r['compare']}**" if r["compare"] == "REGRESSION"
+                else f"*{r['compare']}*" if r["compare"] == "fails differently" else r["compare"])
         L.append(f"| `{r['op']}` | {cell(r[old])} | {cell(r[new])} | {comp} | {md_escape(src)} | "
                  f"{md_escape(note_for(r, new) or note_for(r, old))} | "
                  f"{icon(r['standard'][old])} → {icon(r['standard'][new])} |")
@@ -582,9 +608,11 @@ def write_markdown(rep, versions, path):
     rc = rep["recipe"]
     L += ["", "## How it was run", "",
           "- Standard scene: every operator in its own Blender process (`--background`, fresh config folder), "
-          "cube selected and active, modes tried in order until poll() passes: object, edit, sculpt, "
-          "vertex/weight/texture paint, pose (armature with a bone), Grease Pencil object/edit/draw, "
-          "3D view through the camera. Default property values.",
+          "cube selected and active, an annotation and Video Sequencer strips in the scene, modes tried in order "
+          "until poll() passes: object, edit, sculpt, vertex/weight/texture paint, pose (armature with a bone), "
+          "Grease Pencil object/edit/draw, 3D view through the camera, Video Sequencer. Default property values.",
+          "- poll() that raises an error (in an editor area) and never passes counts as an error (POLL_ERROR), "
+          "not as \"not tested\": the add-on can't be used there.",
           "- Dangerous operators (files, network, closing Blender, by name and by the operator's code) are not run there.",
           "- An operator whose poll() failed everywhere is tried again after the add-on's own operators that worked "
           f"in {old} (same chain in both versions).",

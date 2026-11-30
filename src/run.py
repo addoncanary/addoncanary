@@ -34,7 +34,7 @@ WINDOWS = os.name == "nt"
 WSL = not WINDOWS and "microsoft" in os.uname().release.lower()
 PLATFORM, BLENDER_EXE = ("windows-x64", "blender.exe") if WINDOWS else ("linux-x64", "blender")
 
-ICON = {"OK": "✅", "ERROR": "❌", "CONSOLE_ERROR": "❌", "CRASH": "💥", "TIMEOUT": "💥",
+ICON = {"OK": "✅", "ERROR": "❌", "CONSOLE_ERROR": "❌", "POLL_ERROR": "❌", "CRASH": "💥", "TIMEOUT": "💥",
         "POLL_FAILED": "⚠️", "NO_AREA": "⚠️", "NOT_FINISHED": "⚠️", "NOT_RUN": "⚠️"}
 
 

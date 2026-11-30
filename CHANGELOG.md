@@ -4,6 +4,10 @@
 
 - 💡 Fix hints: the report compares the Python API of both Blender builds (`src/apidiff.py`, `src/api_dump.py`; read once per build and cached) and, when an error names a removed type, property, context member or operator, suggests the replacement. For Storypencil all 8 regressions get a hint. `--no-hints` turns it off.
 - `python src/apidiff.py 4.5 5.3 --md api-changes.md`: the whole API diff as a table.
+- Standard scene: Video Sequencer strips (color, image, sound, scene) and an annotation; a new last mode runs operators in a Video Sequencer area, with the sequencer scene set in 5.0+. Storypencil without a recipe: 3 of 8 regressions found (was 2). On five sequencer add-ons from the catalog, operators actually tested in 4.5 went 0 → 3, 4 → 42 and 12 → 16 (two of them unchanged). The pilot add-ons give the same results as before.
+- `POLL_ERROR` (❌): `poll()` raises an error in an editor and never passes. Before, it was ⚠️ "poll() did not pass" and a regression looked only "suspicious" (on one sequencer add-on from the catalog: 21 operators whose `poll()` uses the removed `context.sequences`).
+- *fails differently*: broken in both versions, but the new one fails on a removed name (💡) or crashes. Counted under "broken in both" and shown apart.
+- Fix: when an add-on switches the window to another scene, the standard objects are linked into it (before, every mode failed after Storypencil's Setup).
 
 ## 0.1.0 (2026-11-29)
 

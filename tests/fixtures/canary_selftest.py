@@ -155,9 +155,74 @@ class CANARY_OT_needs_state(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class CANARY_OT_needs_strips(bpy.types.Operator):
+    """poll() passes only in a Video Sequencer with an active strip (sequencer scene)"""
+    bl_idname = "canary_selftest.needs_strips"
+    bl_label = "Needs Strips"
+
+    @classmethod
+    def poll(cls, context):
+        return (context.area is not None and context.area.type == 'SEQUENCE_EDITOR'
+                and context.active_strip is not None)
+
+    def execute(self, context):
+        if context.active_strip.type != 'COLOR':
+            raise RuntimeError("active strip should be the color strip")
+        types = {s.type for s in context.scene.sequence_editor.strips_all}
+        missing = {'SCENE', 'COLOR', 'IMAGE', 'SOUND'} - types
+        if missing:
+            raise RuntimeError(f"standard scene has no strips of type {sorted(missing)}")
+        return {'FINISHED'}
+
+
+class CANARY_OT_old_sequences_api(bpy.types.Operator):
+    """Uses SequenceEditor.sequences: works in 4.5, removed in 5.0 (a known regression)"""
+    bl_idname = "canary_selftest.old_sequences_api"
+    bl_label = "Old Sequences API"
+
+    @classmethod
+    def poll(cls, context):
+        return context.scene.sequence_editor is not None
+
+    def execute(self, context):
+        return {'FINISHED'} if len(context.scene.sequence_editor.sequences) else {'CANCELLED'}
+
+
+class CANARY_OT_poll_old_api(bpy.types.Operator):
+    """poll() uses SequenceEditor.sequences: passes in 4.5, raises in 5.0+ (like a sequencer add-on's
+    `return context.sequences`)"""
+    bl_idname = "canary_selftest.poll_old_api"
+    bl_label = "Poll Old API"
+
+    @classmethod
+    def poll(cls, context):
+        ed = context.scene.sequence_editor
+        return ed is not None and len(ed.sequences) > 0
+
+    def execute(self, context):
+        return {'FINISHED'}
+
+
+class CANARY_OT_needs_annotation(bpy.types.Operator):
+    """poll() passes only when the scene has an annotation with a stroke"""
+    bl_idname = "canary_selftest.needs_annotation"
+    bl_label = "Needs Annotation"
+
+    @classmethod
+    def poll(cls, context):
+        # the scene property is "grease_pencil" up to 4.5 and "annotation" since 5.0
+        notes = getattr(context.scene, "annotation", None) or getattr(context.scene, "grease_pencil", None)
+        return bool(notes and notes.layers and notes.layers[0].frames
+                    and notes.layers[0].frames[0].strokes)
+
+    def execute(self, context):
+        return {'FINISHED'}
+
+
 classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang,
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
-           CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state)
+           CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state,
+           CANARY_OT_needs_strips, CANARY_OT_old_sequences_api, CANARY_OT_poll_old_api, CANARY_OT_needs_annotation)
 
 
 def register():
