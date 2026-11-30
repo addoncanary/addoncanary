@@ -223,4 +223,4 @@ All match.
 - Recipe in 5.3.0: 2 Blender start(s), crashed steps: setup (CRASH), 38.1 s.
 - Time: 4.5.17 LTS 53.1 s, 5.3.0 56.7 s
 
-Made with AddonCanary 0.1.0.
+Made with AddonCanary 0.2.0.

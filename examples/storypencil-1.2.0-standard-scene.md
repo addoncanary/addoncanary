@@ -226,4 +226,4 @@ Location: src\harness.py:92
 - A recipe (if any) is a chain of steps in one Blender with a window, written for this add-on.
 - Time: 4.5.17 LTS 17.2 s, 5.3.0 18.8 s
 
-Made with AddonCanary 0.1.0.
+Made with AddonCanary 0.2.0.
