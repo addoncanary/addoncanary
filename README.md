@@ -2,7 +2,7 @@
 
 **Know what breaks before your users do.**
 
-AddonCanary installs a Blender add-on in two Blender versions, runs every operator it registers, and shows what broke in the new version: Python errors, crashes, operators that are gone.
+AddonCanary installs a Blender add-on in two Blender versions, runs every operator it registers, and shows what broke in the new version: Python errors, crashes, operators that are gone. When an error comes from a renamed or removed Blender API, the report also says what to use instead.
 
 ![AddonCanary report for Storypencil 1.2.0: 8 of 11 operators fail in Blender 5.3](assets/report-storypencil.png)
 
@@ -55,6 +55,15 @@ Each run uses its own fresh config folder, so your installed add-ons and prefere
 
 Comparing versions: **REGRESSION** means ✅ in the old version and ❌/💥 in the new one. *Suspicious* means ✅ in old, ⚠️ in new. *Broken in both* is usually the add-on's own bug, or an operator that our scene cannot satisfy. The Markdown report also contains the error texts with the add-on's file and line (e.g. `synchro.py:475`) and the crash stacks.
 
+**💡 Fix hints.** AddonCanary reads the Python API of both Blender builds (once per build, cached in `reports/tmp/api-cache/`) and compares them. When an error in the new version names something that exists in the old API but not in the new one, the report says so and suggests the replacement, preferring one that also exists in the old version, so one fix works in both:
+
+```
+storypencil.switch   ✅ OK   ❌ ERROR   REGRESSION   AttributeError: 'SequenceEditor' object has no attribute 'sequences' (synchro.py:716)
+                     💡 `SequenceEditor.sequences` exists in 4.5.17 but not in 5.3.0. Use `strips` (also in 4.5.17, so the fix works in both).
+```
+
+"Use" means a known rename (`sequence` → `strip`, `grease_pencil` → `annotation`); "Maybe" is a guess by name and type. A few changes in behaviour have a hand-written note (since 5.0 the sequencer has its own scene). Errors in the add-on's own logic get no hint. For Storypencil all 8 regressions get one.
+
 Examples: [Storypencil with a recipe](examples/storypencil-1.2.0-with-recipe.md) (8 regressions) and [the same add-on on the standard scene only](examples/storypencil-1.2.0-standard-scene.md) (2 regressions).
 
 ## What it does
@@ -84,6 +93,7 @@ The standard scene is enough for many add-ons. Add-ons that need their own works
 | `--out DIR`, `--name NAME` | Where to write the report and under which name |
 | `--expect FILE` | Compare with a hand-made table (see `tests/expected/`) |
 | `--rebuild REPORT.json` | Rebuild the report from an earlier JSON report without running Blender |
+| `--no-hints` | No 💡 fix hints (they need one extra Blender start per build, about 10 s, cached afterwards) |
 
 Exit code: 0 done, 1 mismatch with `--expect`, 2 setup problem (no Blender, not an add-on, missing file).
 
@@ -109,6 +119,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 - `python src/loadcheck.py addon.zip`: load check only (install, enable, `poll()`, disable, enable again), for comparison.
 - `python src/selftest.py`: self-test with test add-ons and known results in both versions, about 3 minutes. Run it after changing `src/`.
 - `python src/run.py 5.3 addon.zip --op some.operator`: one Blender run of one operator, for debugging.
+- `python src/apidiff.py 4.5 5.3 --md api-changes.md`: the whole Python API diff between two builds as a table (removed types, properties, context members, operators and their arguments, with likely replacements).
 - `python tools/report_image.py report.json out.png`: a picture of a report (used for this README).
 
 ## Status

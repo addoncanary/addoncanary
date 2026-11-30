@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- 💡 Fix hints: the report compares the Python API of both Blender builds (`src/apidiff.py`, `src/api_dump.py`; read once per build and cached) and, when an error names a removed type, property, context member or operator, suggests the replacement. For Storypencil all 8 regressions get a hint. `--no-hints` turns it off.
+- `python src/apidiff.py 4.5 5.3 --md api-changes.md`: the whole API diff as a table.
+
 ## 0.1.0 (2026-11-29)
 
 First public version. License: AGPL-3.0-or-later.

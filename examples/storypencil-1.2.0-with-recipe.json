@@ -1,6 +1,6 @@
 {
  "tool": "AddonCanary 0.1.0",
- "date": "2026-11-29",
+ "date": "2026-11-30",
  "addon": {
   "file": "storypencil-1.2.0.zip",
   "id": "storypencil_storyboard_tools",
@@ -31,7 +31,11 @@
   "suspicious": 0,
   "broken_in_both": 0,
   "regressions_standard_scene_only": 2,
+  "regressions_with_hint": 8,
   "warn_reasons": {}
+ },
+ "hints": {
+  "from": "Python API diff 4.5.17 LTS → 5.3.0"
  },
  "operators": [
   {
@@ -153,7 +157,8 @@
     "4.5": "ERROR",
     "5.3": "ERROR",
     "compare": "broken in both"
-   }
+   },
+   "hint": "`SequenceEditor.sequences` exists in 4.5.17 but not in 5.3.0. Use `strips` (also in 4.5.17, so the fix works in both)."
   },
   {
    "op": "storypencil.duplicate_sound_in_edit_scene",
@@ -229,7 +234,8 @@
     "4.5": "POLL_FAILED",
     "5.3": "ERROR",
     "compare": "fails in new (old not tested)"
-   }
+   },
+   "hint": "`SequenceEditor.sequences` exists in 4.5.17 but not in 5.3.0. Use `strips` (also in 4.5.17, so the fix works in both)."
   },
   {
    "op": "storypencil.new_scene",
@@ -327,7 +333,8 @@
     "4.5": "ERROR",
     "5.3": "ERROR",
     "compare": "broken in both"
-   }
+   },
+   "hint": "Since 5.0 the Video Sequencer edits its own scene, `context.workspace.sequencer_scene` (new in 5.0), not the window scene. Set it before calling sequencer operators."
   },
   {
    "op": "storypencil.render_vse",
@@ -393,7 +400,8 @@
     "4.5": "SKIPPED_DANGER",
     "5.3": "SKIPPED_DANGER",
     "compare": ""
-   }
+   },
+   "hint": "`SequenceEditor.sequences_all` exists in 4.5.17 but not in 5.3.0. Use `strips_all` (also in 4.5.17, so the fix works in both)."
   },
   {
    "op": "storypencil.setup",
@@ -472,7 +480,8 @@
     "4.5": "OK",
     "5.3": "ERROR",
     "compare": "REGRESSION"
-   }
+   },
+   "hint": "Since 5.0 the Video Sequencer edits its own scene, `context.workspace.sequencer_scene` (new in 5.0), not the window scene. Set it before calling sequencer operators."
   },
   {
    "op": "storypencil.switch",
@@ -529,7 +538,8 @@
     "4.5": "POLL_FAILED",
     "5.3": "POLL_FAILED",
     "compare": ""
-   }
+   },
+   "hint": "`SequenceEditor.sequences` exists in 4.5.17 but not in 5.3.0. Use `strips` (also in 4.5.17, so the fix works in both)."
   },
   {
    "op": "storypencil.sync_set_main",
@@ -597,7 +607,8 @@
     "4.5": "ERROR",
     "5.3": "ERROR",
     "compare": "broken in both"
-   }
+   },
+   "hint": "`SequenceEditor.sequences` exists in 4.5.17 but not in 5.3.0. Use `strips` (also in 4.5.17, so the fix works in both)."
   },
   {
    "op": "storypencil.sync_toggle_secondary",
@@ -762,7 +773,8 @@
     "4.5": "OK",
     "5.3": "ERROR",
     "compare": "REGRESSION"
-   }
+   },
+   "hint": "`context.active_sequence_strip` exists in 4.5.17 but not in 5.3.0. Use `active_strip` (also in 4.5.17, so the fix works in both)."
   }
  ],
  "checks": [
@@ -807,7 +819,8 @@
     "hook_console": [],
     "console_count": 4
    },
-   "compare": "REGRESSION"
+   "compare": "REGRESSION",
+   "hint": "`SequenceEditor.sequences` exists in 4.5.17 but not in 5.3.0. Use `strips` (also in 4.5.17, so the fix works in both)."
   },
   {
    "id": "save_mode",

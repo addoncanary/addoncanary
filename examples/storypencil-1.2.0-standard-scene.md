@@ -1,6 +1,6 @@
 # AddonCanary: Storypencil - Storyboard Tools 1.2.0
 
-2026-11-29 · Blender **4.5.17 LTS** vs **5.3.0** · file `storypencil-1.2.0.zip`
+2026-11-30 · Blender **4.5.17 LTS** vs **5.3.0** · file `storypencil-1.2.0.zip`
 
 ## Summary
 
@@ -9,6 +9,7 @@
 - Suspicious (✅ in 4.5, ⚠️ in 5.3): 0
 - Broken in both: 3
 - Regressions the standard scene alone finds (without the recipe): 2
+- Regressions with a 💡 fix hint: 2 (see Fix hints below)
 
 | Version | ✅ | ❌ | 💥 | ⚠️ |
 | --- | --- | --- | --- | --- |
@@ -32,6 +33,13 @@ Legend: ✅ ran without errors · ❌ Python error (in the operator or in the co
 | `storypencil.sync_toggle_secondary` | ✅ OK | ✅ OK |  | standard scene (OBJECT, DOPESHEET_EDITOR) |  | ✅ → ✅ |
 | `storypencil.sync_window_bring_front` | ⚠️ NOT_FINISHED | ⚠️ NOT_FINISHED |  | standard scene (OBJECT, DOPESHEET_EDITOR) | needs a dialog (did nothing with default values) | ⚠️ → ⚠️ |
 | `storypencil.tabswitch` | ✅ OK | ❌ ERROR | **REGRESSION** | standard scene (OBJECT, DOPESHEET_EDITOR) | AttributeError: 'Context' object has no attribute 'active_sequence_strip' (synchro.py:819) | ✅ → ❌ |
+
+## 💡 Fix hints
+
+From the Python API diff 4.5.17 LTS → 5.3.0: names that exist in 4.5 but not in 5.3, and what replaced them. **Use** = a known rename; *maybe* = a guess by name and type, check it.
+
+- `storypencil.setup` (REGRESSION): Since 5.0 the Video Sequencer edits its own scene, `context.workspace.sequencer_scene` (new in 5.0), not the window scene. Set it before calling sequencer operators.
+- `storypencil.tabswitch` (REGRESSION): `context.active_sequence_strip` exists in 4.5.17 but not in 5.3.0. **Use** `active_strip` (also in 4.5.17, so the fix works in both).
 
 ## Why ⚠️
 

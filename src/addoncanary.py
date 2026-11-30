@@ -14,6 +14,8 @@ Per version:
   3. recipe pass (if recipes/<add-on id>.py exists): a chain of steps in one Blender with a
      window; after a crash Blender is restarted and the chain goes on without the crashed step.
 Then both versions are compared; the report goes to the console and to reports/<id>-<date>.md/.json.
+Errors in the new version get a 💡 fix hint when the Python API diff of the two builds explains them
+(src/apidiff.py; the API of each build is read once and cached; --no-hints to skip).
 With --expect FILE the result is also checked against a hand-made table (see tests/expected/).
 """
 import sys
@@ -31,6 +33,7 @@ import tomllib  # noqa: E402
 import zipfile  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import apidiff  # noqa: E402
 import run as runner  # noqa: E402
 from run import (ROOT, TOOL_VERSION, SetupError, check_addon, find_blender, last_step,  # noqa: E402
                  parse_log, run_once, scrub)
@@ -340,7 +343,20 @@ def compare(old, new):
     return ""
 
 
-def build_report(addon, info, versions, runs, expect_path):
+def fix_hint(api, *results):
+    """💡 text for an error in the new version, from the API diff; None if the diff can't explain it."""
+    if not api:
+        return None
+    texts = []
+    for r in results:
+        if r and group(r.get("status")) in ("fail", "crash"):
+            for x in (r.get("detail"), r.get("error")):
+                if x:
+                    texts.append(x if isinstance(x, str) else json.dumps(x))
+    return apidiff.hint(api, "\n".join(texts)) if texts else None
+
+
+def build_report(addon, info, versions, runs, expect_path, api=None):
     old, new = versions
     finals = {v: final_results(runs[v]) for v in versions}
     ids = sorted(set(finals[old]) | set(finals[new]))
@@ -350,17 +366,25 @@ def build_report(addon, info, versions, runs, expect_path):
         b = finals[new].get(oid) or {"status": "MISSING", "source": None, "error": "", "where": None}
         sa = runs[old]["standard"].get(oid) or {"status": "NOT_TESTED"}
         sb = runs[new]["standard"].get(oid) or {"status": "NOT_TESTED"}
-        rows.append({"op": oid, old: a, new: b, "compare": compare(a["status"], b["status"]),
-                     "standard": {old: sa["status"], new: sb["status"],
-                                  "compare": compare(sa["status"], sb["status"])}})
+        row = {"op": oid, old: a, new: b, "compare": compare(a["status"], b["status"]),
+               "standard": {old: sa["status"], new: sb["status"],
+                            "compare": compare(sa["status"], sb["status"])}}
+        h = fix_hint(api, b, sb)
+        if h:
+            row["hint"] = h
+        rows.append(row)
     checks = []
     rec_old = (runs[old]["recipe"] or {}).get("steps", {})
     rec_new = (runs[new]["recipe"] or {}).get("steps", {})
     for sid in list(dict.fromkeys(list(rec_old) + list(rec_new))):
         a, b = rec_old.get(sid, {"status": "NOT_RUN"}), rec_new.get(sid, {"status": "NOT_RUN"})
         if (a.get("kind") or b.get("kind")) == "check":
-            checks.append({"id": sid, "label": a.get("label") or b.get("label"), old: a, new: b,
-                           "compare": compare(a["status"], b["status"])})
+            c = {"id": sid, "label": a.get("label") or b.get("label"), old: a, new: b,
+                 "compare": compare(a["status"], b["status"])}
+            h = fix_hint(api, b)
+            if h:
+                c["hint"] = h
+            checks.append(c)
     summary = {}
     for v in versions:
         cnt = {"ok": 0, "fail": 0, "crash": 0, "warn": 0}
@@ -380,7 +404,9 @@ def build_report(addon, info, versions, runs, expect_path):
                     "suspicious": sum(r["compare"] == "suspicious" for r in rows),
                     "broken_in_both": sum(r["compare"] == "broken in both" for r in rows),
                     "regressions_standard_scene_only": sum(r["standard"]["compare"] == "REGRESSION" for r in rows),
+                    "regressions_with_hint": sum(r["compare"] == "REGRESSION" and "hint" in r for r in rows),
                     "warn_reasons": why},
+        "hints": ({"from": f"Python API diff {api['old']} → {api['new']}"} if api else None),
         "operators": rows, "checks": checks,
         "install": {v: runs[v]["install"] for v in versions},
         "gui": {v: runs[v].get("gui", False) for v in versions},
@@ -444,7 +470,8 @@ def print_report(rep, versions):
     say(f"\n=== {rep['addon']['name'] or rep['addon']['id']} {rep['addon']['version'] or ''} · "
         f"Blender {rep['versions'][old]} vs {rep['versions'][new]}")
     say(f"operators: {s['operators']} · regressions: {s['regressions']} · suspicious: {s['suspicious']} · "
-        f"broken in both: {s['broken_in_both']} · standard scene alone finds: {s['regressions_standard_scene_only']}")
+        f"broken in both: {s['broken_in_both']} · standard scene alone finds: {s['regressions_standard_scene_only']}"
+        + (f" · with a fix hint: {s.get('regressions_with_hint', 0)}" if rep.get("hints") else ""))
     for v in versions:
         c = s["per_version"][v]
         say(f"  {v}: ✅ {c['ok']}  ❌ {c['fail']}  💥 {c['crash']}  ⚠️ {c['warn']}")
@@ -455,10 +482,14 @@ def print_report(rep, versions):
         detail = note_for(r, new) or note_for(r, old)
         say(f"{r['op']:<{w}}  {cell(r[old]):<18} {cell(r[new]):<18} {r['compare']:<14} "
             f"[{r[new].get('source') or '-'}] {detail[:110]}")
+        if r.get("hint"):
+            say(f"{'':<{w}}  💡 {r['hint']}")
     if rep["checks"]:
         say("\nother checks (not operators):")
         for c in rep["checks"]:
             say(f"  {c['label'] or c['id']}: {old} {cell(c[old])} · {new} {cell(c[new])}  {c['compare']}")
+            if c.get("hint"):
+                say(f"    💡 {c['hint']}")
     if s["warn_reasons"]:
         say("\n⚠️ reasons: " + "; ".join(f"{k} × {n}" for k, n in sorted(s["warn_reasons"].items(), key=lambda x: -x[1])))
     e = rep.get("expected")
@@ -485,7 +516,10 @@ def write_markdown(rep, versions, path):
          f"- **Regressions (✅ in {old}, ❌/💥 in {new}): {s['regressions']}**",
          f"- Suspicious (✅ in {old}, ⚠️ in {new}): {s['suspicious']}",
          f"- Broken in both: {s['broken_in_both']}",
-         f"- Regressions the standard scene alone finds (without the recipe): {s['regressions_standard_scene_only']}", "",
+         f"- Regressions the standard scene alone finds (without the recipe): {s['regressions_standard_scene_only']}"]
+    if rep.get("hints"):
+        L.append(f"- Regressions with a 💡 fix hint: {s.get('regressions_with_hint', 0)} (see Fix hints below)")
+    L += ["",
          "| Version | ✅ | ❌ | 💥 | ⚠️ |", "| --- | --- | --- | --- | --- |"]
     for v in versions:
         c = s["per_version"][v]
@@ -507,6 +541,15 @@ def write_markdown(rep, versions, path):
         L.append(f"| `{r['op']}` | {cell(r[old])} | {cell(r[new])} | {comp} | {md_escape(src)} | "
                  f"{md_escape(note_for(r, new) or note_for(r, old))} | "
                  f"{icon(r['standard'][old])} → {icon(r['standard'][new])} |")
+    hinted = [(f"`{r['op']}`", r) for r in rep["operators"] if r.get("hint")]
+    hinted += [(md_escape(c["label"] or c["id"]), c) for c in rep["checks"] if c.get("hint")]
+    if hinted:
+        L += ["", "## 💡 Fix hints", "",
+              f"From the {rep['hints']['from']}: names that exist in {old} but not in {new}, and what replaced them. "
+              "**Use** = a known rename; *maybe* = a guess by name and type, check it.", ""]
+        for name, r in hinted:
+            h = r["hint"].replace(". Use `", ". **Use** `").replace(". Maybe `", ". *Maybe* `")
+            L.append(f"- {name} ({r['compare'] or icon(r[new]['status'])}): {h}")
     if rep["checks"]:
         L += ["", "## Other checks (not operators)", "", f"| Check | {old} | {new} | Details |", "| --- | --- | --- | --- |"]
         for c in rep["checks"]:
@@ -590,6 +633,8 @@ def main():
     ap.add_argument("--name", help="report file name without extension (default: <add-on id>-<date>)")
     ap.add_argument("--expect", default="auto",
                     help="table to check against, 'auto' (tests/expected/<id>.json if it exists) or 'none'")
+    ap.add_argument("--no-hints", action="store_true",
+                    help="no 💡 fix hints (they need one extra Blender start per build, cached afterwards)")
     ap.add_argument("--rebuild", metavar="JSON", help="rebuild the report from an earlier JSON report, no Blender runs")
     ap.add_argument("--version", action="version", version=f"AddonCanary {TOOL_VERSION}")
     a = ap.parse_args()
@@ -648,7 +693,13 @@ def check(a):
         for v in versions:   # the new version reuses the old version's setup chain (see standard_pass)
             runs[v] = run_version(v, addon, recipe, out_root, a.timeout, a.settle, a.no_standard,
                                   setup_ops=runs[versions[0]].get("setup_ops") if runs else None)
-    rep = build_report(addon, info, versions, runs, expect)
+    api = None
+    if not a.no_hints:
+        try:
+            api = apidiff.get_diff(versions[0], versions[1])
+        except Exception as e:   # hints are extra: never lose the report because of them
+            say(f"fix hints skipped: {scrub(str(e))[:300]}")
+    rep = build_report(addon, info, versions, runs, expect, api)
     rep["runs_dir"] = out_root
     rep["raw"] = runs
     rep = scrub(rep)   # no folders of this computer in the report (user name, drive): relative paths
