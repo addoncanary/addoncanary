@@ -37,6 +37,15 @@ NOTES = [
     (r"Context missing sequencer scene|sequencer_scene",
      "Since 5.0 the Video Sequencer edits its own scene, `context.workspace.sequencer_scene` "
      "(new in 5.0), not the window scene. Set it before calling sequencer operators."),
+    (r"'BMLoopUV' object has no attribute 'select(_edge)?'",
+     "In 5.0 the UV selection moved from the UV layer to the loop: `loop[uv_layer].select` is now "
+     "`loop.uv_select_vert`, `.select_edge` is `loop.uv_select_edge` (set them with "
+     "`uv_select_vert_set()` / `uv_select_edge_set()`). 4.5 has only the old names: "
+     "`hasattr(loop, \"uv_select_vert\")` tells which one to use."),
+    (r"bpy\.ops\.mesh\.loop_multi_select",
+     "In 5.x it is split in two: `bpy.ops.mesh.select_edge_loop_multi()` (was `ring=False`) and "
+     "`bpy.ops.mesh.select_edge_ring_multi()` (was `ring=True`). 4.5 has only the old one: "
+     "choose by `bpy.app.version`."),
     (r"'CompositorNode\w+' object has no attribute",
      "In 5.0 many compositor node options became input sockets: "
      "look for it in `node.inputs[...]` (`default_value`)."),

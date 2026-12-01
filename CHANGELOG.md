@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 💡 Two new fix hints, checked in both Blender builds: `BMLoopUV.select` / `select_edge` (5.0 moved UV selection to the loop: `loop.uv_select_vert` / `uv_select_edge`) and `bpy.ops.mesh.loop_multi_select` (split into `select_edge_loop_multi` and `select_edge_ring_multi`).
 - Extra scene states, tried only after every standard mode, so operators that run on the standard scene run as before: two selected objects ("copy from active to selected", booleans), pose mode with two selected bones, a Bezier curve (one, two selected, in edit mode). They run in the 3D view. An operator that did nothing in object or pose mode is run once more with one more object or bone selected; its result counts only if it did something. It is never retried on another type of object (a UV tool that did nothing on the mesh is not judged on a curve). The report names the state ("two selected objects").
 - The standard armature's bone is now active and selected, as after clicking it ("copy from the active bone" operators failed on `active_pose_bone` being None, in both versions).
 - An operator whose class fails while Blender creates it (for example an old-style `__init__(self)` without `*args, **kwargs`, which Blender 4.4+ rejects with `TypeError: ... __init__() takes 1 positional argument but 2 were given`) is now ❌, not ⚠️ "refused": Blender reports this Python error without a traceback, so it looked like the operator's own error message.
