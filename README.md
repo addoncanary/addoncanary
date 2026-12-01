@@ -53,6 +53,14 @@ Each run uses its own fresh config folder, so your installed add-ons and prefere
 | 💥 | Blender crashed or hung (killed after the time limit) |
 | ⚠️ | Not tested, with the reason: `poll()` did not pass in any mode, it did nothing (or refused) with the default values or the simulated mouse, it only opened its dialog, or it was skipped as dangerous |
 
+**Where to start.** The Markdown report opens with *What to fix first*: everything broken in the new version, grouped by cause, biggest group first, with the files and lines. Often one removed name breaks many operators, and one replacement fixes them all. For Storypencil, 9 broken items come from 4 causes:
+
+```
+1. 5 · AttributeError: 'SequenceEditor' object has no attribute 'sequences' · in synchro.py:475, sound.py:99, synchro.py:716
+   💡 `SequenceEditor.sequences` exists in 4.5.17 but not in 5.3.0. Use `strips` (also in 4.5.17, so the fix works in both).
+   Affects: storypencil.create_secondary_window, storypencil.duplicate_sound_in_edit_scene, storypencil.switch, ...
+```
+
 Comparing versions: **REGRESSION** means ✅ in the old version and ❌/💥 in the new one. *Suspicious* means ✅ in old, ⚠️ in new. *Broken in both* is usually the add-on's own bug, or an operator that our scene cannot satisfy. The Markdown report also contains the error texts with the add-on's file and line (e.g. `synchro.py:475`) and the crash stacks.
 
 **💡 Fix hints.** AddonCanary reads the Python API of both Blender builds (once per build, cached in `reports/tmp/api-cache/`) and compares them. When an error in the new version names something that exists in the old API but not in the new one, the report says so and suggests the replacement, preferring one that also exists in the old version, so one fix works in both:
