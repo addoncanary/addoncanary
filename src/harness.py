@@ -96,7 +96,11 @@ class Run:
                     rec.update(status="OK" if ok else "NOT_FINISHED", detail=sorted(ret))
         except Exception as exc:  # RuntimeError wraps the operator's Python traceback
             text = str(exc).strip()
-            if isinstance(exc, RuntimeError) and "Traceback" not in text:
+            # "Error: Python: TypeError: X.__init__() takes 1 positional argument..." has no traceback
+            # (raised while Blender creates the operator), but it is a Python error, not a refusal
+            python_error = ("Traceback" in text or text.startswith("Python: ")
+                            or text.split(": ", 1)[-1].startswith("Python: "))
+            if isinstance(exc, RuntimeError) and not python_error:
                 # no Python error: the operator reported an error itself and cancelled ("Scene not
                 # found", "Select at least one sound strip"): it refused, it did not break
                 rec.update(status="NOT_FINISHED", detail="refused: " + text[-500:])

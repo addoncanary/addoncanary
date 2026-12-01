@@ -369,13 +369,35 @@ class CANARY_OT_modal_broken(bpy.types.Operator):
         return {'RUNNING_MODAL'}
 
 
+class CANARY_OT_refuses(bpy.types.Operator):
+    """Reports an error itself and cancels (a refusal, not a breakage)."""
+    bl_idname = "canary_selftest.refuses"
+    bl_label = "Refuses"
+
+    def execute(self, context):
+        self.report({'ERROR'}, "Nothing to work on")
+        return {'CANCELLED'}
+
+
+class CANARY_OT_bad_init(bpy.types.Operator):
+    """Old-style __init__ without *args: Blender 4.4+ raises TypeError, with no traceback in the report."""
+    bl_idname = "canary_selftest.bad_init"
+    bl_label = "Bad Init"
+
+    def __init__(self):
+        pass
+
+    def execute(self, context):
+        return {'FINISHED'}
+
+
 classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang,
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
            CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state,
            CANARY_OT_needs_strips, CANARY_OT_old_sequences_api, CANARY_OT_poll_old_api, CANARY_OT_needs_annotation,
            CANARY_OT_seq_shortcut, CANARY_OT_import_image, CANARY_OT_write_png, CANARY_OT_needs_only_images,
            CANARY_OT_needs_marker, CANARY_OT_mouse_strip, CANARY_OT_modal_esc, CANARY_OT_modal_broken,
-           CANARY_PT_panel)
+           CANARY_OT_refuses, CANARY_OT_bad_init, CANARY_PT_panel)
 _keymaps = []
 
 

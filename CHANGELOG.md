@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- An operator whose class fails while Blender creates it (for example an old-style `__init__(self)` without `*args, **kwargs`, which Blender 4.4+ rejects with `TypeError: ... __init__() takes 1 positional argument but 2 were given`) is now ❌, not ⚠️ "refused": Blender reports this Python error without a traceback, so it looked like the operator's own error message.
+
 ## 0.3.0 (2026-12-01)
 
 - Coverage: on the 24 add-ons tried so far, operators actually run in Blender 4.5: 152 → 199 of 271 (56% → 73%), with no false regressions; "broken in both" results 32 → 23 (most of them were refusals, see below). On one sequencer add-on from the catalog: 5 → 37 of 37 tested, regressions found 3 → 36; on another: 43 → 57 of 66 tested, regressions 30 → 39 (mouse tools such as "trim the strip under the mouse"). On 5 importer add-ons from the catalog: 6 → 11 of 14 tested. Storypencil: the same 8 regressions with the recipe, 3 without it.
