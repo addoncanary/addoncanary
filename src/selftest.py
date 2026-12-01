@@ -86,6 +86,30 @@ def special(name, version, kw, out_root, label):
     return st, n_ops, s["seconds"]
 
 
+# 💡 hints for real 5.3 error texts: (error text, words the hint must contain); 4.5 -> 5.3 API diff
+HINT_CASES = [
+    ("AttributeError: 'SequenceEditor' object has no attribute 'sequences'", ["SequenceEditor.sequences", "strips"]),
+    ("TypeError: StripsTopLevel.new_effect(): was called with invalid keyword argument(s) (frame_end), "
+     "expected (name, type, channel, frame_start, length, input1, input2)", ["frame_end", "length"]),
+    ("TypeError: StripsTopLevel.new_effect(): error with keyword argument \"type\" -  enum \"TRANSFORM\" "
+     "not found in ('CROSS', 'ADD')", ["'TRANSFORM'", "no direct replacement"]),
+    ("TypeError: bpy_struct: item.attr = val: enum \"BLENDER_EEVEE_NEXT\" not found in ('BLENDER_EEVEE')",
+     ["RenderSettings.engine", "'BLENDER_EEVEE'"]),
+]
+
+
+def hint_cases():
+    import apidiff
+    d = apidiff.get_diff("4.5", "5.3")
+    bad = 0
+    for text, words in HINT_CASES:
+        h = apidiff.hint(d, text) or ""
+        ok = all(w in h for w in words)
+        bad += not ok
+        print(f"{'hint: ' + text.split(':')[1].strip()[:26]:<32} {'✅' if ok else '❌'} {h[:110] or 'no hint'}")
+    return bad
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     no_gui = "--no-gui" in sys.argv
@@ -104,6 +128,7 @@ def main():
                        + f" [{n_ops} ops, {secs}s]")
         rows.append((name, *got))
         print(f"{name:<32} 4.5: {got[0]:<40} 5.3: {got[1]}", flush=True)
+    bad += hint_cases()
     print(f"\n{'ALL AS EXPECTED' if not bad else f'{bad} UNEXPECTED RESULT(S)'}  · runs in {out_root}")
     return 1 if bad else 0
 

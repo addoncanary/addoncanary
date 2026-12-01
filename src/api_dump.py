@@ -25,7 +25,9 @@ def struct_info(rna):
         props[p.identifier] = info
     funcs = {}
     for f in rna.functions:
-        funcs[f.identifier] = [p.identifier for p in f.parameters]
+        enums = {p.identifier: sorted(i.identifier for i in p.enum_items)
+                 for p in f.parameters if p.type == "ENUM" and len(p.enum_items)}
+        funcs[f.identifier] = {"params": [p.identifier for p in f.parameters], "enums": enums}
     return {
         "base": rna.base.identifier if rna.base else None,
         "properties": props,
@@ -53,6 +55,7 @@ except Exception as e:
     context = {"error": repr(e)}
 
 operators = {}
+operator_enums = {}   # "cat.name" -> {property: [enum items]} (static enums only)
 for mod_name in dir(bpy.ops):
     if mod_name.startswith("_"):
         continue
@@ -65,6 +68,10 @@ for mod_name in dir(bpy.ops):
             rna = op.get_rna_type()
             operators[f"{mod_name}.{op_name}"] = sorted(
                 p.identifier for p in rna.properties if p.identifier != "rna_type")
+            enums = {p.identifier: sorted(i.identifier for i in p.enum_items)
+                     for p in rna.properties if p.type == "ENUM" and len(p.enum_items)}
+            if enums:
+                operator_enums[f"{mod_name}.{op_name}"] = enums
         except Exception as e:
             operators[f"{mod_name}.{op_name}"] = {"error": repr(e)}
 
@@ -73,6 +80,8 @@ data = {
     "types": types,
     "context": context,
     "operators": operators,
+    "operator_enums": operator_enums,
+    "format": 2,
 }
 with open(out_path, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=1, sort_keys=True)

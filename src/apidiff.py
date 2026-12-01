@@ -22,7 +22,8 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(os.path.dirname(HERE), "reports", "tmp", "api-cache")
-DIFF_FORMAT = 1   # bump when diff() output changes, so old cached diffs are rebuilt
+DIFF_FORMAT = 2   # bump when diff() output changes, so old cached diffs are rebuilt
+DUMP_FORMAT = 2   # bump when api_dump.py output changes, so old cached dumps are remade
 
 # Word-level renames Blender has done; used to guess replacements by name.
 WORD_RENAMES = [
@@ -109,6 +110,55 @@ def _type_candidates(name, ot, nt, added, limit=3):
             for s, c, sure in scored[:limit]]
 
 
+def _func(info):
+    """{"params": [...], "enums": {...}} for a function entry (old dumps had a plain list)."""
+    return info if isinstance(info, dict) else {"params": list(info or []), "enums": {}}
+
+
+def _enum_change(key, old_items, new_items, res):
+    gone = sorted(set(old_items) - set(new_items))
+    if gone:
+        added = sorted(set(new_items) - set(old_items))
+        res["enum_items_removed"][key] = {
+            g: ([m] if (m := max(added, key=lambda a: difflib.SequenceMatcher(None, g, a).ratio(), default=None))
+                and difflib.SequenceMatcher(None, g, m).ratio() >= 0.7 else []) for g in gone}
+
+
+def _params_and_enums(res, old, new):
+    """Removed function arguments, and removed enum values of function arguments, properties and
+    operator properties (e.g. new_effect(frame_end=) and new_effect(type='TRANSFORM') in 5.0)."""
+    res["params_removed"] = {}       # "Type.func" -> {argument: [replacement candidates]}
+    res["enum_items_removed"] = {}   # "Type.func(arg)" / "Type.prop" / "bpy.ops.x.y(prop)" -> {value: [replacement]}
+    ot, nt = old["types"], new["types"]
+    pairs = [(n, n) for n in sorted(set(ot) & set(nt))]
+    pairs += [(n, c[0]["name"]) for n, c in res["types_removed"].items() if c]   # renamed types
+    for on, nn in pairs:
+        of, nf = ot[on].get("functions", {}), nt[nn].get("functions", {})
+        for fn in sorted(set(of) & set(nf)):
+            a, b = _func(of[fn]), _func(nf[fn])
+            gone = [p for p in a["params"] if p not in b["params"]]
+            added = [p for p in b["params"] if p not in a["params"]]
+            if gone:
+                cands = {}
+                for g in gone:
+                    c = _candidates(g, None, {k: None for k in a["params"]}, {k: None for k in b["params"]})
+                    if not c and len(gone) == 1 and len(added) == 1:   # one went, one came: likely the replacement
+                        c = [{"name": added[0], "in_old": False, "score": 0, "sure": False}]
+                    cands[g] = c
+                res["params_removed"][f"{nn}.{fn}"] = cands
+            for p, items in a.get("enums", {}).items():
+                if p in b.get("enums", {}):
+                    _enum_change(f"{nn}.{fn}({p})", items, b["enums"][p], res)
+        op_, np_ = ot[on].get("properties", {}), nt[nn].get("properties", {})
+        for p in sorted(set(op_) & set(np_)):
+            if "items" in op_[p] and "items" in np_[p]:
+                _enum_change(f"{nn}.{p}", op_[p]["items"], np_[p]["items"], res)
+    oe, ne = old.get("operator_enums", {}), new.get("operator_enums", {})
+    for op in sorted(set(oe) & set(ne)):
+        for p in sorted(set(oe[op]) & set(ne[op])):
+            _enum_change(f"bpy.ops.{op}({p})", oe[op][p], ne[op][p], res)
+
+
 def diff(old, new):
     res = {"old": old["blender"], "new": new["blender"],
            "types_removed": {}, "types_added": [], "members_removed": {},
@@ -137,6 +187,7 @@ def diff(old, new):
     for g in sorted(oc - nc):
         res["context_removed"][g] = _candidates(g, None, {k: None for k in oc}, {k: None for k in nc})
 
+    _params_and_enums(res, old, new)
     oo, no = old["operators"], new["operators"]
     for g in sorted(set(oo) - set(no)):
         res["operators_removed"][g] = _candidates(g, None, {k: None for k in oo}, {k: None for k in no})
@@ -164,6 +215,70 @@ def _fmt(cands, old, new):
     return s
 
 
+# Blender's own texts (4.5 and 5.3 alike):
+#   StripsTopLevel.new_effect(): was called with invalid keyword argument(s) (frame_end), expected (...)
+#   StripsTopLevel.new_effect(): error with keyword argument "type" -  enum "TRANSFORM" not found in (...)
+#   bpy_struct: item.attr = val: enum "BLENDER_EEVEE_NEXT" not found in (...)
+#   Converting py args to operator properties: enum "X" not found in (...)
+#   Converting py args to operator properties:: keyword "x" unrecognized
+_FN_KW = re.compile(r"(\w+)\.(\w+)\(\): was called with invalid keyword argument\(s\) \(([^)]*)\)")
+_FN_ENUM = re.compile(r"(\w+)\.(\w+)\(\): error with keyword argument \"(\w+)\" -\s*enum \"(\w+)\" not found")
+_ENUM = re.compile(r"enum \"(\w+)\" not found")
+_OP_KW = re.compile(r"keyword \"(\w+)\" unrecognized")
+
+
+def _enum_hint(d, key, value, old, new):
+    repl = d["enum_items_removed"][key][value]
+    s = f"`'{value}'` for `{key}` exists in {old} but not in {new}"
+    return s + (f". Maybe `'{repl[0]}'` (new in {new})." if repl else "; no direct replacement found.")
+
+
+def _arg_hints(d, text, old, new):
+    """Hints for removed function arguments and removed enum values."""
+    if "params_removed" not in d:
+        return []
+    m = _FN_KW.search(text)
+    if m:
+        typ, fn, args = m.groups()
+        gone = d["params_removed"].get(f"{typ}.{fn}", {})
+        out = []
+        for a in [x.strip() for x in args.split(",")]:
+            if a in gone:
+                c = gone[a]
+                s = f"`{typ}.{fn}({a}=...)` exists in {old} but not in {new}"
+                s += (f". Maybe `{c[0]['name']}` (new in {new}, so the fix needs a version check)." if c
+                      else "; no direct replacement found.")
+                out.append(s)
+        return out
+    m = _FN_ENUM.search(text)
+    if m:
+        typ, fn, arg, value = m.groups()
+        key = f"{typ}.{fn}({arg})"
+        if value in d["enum_items_removed"].get(key, {}):
+            return [_enum_hint(d, key, value, old, new)]
+        return []
+    m = _ENUM.search(text)
+    if m:   # property or operator: the text names only the value
+        value = m.group(1)
+        op = _OP.search(text)
+        keys = [k for k, v in d["enum_items_removed"].items() if value in v]
+        if "operator properties" in text:     # an operator argument
+            keys = [k for k in keys if k.startswith("bpy.ops.")]
+            if op:
+                keys = [k for k in keys if k.startswith(f"bpy.ops.{op.group(1)}(")] or keys
+        else:                                  # a property: "Type.prop" keys only
+            keys = [k for k in keys if "(" not in k]
+        if 1 <= len(keys) <= 3:
+            return [_enum_hint(d, k, value, old, new) for k in keys[:1]] + (
+                [f"(also a removed value of {', '.join('`' + k + '`' for k in keys[1:])})"] if len(keys) > 1 else [])
+        return []
+    m = _OP_KW.search(text)
+    op = _OP.search(text)
+    if m and op and m.group(1) in d.get("operator_props_removed", {}).get(op.group(1), []):
+        return [f"argument `{m.group(1)}` of `bpy.ops.{op.group(1)}` exists in {old} but not in {new}."]
+    return []
+
+
 def hint(d, error_text):
     """Suggestion for an error message, or None."""
     old, new = d["old"].split()[0], d["new"].split()[0]
@@ -183,6 +298,8 @@ def hint(d, error_text):
         m = _OP.search(error_text)
         if m and m.group(1) in d["operators_removed"]:
             out.append(f"operator `bpy.ops.{m.group(1)}` " + _fmt(d["operators_removed"][m.group(1)], old, new))
+    if not out:
+        out += _arg_hints(d, error_text, old, new)
     for pattern, note in NOTES:
         if re.search(pattern, error_text):
             out.append(note)
@@ -218,6 +335,20 @@ def to_markdown(d):
         for op, props in sorted(d["operator_props_removed"].items()):
             lines.append(f"- `bpy.ops.{op}`: " + ", ".join(f"`{p}`" for p in props))
         lines.append("")
+    if d.get("params_removed"):
+        lines.extend([f"## Function arguments removed ({len(d['params_removed'])} functions)", "",
+                      f"| Function | Argument not in {new} | *Maybe* |", "| --- | --- | --- |"])
+        for fn, args in sorted(d["params_removed"].items()):
+            for a, c in args.items():
+                lines.append(f"| `{fn}()` | `{a}` | {('`' + c[0]['name'] + '`') if c else '—'} |")
+        lines.append("")
+    if d.get("enum_items_removed"):
+        lines.extend([f"## Enum values removed ({len(d['enum_items_removed'])} enums)", "",
+                      f"| Enum | Values not in {new} (*maybe* replacement) |", "| --- | --- |"])
+        for key, vals in sorted(d["enum_items_removed"].items()):
+            lines.append(f"| `{key}` | " + ", ".join(
+                f"`{v}`" + (f" (*{r[0]}*)" if r else "") for v, r in vals.items()) + " |")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -231,7 +362,7 @@ def get_dump(version, timeout=300):
     """API dump of one Blender ('4.5' or a path to the executable), made once per build and cached."""
     from run import find_blender   # here, so the module also works without run.py (two .json files)
     exe = find_blender(version)
-    path = os.path.join(CACHE, f"api-{_build_key(exe)}.json")
+    path = os.path.join(CACHE, f"api-{_build_key(exe)}-f{DUMP_FORMAT}.json")
     if not os.path.isfile(path):
         os.makedirs(CACHE, exist_ok=True)
         with tempfile.TemporaryDirectory() as cfg:
@@ -293,7 +424,9 @@ def main():
     n_mem = sum(len(v) for v in d["members_removed"].values())
     print(f"{d['old']} -> {d['new']}: types removed {len(d['types_removed'])}, added {len(d['types_added'])}; "
           f"members removed {n_mem}; context removed {len(d['context_removed'])}; "
-          f"operators removed {len(d['operators_removed'])}; operators with removed args {len(d['operator_props_removed'])}")
+          f"operators removed {len(d['operators_removed'])}; operators with removed args {len(d['operator_props_removed'])}; "
+          f"functions with removed args {len(d.get('params_removed', {}))}; "
+          f"enums with removed values {len(d.get('enum_items_removed', {}))}")
 
 
 if __name__ == "__main__":
