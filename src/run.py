@@ -34,7 +34,8 @@ WINDOWS = os.name == "nt"
 WSL = not WINDOWS and "microsoft" in os.uname().release.lower()
 PLATFORM, BLENDER_EXE = ("windows-x64", "blender.exe") if WINDOWS else ("linux-x64", "blender")
 
-ICON = {"OK": "✅", "ERROR": "❌", "CONSOLE_ERROR": "❌", "POLL_ERROR": "❌", "CRASH": "💥", "TIMEOUT": "💥",
+DEAD_PROXY = "http://127.0.0.1:9"   # port 9 (discard): connections fail at once
+ICON = {"OK":"✅", "ERROR": "❌", "CONSOLE_ERROR": "❌", "POLL_ERROR": "❌", "CRASH": "💥", "TIMEOUT": "💥",
         "POLL_FAILED": "⚠️", "NO_AREA": "⚠️", "NOT_FINISHED": "⚠️", "NOT_RUN": "⚠️"}
 
 
@@ -208,9 +209,13 @@ def kill_tree(proc):
 def run_once(version, addon, gui=False, template=None, op=None, area=None, mode="EXEC_DEFAULT",
              props=None, settle=3.0, timeout=60, out_root=None, label=None, try_modes=False,
              probe_args=None, idle_timeout=None):
+    # Short folder names: Windows paths over 260 characters break Blender (an add-on's bundled wheels
+    # are unpacked deep inside config/). The operator name is in summary.json, not in the path.
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")[:-3]
-    name = label or f"{version}-{'gui' if gui else 'bg'}-{os.path.splitext(os.path.basename(addon))[0]}"
-    out_dir = os.path.join(out_root or os.path.join(ROOT, "reports", "tmp", "runs"), f"{name}-{stamp}")
+    root = out_root or os.path.join(ROOT, "reports", "tmp", "runs")
+    out_dir = os.path.join(root, label or f"{version}-{'gui' if gui else 'bg'}-{stamp}")
+    if os.path.exists(out_dir):
+        out_dir += f"-{stamp}"
     config = os.path.join(out_dir, "config")
     os.makedirs(config)
     result_json = os.path.join(out_dir, "result.json")
@@ -230,6 +235,12 @@ def run_once(version, addon, gui=False, template=None, op=None, area=None, mode=
     cmd += list(probe_args or [])
 
     env = dict(os.environ, BLENDER_USER_RESOURCES=config, PYTHONUNBUFFERED="1")
+    if not os.environ.get("ADDONCANARY_ALLOW_NETWORK"):
+        # No network for the add-on: a proxy that nothing listens on. Python's urllib, requests and
+        # most HTTP clients honour these variables, also in code our danger check does not see.
+        env.update({k: DEAD_PROXY for k in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY",
+                                            "http_proxy", "https_proxy", "all_proxy")})
+        env.update(NO_PROXY="", no_proxy="")
     if WSL and gui:
         env.pop("WAYLAND_DISPLAY", None)   # WSLg's Wayland drops Blender 4.5 windows; its X server works
     crash_txt = os.path.join(tempfile.gettempdir(), "blender.crash.txt")
@@ -317,7 +328,7 @@ def run_once(version, addon, gui=False, template=None, op=None, area=None, mode=
         "operators": listing.get("operators", []),
         "op": op, "area": area, "verdict": verdict,
         "last_step": last_step(text), "crash_stack": crash_stack, "finished": finished,
-        "try": by_step.get("try"), "run_record": ran,
+        "try": by_step.get("try"), "run_record": ran, "draw": by_step.get("draw"),
         "console_tracebacks": tracebacks,
         "dir": out_dir,
     }

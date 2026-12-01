@@ -219,19 +219,66 @@ class CANARY_OT_needs_annotation(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class CANARY_OT_seq_shortcut(bpy.types.Operator):
+    """poll() passes everywhere, but it only works in the Video Sequencer: its shortcut is in the
+    Sequencer keymap (like a sequencer add-on whose operators call sequencer.* operators)"""
+    bl_idname = "canary_selftest.seq_shortcut"
+    bl_label = "Sequencer Shortcut"
+
+    def execute(self, context):
+        if context.area is None or context.area.type != 'SEQUENCE_EDITOR':
+            raise RuntimeError("sequencer.select_all.poll() failed, context is incorrect")
+        return {'FINISHED'}
+
+
+class CANARY_PT_panel(bpy.types.Panel):
+    """A panel that draws fine in both versions"""
+    bl_space_type = 'VIEW_3D'
+    bl_region_type = 'UI'
+    bl_category = "Canary"
+    bl_label = "Canary"
+
+    @classmethod
+    def poll(cls, context):
+        return context.object is not None
+
+    def draw(self, context):
+        col = self.layout.column(align=True)
+        col.prop(context.object, "name")
+        col.operator("canary_selftest.ok", icon='CHECKMARK')
+
+
+def draw_strip_count(self, context):
+    """Added to the sequencer header: SequenceEditor.sequences, removed in 5.0 (the header item vanishes)"""
+    ed = context.scene.sequence_editor
+    if ed:
+        self.layout.label(text=f"{len(ed.sequences)} strips")
+
+
 classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang,
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
            CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state,
-           CANARY_OT_needs_strips, CANARY_OT_old_sequences_api, CANARY_OT_poll_old_api, CANARY_OT_needs_annotation)
+           CANARY_OT_needs_strips, CANARY_OT_old_sequences_api, CANARY_OT_poll_old_api, CANARY_OT_needs_annotation,
+           CANARY_OT_seq_shortcut, CANARY_PT_panel)
+_keymaps = []
 
 
 def register():
     for c in classes:
         bpy.utils.register_class(c)
+    bpy.types.SEQUENCER_HT_header.append(draw_strip_count)
+    kc = bpy.context.window_manager.keyconfigs.addon
+    if kc:
+        km = kc.keymaps.new(name="Sequencer", space_type='SEQUENCE_EDITOR')
+        _keymaps.append((km, km.keymap_items.new("canary_selftest.seq_shortcut", 'F5', 'PRESS', ctrl=True, shift=True)))
 
 
 def unregister():
     if _broken_handler in bpy.app.handlers.frame_change_post:
         bpy.app.handlers.frame_change_post.remove(_broken_handler)
+    for km, kmi in _keymaps:
+        km.keymap_items.remove(kmi)
+    _keymaps.clear()
+    bpy.types.SEQUENCER_HT_header.remove(draw_strip_count)
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Panels and menus: everything an add-on draws (its panels, menus, headers, and items it adds to Blender's own menus and headers with `.append()`) is drawn once per version in an area of its editor, with a stand-in layout checked against that Blender's UILayout API. An error only in the new version is a regression (`DRAW_ERROR`, with a 💡 hint), shown in a new "Panels and menus" section. Blender itself only prints these errors, and the panel or menu item just disappears. On 20 sequencer add-ons from the catalog it found the two such breakages we had earlier found by hand (a counter in the sequencer header, an entry in the sequencer View menu), with no false alarms.
+- Operators run in their own editor first: the editor of the add-on's shortcut for them, of their name (`sequencer.*`), or where the add-on draws their button, if `poll()` passes there. Before, a sequencer operator whose `poll()` also passed in the timeline ran there and often failed with "context is incorrect" in both versions. On one sequencer add-on from the catalog: operators working in 4.5 25 → 34, "fails differently" 17 → 8 (9 of them are plain regressions now). Storypencil: the same 8 regressions with the recipe, the same 3 without it; one operator that failed in both versions now works in both.
+- An operator that crashes Blender in `--background` is run again with a window, and the report uses that run (some Blender code crashes only without a window).
+- Blender always runs without network: `HTTP(S)_PROXY` points to a port nothing listens on (`ADDONCANARY_ALLOW_NETWORK=1` turns it off). Network code outside the operator class was not caught by the danger check.
+- Fix: run folders are short (`4.5-s01`) and the operator name is only in `summary.json`. Long paths broke the install of add-ons with bundled wheels on Windows (paths over 260 characters).
+
 ## 0.2.0 (2026-11-30)
 
 - 💡 Fix hints: the report compares the Python API of both Blender builds (`src/apidiff.py`, `src/api_dump.py`; read once per build and cached) and, when an error names a removed type, property, context member or operator, suggests the replacement. For Storypencil all 8 regressions get a hint. `--no-hints` turns it off.

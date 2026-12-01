@@ -40,6 +40,9 @@ ap.add_argument("--try", dest="try_op", help="operator to run on a cube scene, t
 ap.add_argument("--recipe", help="recipe file with STEPS (see chain.py), run after listing")
 ap.add_argument("--crashed", default="", help="comma-separated recipe step ids that crashed in earlier runs")
 ap.add_argument("--setup", default="", help="with --try: comma-separated add-on operators to run first (their state)")
+ap.add_argument("--prefer", help="with --try: the operator's own editor if its keymap and name don't tell "
+                                 "(e.g. SEQUENCE_EDITOR: the add-on draws its button there)")
+ap.add_argument("--draw", action="store_true", help="after listing: call draw() of the add-on's panels, menus, headers")
 args = ap.parse_args(argv)
 
 run = Run(args.out)
@@ -110,6 +113,36 @@ def poll_contexts():
     return ctxs
 
 
+def keymap_spaces(idname):
+    """Editors where the add-on put a shortcut for this operator (wm.keyconfigs.addon, also in --background)."""
+    kc = bpy.context.window_manager.keyconfigs.addon
+    spaces = []
+    for km in (kc.keymaps if kc else []):
+        if km.space_type != 'EMPTY' and any(k.idname == idname for k in km.keymap_items):
+            spaces.append(km.space_type)
+    return spaces
+
+
+# operator category -> its editor (only categories that belong to one editor)
+PREFIX_SPACE = {"sequencer": "SEQUENCE_EDITOR", "view3d": "VIEW_3D", "node": "NODE_EDITOR",
+                "image": "IMAGE_EDITOR", "uv": "IMAGE_EDITOR", "graph": "GRAPH_EDITOR",
+                "action": "DOPESHEET_EDITOR", "nla": "NLA_EDITOR", "clip": "CLIP_EDITOR",
+                "text": "TEXT_EDITOR", "outliner": "OUTLINER"}
+
+
+def native_space(idname):
+    """(editor, why) the operator belongs to: its keymap, else its name, else where its button is drawn."""
+    ks = keymap_spaces(idname)
+    if ks:
+        return max(set(ks), key=ks.count), "keymap"
+    sp = PREFIX_SPACE.get(idname.split(".")[0])
+    if sp:
+        return sp, "name"
+    if args.prefer:
+        return args.prefer, "button"
+    return None, None
+
+
 def operator_info(idname):
     op = run.op(idname)
     rna = op.get_rna_type()
@@ -145,6 +178,7 @@ def operator_info(idname):
         "options": sorted(getattr(cls, "bl_options", ()) or ()),
         "props": [p.identifier for p in rna.properties if p.identifier != "rna_type"],
         "poll": poll,
+        "keymap": sorted(set(keymap_spaces(idname))),
     }
 
 
@@ -484,7 +518,8 @@ def run_setup(ops):
 
 
 def try_modes(idname):
-    """Find the first (mode, area) where poll() passes and run the operator there."""
+    """Run the operator in its own editor if poll() passes there (editor from its keymap, its name or
+    where its button is drawn), else in the first (mode, area) where poll() passes."""
     import traceback
     op = run.op(idname)
     cls = getattr(bpy.types, op.get_rna_type().identifier, None)
@@ -493,7 +528,12 @@ def try_modes(idname):
     poll_errors = {}   # error text -> [where]; poll() that raises in an editor area (not "no area")
     run.log(f"STEP_BEGIN try {idname}")
     found = None
-    for mode in MODES:
+    native, why = native_space(idname)
+    attempts = [(m, None) for m in MODES]
+    if native:
+        # the Video Sequencer exists only in SEQUENCER mode; other editors are tried in object mode
+        attempts.insert(0, ("SEQUENCER" if native == "SEQUENCE_EDITOR" else "OBJECT", native))
+    for mode, only in attempts:
         try:
             obj = enter_mode(mode)
         except Exception as exc:
@@ -501,6 +541,8 @@ def try_modes(idname):
             continue
         passes = []
         for label, area in poll_contexts():
+            if only and area != only:
+                continue
             ov, _ = run.override(area)
             if ov is None:
                 continue
@@ -516,12 +558,14 @@ def try_modes(idname):
                             poll_errors.setdefault(traceback.format_exc().strip(), []).append(f"{mode}/{area}")
             except Exception:
                 pass
-        tried.append({"mode": mode, "object": obj, "poll_ok_in": [a or "(no area)" for a in passes]})
+        tried.append({"mode": mode, "object": obj, "poll_ok_in": [a or "(no area)" for a in passes]}
+                     | ({"own_editor": only, "from": why} if only else {}))
         if passes:
             # prefer a real editor over "no area": operators usually expect one
             found = (mode, pick_area(passes))
             break
-    run.record({"step": "try", "status": "INFO", "tried": tried, "found": found})
+    run.record({"step": "try", "status": "INFO", "tried": tried, "found": found,
+                "own_editor": native, "own_editor_from": why})
     run.log(f"STEP_END try {found}")
     if not found:
         run.log(f"STEP_BEGIN run {idname}")
@@ -538,11 +582,82 @@ def try_modes(idname):
     yield 0.3
     rec = run.call("run", idname, found[1], mode=args.mode, **json.loads(args.props))
     rec["object_mode"] = found[0]
+    if native and found[1] == native:
+        rec["own_editor"] = why
     run.save()
     if not bpy.app.background and args.settle > 0:
         run.log(f"STEP_BEGIN settle {idname}")
         yield args.settle
         run.log("STEP_END settle")
+
+
+# --- panels, menus, headers ------------------------------------------------------
+def borrowed_area(space):
+    """An area of this editor: an existing one, or the timeline turned into it (put back by restore())."""
+    win = run.window()
+    if win is None:
+        return None, None
+    ov, _ = run.override(space)
+    if ov is not None:
+        return ov, None
+    area = next((a for a in win.screen.areas if a.ui_type == 'TIMELINE'), None) \
+        or next((a for a in win.screen.areas if a.type == 'DOPESHEET_EDITOR'), None)
+    if area is None:
+        return None, None
+    old = area.ui_type
+    area.type = space
+    ov, _ = run.override(space)
+
+    def restore():
+        try:
+            area.ui_type = old
+        except Exception:
+            pass
+    return ov, restore
+
+
+def draw_pass(module, before):
+    """draw() of everything the add-on draws, each in an area of its editor (SEQUENCER mode for the
+    Video Sequencer, object mode otherwise). Errors are caught; a crash ends the pass at that item."""
+    import drawcheck
+    try:
+        items = drawcheck.find(module, before)
+    except Exception as exc:
+        run.record({"step": "draw", "status": "ERROR", "detail": str(exc)[-1000:], "items": []})
+        return
+    out = []
+    run.record({"step": "draw", "status": "INFO", "items": out, "count": len(items)})
+    for it in items:
+        mode = "SEQUENCER" if it["space"] == "SEQUENCE_EDITOR" else "OBJECT"
+        run.log(f"STEP_BEGIN draw:{it['id']}")
+        restore = None
+        try:
+            enter_mode(mode)
+            if it["space"] == "SEQUENCE_EDITOR" or not it["space"]:
+                ov, _ = run.override(it["space"])
+            else:
+                ov, restore = borrowed_area(it["space"])
+            if ov is None:
+                res = {"id": it["id"], "kind": it["kind"], "space": it["space"], "status": "NO_AREA",
+                       "detail": f"no {it['space']} area"}
+            else:
+                with bpy.context.temp_override(**ov):
+                    res = drawcheck.check(it, bpy.context)
+        except Exception as exc:
+            res = {"id": it["id"], "kind": it["kind"], "space": it["space"], "status": "NO_AREA",
+                   "detail": f"could not prepare the editor: {str(exc).strip()[-300:]}"}
+        finally:
+            if restore:
+                restore()
+        res["mode"] = mode
+        out.append(res)
+        run.save()
+        run.log(f"STEP_END draw:{it['id']} {res['status']}")
+        yield 0.1
+    try:
+        enter_mode("OBJECT")
+    except Exception:
+        pass
 
 
 # --- recipe (chain of steps) --------------------------------------------------
@@ -567,6 +682,9 @@ def scenario():
     yield 0.5
 
     before = all_operators()
+    if args.draw:
+        import drawcheck
+        drawn_before = drawcheck.snapshot()
     run.log("STEP_BEGIN install")
     try:
         module, how, enabled, errors, manifest = install(args.addon)
@@ -595,6 +713,9 @@ def scenario():
                 "count_from_addon_module": by_module, "operators": infos})
     run.log(f"STEP_END list OK ({len(infos)} operators)")
     yield 0.5
+
+    if args.draw:
+        yield from draw_pass(module, drawn_before)
 
     if args.recipe:
         yield from run_recipe(module)

@@ -14,7 +14,7 @@ AddonCanary installs a Blender add-on in two Blender versions, runs every operat
 - **A load check** installs the add-on, enables it and calls `poll()`. It catches import and registration errors, but no operator is executed.
 - **AddonCanary executes the operators** in both versions, each in a fresh Blender process, and compares the results. It finds errors that appear only when someone presses the button.
 
-> **Warning: AddonCanary runs the add-on's code on your computer**, with your user's permissions, in two Blender versions. Only check add-ons you would install yourself. Operators that look dangerous (deleting or writing files, network, closing Blender) are skipped on the standard scene, but this is a heuristic, not a sandbox.
+> **Warning: AddonCanary runs the add-on's code on your computer**, with your user's permissions, in two Blender versions. Only check add-ons you would install yourself. Operators that look dangerous (deleting or writing files, network, closing Blender) are skipped on the standard scene, but this is a heuristic, not a sandbox. Blender runs without network: through a proxy nothing listens on (`HTTP(S)_PROXY=127.0.0.1:9`; set `ADDONCANARY_ALLOW_NETWORK=1` to turn this off).
 
 ## Don't want to run it yourself?
 
@@ -70,11 +70,11 @@ Examples: [Storypencil with a recipe](examples/storypencil-1.2.0-with-recipe.md)
 
 For each of the two versions:
 
-1. **Listing.** Install the add-on in a clean Blender and list its operators: does `poll()` pass, does it have `execute`, does it look dangerous. If an add-on registers nothing without a window (some do `if bpy.app.background: return`), the listing is repeated with a window.
-2. **Standard scene.** Every operator in its own Blender process with a time limit, default property values. The scene: a selected cube, an armature with a bone, a Grease Pencil object, a camera, an annotation, and Video Sequencer strips (a color strip, an image and a sound under the playhead, a scene strip later on the timeline). Modes are tried until `poll()` passes: object, edit, sculpt, vertex/weight/texture paint, pose, Grease Pencil edit/draw, 3D view through the camera, Video Sequencer (since 5.0 with the workspace's sequencer scene set). An operator whose `poll()` failed everywhere is tried again after the add-on's own operators that worked (they often create the object or preset it needs).
+1. **Listing.** Install the add-on in a clean Blender and list its operators: does `poll()` pass, does it have `execute`, does it look dangerous. If an add-on registers nothing without a window (some do `if bpy.app.background: return`), the listing is repeated with a window. Then everything the add-on draws (its panels, menus and headers, and items it added to Blender's own menus and headers) is drawn once in an area of its editor: Blender hides errors there, the panel or menu item just disappears.
+2. **Standard scene.** Every operator in its own Blender process with a time limit, default property values. The scene: a selected cube, an armature with a bone, a Grease Pencil object, a camera, an annotation, and Video Sequencer strips (a color strip, an image and a sound under the playhead, a scene strip later on the timeline). Modes are tried until `poll()` passes: object, edit, sculpt, vertex/weight/texture paint, pose, Grease Pencil edit/draw, 3D view through the camera, Video Sequencer (since 5.0 with the workspace's sequencer scene set). Before that, the operator's own editor is tried, if its `poll()` passes there: the editor of the add-on's shortcut for it, of its name (`sequencer.*`), or where the add-on draws its button. An operator that crashes Blender without a window is run again with one. An operator whose `poll()` failed everywhere is tried again after the add-on's own operators that worked (they often create the object or preset it needs).
 3. **Recipe** (optional). A chain of steps written for one add-on, run in one Blender with a window: operators, state preparation and checks of handlers. If Blender crashes on a step, it is restarted and the chain goes on.
 
-Then the two versions are compared, operator by operator. A `poll()` that raises an error in an editor and never passes counts as ❌ (`POLL_ERROR`): the button can't be used. When an operator is broken in both versions but the new one fails on a removed name (it has a 💡 hint) or crashes, it is shown as *fails differently*: a regression hidden behind an older error.
+Then the two versions are compared, operator by operator. A `poll()` that raises an error in an editor and never passes counts as ❌ (`POLL_ERROR`): the button can't be used. When an operator is broken in both versions but the new one fails on a removed name (it has a 💡 hint) or crashes, it is shown as *fails differently*: a regression hidden behind an older error. Panels and menus are compared the same way (`DRAW_ERROR`) in their own section of the report.
 
 ### Recipes
 
@@ -104,8 +104,9 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 - **Dialogs, the mouse and modal operators.** Only `execute` with default property values. Operators that need a file selector, a popup or mouse input are marked ⚠️, not tested.
 - **Correctness.** It sees errors and crashes, not wrong results. An operator that silently does nothing, or returns "cancelled" after swallowing an exception, looks fine.
 - **One standard scene.** A cube, an armature, a Grease Pencil object, a camera, an annotation, sequencer strips. No node trees or curves yet. Complex add-ons need a recipe.
-- **The editor is guessed.** An operator runs in the first mode and editor where its `poll()` passes. An operator meant for the Video Sequencer whose `poll()` also passes elsewhere runs there and may fail for that reason in both versions.
-- **Danger detection is a heuristic.** It looks at operator names and at the code of the operator class, not at the functions it calls. It is not a sandbox (see the warning above).
+- **The editor is guessed.** When the add-on gives no hint (no shortcut, no `sequencer.*` name, no button in a panel), an operator runs in the first mode and editor where its `poll()` passes, and may fail there for that reason in both versions. Editors other than the 3D view, the Video Sequencer and those of the default layout are not opened for operators yet.
+- **Panels are drawn with a stand-in layout.** `draw()` is real add-on code on real Blender data, but the layout records the calls instead of drawing; it checks them against the UILayout API of that Blender (unknown function, keyword, icon or property). UI lists (`draw_item`) are not drawn yet.
+- **Danger detection is a heuristic.** It looks at operator names and at the code of the operator class, not at the functions it calls. It is not a sandbox (see the warning above); the network is cut off by a dead proxy, which programs that ignore proxy settings would bypass.
 - **Two versions per run.** Windows is tested; Linux only partly, macOS not at all (see below).
 - On the 5 add-ons tried so far, 70% of operator runs were actually tested, and 30% ended as ⚠️.
 

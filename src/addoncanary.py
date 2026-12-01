@@ -42,6 +42,7 @@ from run import (ROOT, TOOL_VERSION, SetupError, check_addon, find_blender, last
 GROUP = {  # status -> ok / fail / crash / warn
     "OK": "ok",
     "ERROR": "fail", "CONSOLE_ERROR": "fail", "POLL_ERROR": "fail", "MISSING": "fail", "RECIPE_ERROR": "warn",
+    "DRAW_ERROR": "fail",
     "CRASH": "crash", "TIMEOUT": "crash",
 }
 ICON = {"ok": "✅", "fail": "❌", "crash": "💥", "warn": "⚠️"}
@@ -60,6 +61,9 @@ WHY = {  # plain words for ⚠️ and errors
     "CONSOLE_ERROR": "returned OK, but Python errors in the console",
     "TIMEOUT": "Blender hung (killed by time limit)",
     "CRASH": "Blender crashed",
+    "DRAW_ERROR": "draw() raised an error or drew a missing property/operator",
+    "POLL_FALSE": "poll() is False on the standard scene (not shown, not drawn)",
+    "ABSENT": "not registered in this version",
 }
 # when one operator is tested by several recipe steps, the worst one counts
 SEVERITY = ["CRASH", "TIMEOUT", "ERROR", "CONSOLE_ERROR", "POLL_ERROR", "MISSING", "OK", "NOT_FINISHED",
@@ -137,31 +141,77 @@ def say(msg):
 
 def listing_pass(version, addon, out_root, timeout, gui=False):
     s = run_once(version, addon, gui=gui, timeout=max(timeout, 60), out_root=out_root,
-                 label=f"{version}-list" + ("-gui" if gui else ""))
+                 label=f"{version}-list" + ("-gui" if gui else ""), probe_args=["--draw"])
     return s
+
+
+def draw_results(s):
+    """Per-item draw() results of a listing run; a crash during one item marks that item."""
+    items = list((s.get("draw") or {}).get("items") or [])
+    step = s.get("last_step") or ""
+    if (s["crashed"] or s["timed_out"]) and step.startswith("draw:"):
+        did = step[len("draw:"):]
+        if not any(i["id"] == did for i in items):
+            items.append({"id": did, "status": "TIMEOUT" if s["timed_out"] else "CRASH",
+                          "detail": f"exit code {s['exit_code']}", "stack": s.get("crash_stack")})
+    return items
+
+
+def drawn_in(items):
+    """operator -> editor whose panel/menu/header draws a button for it (first one found)."""
+    where = {}
+    for i in items:
+        for op in i.get("ops") or []:
+            if i.get("space"):
+                where.setdefault(op, i["space"])
+    return where
 
 
 def std_result(s):
     v = s["verdict"] or {"status": "NOT_RUN"}
     rec = s.get("run_record") or {}
     return {"status": v["status"], "detail": v.get("detail"), "stack": v.get("stack"),
-            "mode": rec.get("object_mode"), "area": rec.get("area"),
+            "mode": rec.get("object_mode"), "area": rec.get("area"), "own_editor": rec.get("own_editor"),
             "seconds": s["seconds"], "dir": s["dir"], "during": v.get("during")}
 
 
 def say_result(oid, r, prefix="    "):
     where = f" in {r.get('mode')}/{r.get('area') or '(no area)'}" if r.get("mode") else ""
+    if r.get("own_editor"):
+        where += f" (its editor, by {r['own_editor']})"
     say(f"{prefix}{icon(r['status'])} {oid:<45} {r['status']}{where}")
 
 
-def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, setup_ops=None):
+def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, setup_ops=None, prefer=None):
     """One Blender process per operator, cube scene, modes tried until poll() passes.
 
     gui=True: with a window (for add-ons that register nothing in --background).
     Then every operator whose poll() failed is tried once more after the add-on's own operators
     that worked (they create the state it needs: an object, a preset). setup_ops: that list; the
-    new version gets the old version's list, so both run the same chain. Returns (results, setup_ops)."""
+    new version gets the old version's list, so both run the same chain. prefer: operator -> editor
+    where its button is drawn (tried first if its keymap and name don't tell). Returns (results, setup_ops).
+    Run folders are numbered (<version>-s01...), short enough for Windows paths."""
     results = {}
+    prefer = prefer or {}
+    num = {o["id"]: n for n, o in enumerate(ops, 1)}
+
+    def extra(oid):
+        return ["--prefer", prefer[oid]] if oid in prefer else []
+
+    def run_std(oid, label, pa):
+        s = run_once(version, addon, gui=gui, op=oid, try_modes=True, settle=settle, timeout=timeout,
+                     out_root=out_root, label=label, probe_args=pa)
+        r = std_result(s)
+        if r["status"] == "CRASH" and not gui:
+            # Some Blender code crashes only without a window (e.g. adding a scene strip in 5.3):
+            # what a user sees is the run with a window.
+            w = std_result(run_once(version, addon, gui=True, op=oid, try_modes=True, settle=max(settle, 1.0),
+                                    timeout=timeout, out_root=out_root, label=label + "w", probe_args=pa))
+            if w["status"] != "CRASH":
+                w["background_crash"] = clean_stack(r.get("stack"))[:1]
+                return w
+            r["crash_with_window"] = True
+        return r
     for o in ops:
         oid = o["id"]
         if o.get("danger"):
@@ -169,9 +219,7 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
         elif o.get("kind") in ("invoke-only", "modal"):
             results[oid] = {"status": "NEEDS_INPUT", "detail": f"kind: {o.get('kind')}"}
         else:
-            s = run_once(version, addon, gui=gui, op=oid, try_modes=True, settle=settle, timeout=timeout,
-                         out_root=out_root, label=f"{version}-std-{oid}")
-            results[oid] = std_result(s)
+            results[oid] = run_std(oid, f"{version}-s{num[oid]:02d}", extra(oid))
         say_result(oid, results[oid])
     if setup_ops is None:
         setup_ops = [oid for oid, r in results.items() if r["status"] == "OK"]
@@ -182,9 +230,7 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
             chain = [x for x in setup_ops if x != oid]
             if not chain:
                 continue
-            s = run_once(version, addon, gui=gui, op=oid, try_modes=True, settle=settle, timeout=timeout,
-                         out_root=out_root, label=f"{version}-std2-{oid}", probe_args=["--setup", ",".join(chain)])
-            r = std_result(s)
+            r = run_std(oid, f"{version}-t{num[oid]:02d}", ["--setup", ",".join(chain)] + extra(oid))
             if r["status"] in ("POLL_FAILED", "POLL_ERROR") or (r.get("during") or "").startswith("setup"):
                 # still no state for it, or a setup operator crashed: the first result stays
                 results[oid]["after_setup"] = r["status"] + (" during setup" if r["status"] not in ("POLL_FAILED", "POLL_ERROR") else "")
@@ -290,14 +336,18 @@ def run_version(version, addon, recipe, out_root, timeout, settle, no_standard, 
             lst, ops, gui = lst_gui, lst_gui["operators"], True
             settle = max(settle, 1.0)
         say(f"  0 operators without a window; with a window: {len(lst_gui['operators'])} operators")
+    draws = draw_results(lst)
+    if draws:
+        say(f"  panels, menus, headers: {len(draws)} · "
+            + ", ".join(f"{k} {sum(d['status'] == k for d in draws)}" for k in sorted({d['status'] for d in draws})))
     out = {"version": version, "blender_version": lst["blender_version"], "install": lst["install"],
-           "operators": {o["id"]: o for o in ops}, "standard": {}, "recipe": None, "gui": gui}
+           "operators": {o["id"]: o for o in ops}, "standard": {}, "recipe": None, "gui": gui, "draw": draws}
     if lst["install"].get("status") != "OK":
         return out
     if not no_standard:
         say("  standard scene, one process per operator" + (", with a window:" if gui else ":"))
         out["standard"], out["setup_ops"] = standard_pass(version, addon, ops, out_root, timeout, settle,
-                                                          gui=gui, setup_ops=setup_ops)
+                                                          gui=gui, setup_ops=setup_ops, prefer=drawn_in(draws))
     if recipe:
         say(f"  recipe {os.path.basename(recipe)}:")
         out["recipe"] = recipe_pass(version, addon, recipe, out_root, timeout)
@@ -376,6 +426,30 @@ def fix_hint(api, *results):
     return apidiff.hint(api, "\n".join(texts)) if texts else None
 
 
+def draw_rows(runs, versions, api):
+    """Panels, menus, headers and menu items: draw() in the old vs the new version."""
+    old, new = versions
+    by = {v: {d["id"]: d for d in runs[v].get("draw") or []} for v in versions}
+    rows = []
+    for did in sorted(set(by[old]) | set(by[new])):
+        res = {}
+        for v in versions:
+            d = dict(by[v].get(did) or {"status": "ABSENT"})
+            d["status"] = {"ERROR": "DRAW_ERROR"}.get(d["status"], d["status"])
+            d["error"], d["where"] = short_error(d.get("detail")) if group(d["status"]) == "fail" else ("", None)
+            res[v] = d
+        any_ = res[new] if res[new]["status"] != "ABSENT" else res[old]
+        h = fix_hint(api, res[new])
+        comp = "" if "ABSENT" in (res[old]["status"], res[new]["status"]) else \
+            refine(compare(res[old]["status"], res[new]["status"]), res[old], res[new], h)
+        row = {"id": did, "kind": any_.get("kind"), "space": any_.get("space"), old: res[old], new: res[new],
+               "compare": comp}
+        if h:
+            row["hint"] = h
+        rows.append(row)
+    return rows
+
+
 def build_report(addon, info, versions, runs, expect_path, api=None):
     old, new = versions
     finals = {v: final_results(runs[v]) for v in versions}
@@ -405,6 +479,7 @@ def build_report(addon, info, versions, runs, expect_path, api=None):
             if h:
                 c["hint"] = h
             checks.append(c)
+    draws = draw_rows(runs, versions, api)
     summary = {}
     for v in versions:
         cnt = {"ok": 0, "fail": 0, "crash": 0, "warn": 0}
@@ -426,7 +501,13 @@ def build_report(addon, info, versions, runs, expect_path, api=None):
                     "fails_differently": sum(r["compare"] == "fails differently" for r in rows),
                     "regressions_standard_scene_only": sum(r["standard"]["compare"] == "REGRESSION" for r in rows),
                     "regressions_with_hint": sum(r["compare"] == "REGRESSION" and "hint" in r for r in rows),
-                    "warn_reasons": why},
+                    "warn_reasons": why,
+                    "draw": {"items": len(draws),
+                             "regressions": sum(d["compare"] == "REGRESSION" for d in draws),
+                             "broken_in_both": sum(d["compare"] in ("broken in both", "fails differently") for d in draws),
+                             "per_version": {v: {g: sum(group(d[v]["status"]) == g for d in draws)
+                                                 for g in ("ok", "fail", "crash", "warn")} for v in versions}}},
+        "draw": draws,
         "hints": ({"from": f"Python API diff {api['old']} → {api['new']}"} if api else None),
         "operators": rows, "checks": checks,
         "install": {v: runs[v]["install"] for v in versions},
@@ -513,6 +594,16 @@ def print_report(rep, versions):
             say(f"  {c['label'] or c['id']}: {old} {cell(c[old])} · {new} {cell(c[new])}  {c['compare']}")
             if c.get("hint"):
                 say(f"    💡 {c['hint']}")
+    if rep.get("draw"):
+        d = s["draw"]
+        say(f"\npanels, menus, headers: {d['items']} · regressions: {d['regressions']} · "
+            f"broken in both: {d['broken_in_both']}")
+        wd = max(len(r["id"]) for r in rep["draw"])
+        for r in rep["draw"]:
+            say(f"  {r['id']:<{wd}}  {cell(r[old]):<16} {cell(r[new]):<16} {r['compare']:<14} "
+                f"{(note_for(r, new) or note_for(r, old))[:110]}")
+            if r.get("hint"):
+                say(f"  {'':<{wd}}  💡 {r['hint']}")
     if s["warn_reasons"]:
         say("\n⚠️ reasons: " + "; ".join(f"{k} × {n}" for k, n in sorted(s["warn_reasons"].items(), key=lambda x: -x[1])))
     e = rep.get("expected")
@@ -544,6 +635,10 @@ def write_markdown(rep, versions, path):
          f"- Regressions the standard scene alone finds (without the recipe): {s['regressions_standard_scene_only']}"]
     if rep.get("hints"):
         L.append(f"- Regressions with a 💡 fix hint: {s.get('regressions_with_hint', 0)} (see Fix hints below)")
+    if rep.get("draw"):
+        d = s["draw"]
+        L.append(f"- Panels, menus, headers: {d['items']}, **regressions: {d['regressions']}**, "
+                 f"broken in both: {d['broken_in_both']} (see Panels and menus below)")
     L += ["",
          "| Version | ✅ | ❌ | 💥 | ⚠️ |", "| --- | --- | --- | --- | --- |"]
     for v in versions:
@@ -560,6 +655,10 @@ def write_markdown(rep, versions, path):
             src = "recipe: " + ", ".join(r[new].get("steps") or r[old].get("steps") or [])
         elif r[new].get("mode"):
             src += f" ({r[new]['mode']}, {r[new].get('area') or 'no area'})"
+        if r[new].get("background_crash") or r[old].get("background_crash"):
+            src += ", with a window (crashed without one)"
+        if r[new].get("own_editor") or r[old].get("own_editor"):
+            src += f", its editor (by {r[new].get('own_editor') or r[old].get('own_editor')})"
         if r[new].get("setup") or r[old].get("setup"):
             src += ", after the add-on's own operators"
         comp = (f"**{r['compare']}**" if r["compare"] == "REGRESSION"
@@ -567,7 +666,19 @@ def write_markdown(rep, versions, path):
         L.append(f"| `{r['op']}` | {cell(r[old])} | {cell(r[new])} | {comp} | {md_escape(src)} | "
                  f"{md_escape(note_for(r, new) or note_for(r, old))} | "
                  f"{icon(r['standard'][old])} → {icon(r['standard'][new])} |")
+    if rep.get("draw"):
+        L += ["", "## Panels and menus", "",
+              "Everything the add-on draws: its panels, menus and headers, and the items it adds to Blender's own "
+              "menus and headers. Each draw() is called in an area of its editor on the standard scene (panels: "
+              "after their poll()). Blender hides these errors in the interface: the panel or menu item just "
+              "disappears and the error is only printed to the console.", "",
+              f"| Item | Kind | Editor | {old} | {new} | Compare | Details |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        for r in rep["draw"]:
+            comp = f"**{r['compare']}**" if r["compare"] == "REGRESSION" else r["compare"]
+            L.append(f"| `{r['id']}` | {r.get('kind') or ''} | {r.get('space') or '—'} | {cell(r[old])} | "
+                     f"{cell(r[new])} | {comp} | {md_escape(note_for(r, new) or note_for(r, old))} |")
     hinted = [(f"`{r['op']}`", r) for r in rep["operators"] if r.get("hint")]
+    hinted += [(f"`{r['id']}` (draw)", r) for r in rep.get("draw") or [] if r.get("hint")]
     hinted += [(md_escape(c["label"] or c["id"]), c) for c in rep["checks"] if c.get("hint")]
     if hinted:
         L += ["", "## 💡 Fix hints", "",
@@ -590,13 +701,14 @@ def write_markdown(rep, versions, path):
         L += ["", "## Crash stacks", ""]
         for v, r in crashes:
             L += [f"**`{r['op']}` in {rep['versions'][v]}**", "", "```"] + clean_stack(r[v]["stack"]) + ["```", ""]
-    fails = [(v, r) for r in rep["operators"] for v in versions if group(r[v]["status"]) == "fail"]
+    fails = [(v, r) for r in rep["operators"] + (rep.get("draw") or []) for v in versions
+             if group(r[v]["status"]) == "fail"]
     if fails:
         L += ["", "## Error texts", ""]
         for v, r in fails:
             d = r[v].get("detail")
             d = d if isinstance(d, str) else json.dumps(d)
-            L += [f"**`{r['op']}` in {rep['versions'][v]}** ({WHY.get(r[v]['status'], r[v]['status'])})", "",
+            L += [f"**`{r.get('op') or r['id']}` in {rep['versions'][v]}** ({WHY.get(r[v]['status'], r[v]['status'])})", "",
                   "```", (d or "").strip()[-1500:], "```", ""]
     e = rep.get("expected")
     if e:
@@ -610,7 +722,12 @@ def write_markdown(rep, versions, path):
           "- Standard scene: every operator in its own Blender process (`--background`, fresh config folder), "
           "cube selected and active, an annotation and Video Sequencer strips in the scene, modes tried in order "
           "until poll() passes: object, edit, sculpt, vertex/weight/texture paint, pose (armature with a bone), "
-          "Grease Pencil object/edit/draw, 3D view through the camera, Video Sequencer. Default property values.",
+          "Grease Pencil object/edit/draw, 3D view through the camera, Video Sequencer. Default property values. "
+          "Before that, the operator's own editor is tried (from the add-on's shortcut for it, its name such as "
+          "`sequencer.*`, or the editor where the add-on draws its button), if poll() passes there.",
+          "- Blender runs without network: a proxy nothing listens on (`HTTP(S)_PROXY=127.0.0.1:9`).",
+          "- An operator that crashes Blender in `--background` is run again with a window; the report shows "
+          "the run with a window (some Blender code crashes only without one).",
           "- poll() that raises an error (in an editor area) and never passes counts as an error (POLL_ERROR), "
           "not as \"not tested\": the add-on can't be used there.",
           "- Dangerous operators (files, network, closing Blender, by name and by the operator's code) are not run there.",

@@ -47,6 +47,11 @@ CASES = [
     ("v4: state from add-on's own op", dict(addon=SELFTEST, op="canary_selftest.needs_state", try_modes=True,
                                             probe_args=["--setup", "canary_selftest.make_state"]),
      "OK in OBJECT", "OK in OBJECT"),
+    ("v6: operator in its own editor", dict(addon=SELFTEST, op="canary_selftest.seq_shortcut", try_modes=True),
+     "OK in SEQUENCER", "OK in SEQUENCER"),
+    ("v6: panels and menus (draw)", dict(addon=SELFTEST, probe_args=["--draw"]),
+     "CANARY_PT_panel OK, SEQUENCER_HT_header:draw_strip_count OK",
+     "CANARY_PT_panel OK, SEQUENCER_HT_header:draw_strip_count ERROR"),
     ("selftest crash", dict(addon=SELFTEST, op="canary_selftest.crash"), "CRASH", "CRASH"),
     ("selftest hang", dict(addon=SELFTEST, op="canary_selftest.hang", timeout=15), "TIMEOUT", "TIMEOUT"),
     ("storypencil setup, background",
@@ -72,6 +77,9 @@ def special(name, version, kw, out_root, label):
     if name == "v1: danger check":
         risky = sorted(o["id"].split(".")[1] for o in s["operators"] if o.get("danger"))
         return ("only " + ",".join(risky)) if risky else "none found", n_ops, s["seconds"]
+    if name.startswith("v6: panels"):
+        items = (s.get("draw") or {}).get("items") or []
+        return ", ".join(f"{i['id']} {i['status']}" for i in items) or "nothing drawn", n_ops, s["seconds"]
     st = s["verdict"]["status"]
     if kw.get("try_modes"):
         st += f" in {(s.get('run_record') or {}).get('object_mode')}"
