@@ -44,6 +44,10 @@ ap.add_argument("--setup", default="", help="with --try: comma-separated add-on 
 ap.add_argument("--prefer", help="with --try: the operator's own editor if its keymap and name don't tell "
                                  "(e.g. SEQUENCE_EDITOR: the add-on draws its button there)")
 ap.add_argument("--draw", action="store_true", help="after listing: call draw() of the add-on's panels, menus, headers")
+ap.add_argument("--mouse", action="store_true",
+                help="with --try: run with INVOKE_DEFAULT and a simulated mouse over its editor (needs a window "
+                     "and Blender started with --enable-event-simulate); a modal operator then gets a short "
+                     "drag and Esc")
 ap.add_argument("--no-test-files", action="store_true",
                 help="don't give file-reading operators our test files (filepath/directory/files stay empty)")
 args = ap.parse_args(argv)
@@ -428,11 +432,25 @@ def annotation(scene):
         _scene_notes.setdefault("problems", []).append(f"annotation: {str(exc).strip()[-200:]}")
 
 
+def timeline_markers(scene):
+    """Two timeline markers: one at the playhead (frame 1), one at frame 30, selected (exactly one
+    selected marker: "snap the selected marker" operators refuse more than one)."""
+    if len(scene.timeline_markers):
+        return
+    try:
+        scene.timeline_markers.new("CanaryMarkerA", frame=1).select = False
+        scene.timeline_markers.new("CanaryMarkerB", frame=30).select = True
+        _scene_notes["markers"] = 2
+    except Exception as exc:
+        _scene_notes.setdefault("problems", []).append(f"markers: {str(exc).strip()[-200:]}")
+
+
 def scene_content():
-    """Sequencer strips and an annotation, created once in the window's scene."""
+    """Sequencer strips, timeline markers and an annotation, created once in the window's scene."""
     scene = bpy.context.scene
     first = not _scene_notes
     sequencer_strips(scene)
+    timeline_markers(scene)
     annotation(scene)
     if first:
         run.record({"step": "scene", "status": "INFO", **_scene_notes})
@@ -592,16 +610,35 @@ def restore_selection():
     _strip_sel.clear()
 
 
+SEQ_PREVIEW = "SEQUENCER_PREVIEW"   # the Video Sequencer showing its preview too (crop/transform tools)
+
+
+def _seq_modes(mode):
+    return mode in ("SEQUENCER", SEQ_PREVIEW) or mode.startswith(ONLY)
+
+
+def seq_view_type(view_type):
+    win = run.window()
+    for area in (win.screen.areas if win else []):
+        if area.type == 'SEQUENCE_EDITOR':
+            try:
+                area.spaces.active.view_type = view_type
+            except Exception:
+                pass
+
+
 def enter_mode(mode):
     scene_content()
-    sequencer_view(mode == "SEQUENCER" or mode.startswith(ONLY))
+    sequencer_view(_seq_modes(mode))
+    if _seq_modes(mode):
+        seq_view_type('SEQUENCER_PREVIEW' if mode == SEQ_PREVIEW else 'SEQUENCER')
     if mode.startswith(ONLY):
         select_only(mode[len(ONLY):])
     else:
         restore_selection()
     obj = standard_object(mode)
     make_active(obj)
-    if mode == "SEQUENCER" or mode.startswith(ONLY):
+    if _seq_modes(mode):
         pass   # the cube in object mode, the work happens in the sequencer area
     elif mode == "CAMERA_VIEW":
         camera_view()
@@ -613,8 +650,17 @@ def enter_mode(mode):
     return obj.name
 
 
-def pick_area(passes):
-    """Where to run when poll() passes in several areas: a real editor over "no area"."""
+MODE_AREA = {"SEQUENCER": "SEQUENCE_EDITOR", SEQ_PREVIEW: "SEQUENCE_EDITOR", "CAMERA_VIEW": "VIEW_3D"}
+
+
+def pick_area(passes, mode=None):
+    """Where to run when poll() passes in several areas: the editor a mode is for (the Video
+    Sequencer in SEQUENCER modes), else a real editor over "no area"."""
+    want = MODE_AREA.get(mode) or ("SEQUENCE_EDITOR" if (mode or "").startswith(ONLY) else None)
+    if want is None and args.mouse and mode in MODES and mode != "OBJECT":
+        want = "VIEW_3D"   # mouse tools of edit, sculpt, paint, pose, Grease Pencil modes work in the 3D view
+    if want and want in passes:
+        return want
     return next((a for a in passes if a), None)
 
 
@@ -655,7 +701,7 @@ def run_setup(ops):
                 except Exception:
                     pass
             if passes:
-                run.call("setup", idname, pick_area(passes), **file_props(idname)[0])
+                run.call("setup", idname, pick_area(passes, mode), **file_props(idname)[0])
                 yield 0.3
                 break
     try:
@@ -678,6 +724,148 @@ def invoke_first(rec, cls):
         run.save()
 
 
+def mouse_point(area_type):
+    """Window coordinates for the simulated mouse: over the active strip in the Video Sequencer,
+    else the middle of the editor's main region (of the window without an editor)."""
+    win = run.window()
+    ov, _ = run.override(area_type) if area_type else (None, None)
+    region = (ov or {}).get("region")
+    if region is None:
+        return win.width // 2, win.height // 2, "middle of the window"
+    x, y = region.x + region.width // 2, region.y + region.height // 2
+    where = f"middle of the {area_type}"
+    if area_type == 'SEQUENCE_EDITOR':
+        ed = bpy.context.scene.sequence_editor
+        s = ed.active_strip if ed else None
+        if s is not None:
+            try:
+                rx, ry = region.view2d.view_to_region(s.frame_final_start + min(5, s.frame_final_duration / 2),
+                                                      s.channel + 0.5, clip=True)
+                if 0 <= rx < region.width and 0 <= ry < region.height:
+                    x, y, where = region.x + rx, region.y + ry, f"over the active strip ({s.type})"
+                else:
+                    where += f" (active strip off view: {rx},{ry} in {region.width}x{region.height})"
+            except Exception as exc:
+                where += f" ({str(exc)[:80]})"
+        else:
+            where += " (no active strip)"
+    return int(x), int(y), where
+
+
+def _running(win, rna_id):
+    try:
+        return any(o.bl_rna.identifier == rna_id for o in win.modal_operators)
+    except Exception:
+        return False
+
+
+# a short drag for modal operators, sent only while the operator is still running
+MODAL_EVENTS = [("MOUSEMOVE", "NOTHING", 15, 0), ("MOUSEMOVE", "NOTHING", 30, 4), ("LEFTMOUSE", "PRESS", 30, 4),
+                ("MOUSEMOVE", "NOTHING", 45, 6), ("MOUSEMOVE", "NOTHING", 60, 8), ("LEFTMOUSE", "RELEASE", 60, 8)]
+MODAL_ENDS = [("ESC", "Esc"), ("RIGHTMOUSE", "right click"), ("RET", "Enter")]
+
+
+def mouse_call(idname, area, props, fnote):
+    """INVOKE_DEFAULT with the mouse over the operator's editor (simulated events). Modal: a short
+    drag, then Esc (right click, Enter) until it ends. Errors in modal() are only printed to the
+    console; they fall into the settle step, which run.py counts as the operator's."""
+    win = run.window()
+    if win is None:
+        run.record({"step": "run", "op": idname, "status": "NEEDS_INPUT", "detail": "mouse: no window"})
+        return
+    maximized = False
+    if area == 'SEQUENCE_EDITOR':
+        # the sequencer is the timeline strip at the bottom (a few pixels high): maximize it
+        # (Ctrl+Space), then show all strips, so the mouse can be put over one
+        ov, _ = run.override(area)
+        try:
+            with bpy.context.temp_override(**ov):
+                bpy.ops.screen.screen_full_area()
+            maximized = True
+        except Exception:
+            pass
+        yield 0.4
+        ov, _ = run.override(area)
+        try:
+            with bpy.context.temp_override(**ov):
+                bpy.ops.sequencer.view_all()
+        except Exception:
+            pass
+    try:
+        yield from _mouse_call(win, idname, area, props, fnote)
+    finally:
+        if maximized:
+            ov, _ = run.override(area)
+            try:
+                with bpy.context.temp_override(**ov):
+                    bpy.ops.screen.back_to_previous()
+            except Exception:
+                pass
+
+
+def _mouse_call(win, idname, area, props, fnote):
+    yield 0.8   # the editor is drawn (and the view animation done), so frame/channel -> pixels is set
+    x, y, where = mouse_point(area)
+    if area == 'SEQUENCE_EDITOR' and not where.startswith("over"):
+        yield 0.5
+        x, y, where = mouse_point(area)
+    try:
+        win.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
+    except Exception as exc:   # Blender not started with --enable-event-simulate
+        run.record({"step": "run", "op": idname, "status": "NEEDS_INPUT",
+                    "detail": f"mouse simulation unavailable: {str(exc).strip()[-200:]}"})
+        return
+    yield 0.3
+    wm = bpy.context.window_manager
+    n_windows = len(wm.windows)
+    rec = run.call("run", idname, area, mode='INVOKE_DEFAULT', **props)
+    rna_id = run.op(idname).get_rna_type().identifier
+    ret = rec.get("detail") or []
+    opened = None
+    if rec["status"] == "NOT_FINISHED" and 'INTERFACE' in ret:
+        opened = "a menu or popup"
+    elif rec["status"] == "OK" and 'RUNNING_MODAL' in ret:
+        if len(wm.windows) > n_windows:
+            opened = "a window (file browser or dialog)"
+        elif not _running(win, rna_id):
+            opened = "its dialog"   # invoke_props_dialog & co: a popup, not a modal operator
+    if opened:
+        # invoke() ran without an error, but what it does depends on what the user picks there
+        rec.update(status="NEEDS_INPUT", detail=f"opened {opened} without an error (its options are not tested)")
+    rec["mouse"] = where
+    if fnote:
+        rec["test_files"] = fnote
+    run.save()
+    if rec["status"] != "OK" or 'RUNNING_MODAL' not in (rec.get("detail") or []):
+        if not bpy.app.background and args.settle > 0:
+            run.log(f"STEP_BEGIN settle {idname}")
+            yield min(args.settle, 1.0)
+            run.log("STEP_END settle")
+        return
+    run.log(f"STEP_BEGIN settle {idname}")
+    yield 0.3
+    sent = 0
+    for t, v, dx, dy in MODAL_EVENTS:
+        if not _running(win, rna_id):
+            break
+        win.event_simulate(type=t, value=v, x=x + dx, y=y + dy)
+        sent += 1
+        yield 0.15
+    end = "ended by itself" if not _running(win, rna_id) else None
+    for key, label in MODAL_ENDS:
+        if end:
+            break
+        win.event_simulate(type=key, value='PRESS', x=x + 60, y=y + 8)
+        win.event_simulate(type=key, value='RELEASE', x=x + 60, y=y + 8)
+        yield 0.3
+        if not _running(win, rna_id):
+            end = f"ended by {label}"
+    rec["modal"] = {"events": sent, "end": end or "still running after Esc, right click, Enter"}
+    run.save()
+    yield 0.5
+    run.log("STEP_END settle")
+
+
 def try_modes(idname):
     """Run the operator in its own editor if poll() passes there (editor from its keymap, its name or
     where its button is drawn), else in the first (mode, area) where poll() passes."""
@@ -694,6 +882,17 @@ def try_modes(idname):
     if native:
         # the Video Sequencer exists only in SEQUENCER mode; other editors are tried in object mode
         attempts.insert(0, ("SEQUENCER" if native == "SEQUENCE_EDITOR" else "OBJECT", native))
+        if native == "SEQUENCE_EDITOR" and run.window() is not None:
+            # tools that work on the preview (crop, transform) refuse the timeline-only view
+            attempts.insert(1, (SEQ_PREVIEW, native))
+
+    if args.mouse and run.window() is not None:
+        # mouse tools live in the Video Sequencer or the 3D view: try those before the other modes
+        # (a mouse over a dopesheet or an outliner gives them nothing to act on)
+        early = [("SEQUENCER", None), (SEQ_PREVIEW, None), ("CAMERA_VIEW", None)]
+        head = attempts[:len(attempts) - len(MODES)]   # the operator's own editor, if known
+        rest = [a for a in attempts[len(head):] if a not in early and a[0] != "OBJECT"]
+        attempts[:] = head + [("OBJECT", None)] + [a for a in early if a not in head] + rest
 
     def all_attempts():
         yield from attempts
@@ -702,37 +901,41 @@ def try_modes(idname):
         if run.window() is not None:
             for t in strip_types():
                 yield ONLY + t, (native if native == "SEQUENCE_EDITOR" else None)
-    for mode, only in all_attempts():
-        try:
-            obj = enter_mode(mode)
-        except Exception as exc:
-            tried.append({"mode": mode, "error": str(exc).strip()[-200:]})
-            continue
-        passes = []
-        for label, area in poll_contexts():
-            if only and area != only:
-                continue
-            ov, _ = run.override(area)
-            if ov is None:
-                continue
+
+    def search():
+        """(mode, area) where poll() passes, in order of the attempts; the mode is entered when yielded."""
+        for mode, only in all_attempts():
             try:
-                with bpy.context.temp_override(**ov):
-                    if op.poll():
-                        passes.append(area)
-                    elif py_poll and area:
-                        # Blender prints an exception in poll() and answers False; call it directly to get it
-                        try:
-                            cls.poll(bpy.context)
-                        except Exception:
-                            poll_errors.setdefault(traceback.format_exc().strip(), []).append(f"{mode}/{area}")
-            except Exception:
-                pass
-        tried.append({"mode": mode, "object": obj, "poll_ok_in": [a or "(no area)" for a in passes]}
-                     | ({"own_editor": only, "from": why} if only else {}))
-        if passes:
-            # prefer a real editor over "no area": operators usually expect one
-            found = (mode, pick_area(passes))
-            break
+                obj = enter_mode(mode)
+            except Exception as exc:
+                tried.append({"mode": mode, "error": str(exc).strip()[-200:]})
+                continue
+            passes = []
+            for label, area in poll_contexts():
+                if only and area != only:
+                    continue
+                ov, _ = run.override(area)
+                if ov is None:
+                    continue
+                try:
+                    with bpy.context.temp_override(**ov):
+                        if op.poll():
+                            passes.append(area)
+                        elif py_poll and area:
+                            # Blender prints an exception in poll() and answers False; call it directly to get it
+                            try:
+                                cls.poll(bpy.context)
+                            except Exception:
+                                poll_errors.setdefault(traceback.format_exc().strip(), []).append(f"{mode}/{area}")
+                except Exception:
+                    pass
+            tried.append({"mode": mode, "object": obj, "poll_ok_in": [a or "(no area)" for a in passes]}
+                         | ({"own_editor": only, "from": why} if only else {}))
+            if passes:
+                # prefer a real editor over "no area": operators usually expect one
+                yield (mode, pick_area(passes, mode))
+    places = search()
+    found = next(places, None)
     run.record({"step": "try", "status": "INFO", "tried": tried, "found": found,
                 "own_editor": native, "own_editor_from": why})
     run.log(f"STEP_END try {found}")
@@ -750,6 +953,30 @@ def try_modes(idname):
         return
     yield 0.3
     fprops, fnote = file_props(idname)
+    if args.mouse:
+        # invoke() that does nothing here (CANCELLED: no strip under the mouse, no preview...) is
+        # tried in the next places where poll() passes, up to 6 places
+        done, earlier = set(), []
+        while found:
+            if found[1] in done and found[0] not in (SEQ_PREVIEW,) and not found[0].startswith(ONLY):
+                found = next(places, None)
+                continue
+            done.add(found[1])
+            yield from mouse_call(idname, found[1], {**fprops, **json.loads(args.props)}, fnote)
+            rec = next((r for r in reversed(run.results) if r.get("step") == "run"), {})
+            rec["object_mode"] = found[0]
+            if native and found[1] == native:
+                rec["own_editor"] = why
+            if earlier:
+                rec["cancelled_in"] = earlier[:]
+            run.save()
+            if rec.get("status") != "NOT_FINISHED" or len(earlier) >= 5:
+                break
+            earlier.append(f"{found[0]}/{found[1] or '(no area)'}")
+            found = next(places, None)
+            if found:
+                yield 0.3
+        return
     rec = run.call("run", idname, found[1], mode=args.mode, **fprops, **json.loads(args.props))
     invoke_first(rec, cls)
     rec["object_mode"] = found[0]

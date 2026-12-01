@@ -17,6 +17,8 @@ SELFTEST = os.path.join(ROOT, "tests", "fixtures", "canary_selftest.py")
 SELFTEST_RECIPE = os.path.join(ROOT, "tests", "fixtures", "canary_selftest_recipe.py")
 STORYPENCIL = os.path.join(ROOT, "addons", "storypencil-1.2.0.zip")
 
+MOUSE = ["--enable-event-simulate"]
+
 # (name, run_once kwargs, expected status in 4.5, expected status in 5.3)
 CASES = [
     ("selftest ok", dict(addon=SELFTEST, op="canary_selftest.ok"), "OK", "OK"),
@@ -58,6 +60,19 @@ CASES = [
                                           probe_args=["--no-test-files"]), "ERROR in OBJECT", "ERROR in OBJECT"),
     ("v7: only images selected", dict(addon=SELFTEST, op="canary_selftest.needs_only_images", try_modes=True,
                                       gui=True), "OK in SEQUENCER_ONLY_IMAGE", "OK in SEQUENCER_ONLY_IMAGE"),
+    ("v8: timeline marker", dict(addon=SELFTEST, op="canary_selftest.needs_marker", try_modes=True),
+     "OK in OBJECT", "OK in OBJECT"),
+    ("v8: invoke, strip under mouse", dict(addon=SELFTEST, op="canary_selftest.mouse_strip", try_modes=True, gui=True,
+                                           probe_args=["--mouse"], blender_args=MOUSE),
+     "OK in SEQUENCER", "OK in SEQUENCER"),
+    ("v8: modal, ends on Esc", dict(addon=SELFTEST, op="canary_selftest.modal_esc", try_modes=True, gui=True,
+                                    probe_args=["--mouse"], blender_args=MOUSE), "OK in OBJECT", "OK in OBJECT"),
+    ("v8: invoke opens a dialog", dict(addon=SELFTEST, op="canary_selftest.dialog", try_modes=True, gui=True,
+                                       probe_args=["--mouse"], blender_args=MOUSE),
+     "NEEDS_INPUT in OBJECT", "NEEDS_INPUT in OBJECT"),
+    ("v8: modal() raises", dict(addon=SELFTEST, op="canary_selftest.modal_broken", try_modes=True, gui=True,
+                                probe_args=["--mouse"], blender_args=MOUSE),
+     "CONSOLE_ERROR in OBJECT", "CONSOLE_ERROR in OBJECT"),
     ("selftest crash", dict(addon=SELFTEST, op="canary_selftest.crash"), "CRASH", "CRASH"),
     ("selftest hang", dict(addon=SELFTEST, op="canary_selftest.hang", timeout=15), "TIMEOUT", "TIMEOUT"),
     ("storypencil setup, background",

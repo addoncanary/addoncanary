@@ -297,11 +297,84 @@ class CANARY_OT_needs_only_images(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class CANARY_OT_needs_marker(bpy.types.Operator):
+    """poll() needs exactly one selected timeline marker (like "snap the marker to the playhead")"""
+    bl_idname = "canary_selftest.needs_marker"
+    bl_label = "Needs One Selected Marker"
+
+    @classmethod
+    def poll(cls, context):
+        return sum(m.select for m in context.scene.timeline_markers) == 1
+
+    def execute(self, context):
+        return {'FINISHED'}
+
+
+class CANARY_OT_mouse_strip(bpy.types.Operator):
+    """invoke() only: acts on the strip under the mouse, like "select/cut the strip under the mouse"."""
+    bl_idname = "canary_selftest.mouse_strip"
+    bl_label = "Strip Under Mouse"
+
+    @classmethod
+    def poll(cls, context):
+        return context.space_data is not None and context.space_data.type == 'SEQUENCE_EDITOR'
+
+    def invoke(self, context, event):
+        region = context.region
+        x, y = event.mouse_region_x, event.mouse_region_y
+        if region is None or not (0 <= x < region.width and 0 <= y < region.height):
+            return {'CANCELLED'}
+        frame, channel = region.view2d.region_to_view(x, y)
+        ed = context.scene.sequence_editor
+        hit = [s for s in ed.strips_all if s.channel == int(channel)
+               and s.frame_final_start <= frame < s.frame_final_end]
+        if not hit:
+            return {'CANCELLED'}
+        hit[0].select = True
+        return {'FINISHED'}
+
+
+class CANARY_OT_modal_esc(bpy.types.Operator):
+    """Modal: follows the mouse, ends on Esc (fails if it never saw the mouse move)."""
+    bl_idname = "canary_selftest.modal_esc"
+    bl_label = "Modal Until Esc"
+
+    def invoke(self, context, event):
+        self.moves = 0
+        context.window_manager.modal_handler_add(self)
+        return {'RUNNING_MODAL'}
+
+    def modal(self, context, event):
+        if event.type == 'MOUSEMOVE':
+            self.moves += 1
+        elif event.type == 'ESC':
+            if not self.moves:
+                raise RuntimeError("Esc before any mouse move")
+            return {'CANCELLED'}
+        return {'RUNNING_MODAL'}
+
+
+class CANARY_OT_modal_broken(bpy.types.Operator):
+    """Modal whose modal() fails on the first mouse move (Blender only prints that error)."""
+    bl_idname = "canary_selftest.modal_broken"
+    bl_label = "Modal Broken"
+
+    def invoke(self, context, event):
+        context.window_manager.modal_handler_add(self)
+        return {'RUNNING_MODAL'}
+
+    def modal(self, context, event):
+        if event.type == 'MOUSEMOVE':
+            return context.scene.sequence_editor.no_such_attribute
+        return {'RUNNING_MODAL'}
+
+
 classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang,
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
            CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state,
            CANARY_OT_needs_strips, CANARY_OT_old_sequences_api, CANARY_OT_poll_old_api, CANARY_OT_needs_annotation,
            CANARY_OT_seq_shortcut, CANARY_OT_import_image, CANARY_OT_write_png, CANARY_OT_needs_only_images,
+           CANARY_OT_needs_marker, CANARY_OT_mouse_strip, CANARY_OT_modal_esc, CANARY_OT_modal_broken,
            CANARY_PT_panel)
 _keymaps = []
 

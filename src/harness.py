@@ -95,7 +95,13 @@ class Run:
                     ok = 'FINISHED' in ret or 'RUNNING_MODAL' in ret
                     rec.update(status="OK" if ok else "NOT_FINISHED", detail=sorted(ret))
         except Exception as exc:  # RuntimeError wraps the operator's Python traceback
-            rec.update(status="ERROR", detail=str(exc).strip()[-3000:])
+            text = str(exc).strip()
+            if isinstance(exc, RuntimeError) and "Traceback" not in text:
+                # no Python error: the operator reported an error itself and cancelled ("Scene not
+                # found", "Select at least one sound strip"): it refused, it did not break
+                rec.update(status="NOT_FINISHED", detail="refused: " + text[-500:])
+            else:
+                rec.update(status="ERROR", detail=text[-3000:])
         rec["seconds"] = round(time.perf_counter() - t0, 3)
         self.record(rec)
         self.log(f"STEP_END {step} {rec['status']}")

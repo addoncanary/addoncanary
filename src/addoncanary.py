@@ -50,8 +50,8 @@ WHY = {  # plain words for ⚠️ and errors
     "POLL_FAILED": "poll() did not pass in any mode/area",
     "POLL_ERROR": "poll() raised an error and never passed",
     "NO_AREA": "needed editor area is missing",
-    "NOT_FINISHED": "needs a dialog (did nothing with default values)",
-    "NEEDS_INPUT": "needs a dialog or the mouse (invoke/modal only)",
+    "NOT_FINISHED": "did nothing with default values (needs a dialog or some state)",
+    "NEEDS_INPUT": "needs the user (did nothing with a simulated mouse, or no window)",
     "SKIPPED_DANGER": "skipped as dangerous",
     "SKIPPED": "recipe condition not met",
     "NOT_RUN": "did not get to the operator",
@@ -173,7 +173,16 @@ def std_result(s):
     rec = s.get("run_record") or {}
     return {"status": v["status"], "detail": v.get("detail"), "stack": v.get("stack"),
             "mode": rec.get("object_mode"), "area": rec.get("area"), "own_editor": rec.get("own_editor"),
-            "test_files": rec.get("test_files"), "seconds": s["seconds"], "dir": s["dir"], "during": v.get("during")}
+            "test_files": rec.get("test_files"), "mouse": mouse_note(rec),
+            "seconds": s["seconds"], "dir": s["dir"], "during": v.get("during")}
+
+
+def mouse_note(rec):
+    """'simulated mouse over the active strip (COLOR), modal: ended by Esc' for a --mouse run."""
+    if not rec.get("mouse"):
+        return None
+    m = rec.get("modal")
+    return f"simulated mouse {rec['mouse']}" + (f", modal: {m['end']}" if m else "")
 
 
 def say_result(oid, r, prefix="    "):
@@ -182,6 +191,8 @@ def say_result(oid, r, prefix="    "):
         where += f" (its editor, by {r['own_editor']})"
     if r.get("test_files"):
         where += f" with our {r['test_files']}"
+    if r.get("mouse"):
+        where += f" ({r['mouse']})"
     say(f"{prefix}{icon(r['status'])} {oid:<45} {r['status']}{where}")
 
 
@@ -201,7 +212,16 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
     def extra(oid):
         return ["--prefer", prefer[oid]] if oid in prefer else []
 
-    def run_std(oid, label, pa):
+    def run_std(oid, label, pa, mouse=False):
+        if mouse:
+            # INVOKE with a simulated mouse: needs a window and Blender's event simulation
+            s = run_once(version, addon, gui=True, op=oid, try_modes=True, settle=max(settle, 1.0),
+                         timeout=timeout, out_root=out_root, label=label + "m", probe_args=pa + ["--mouse"],
+                         blender_args=["--enable-event-simulate"])
+            r = std_result(s)
+            if r["status"] == "NOT_FINISHED":
+                r.update(status="NEEDS_INPUT", detail=f"with a simulated mouse it did nothing ({r.get('detail')})")
+            return r
         s = run_once(version, addon, gui=gui, op=oid, try_modes=True, settle=settle, timeout=timeout,
                      out_root=out_root, label=label, probe_args=pa)
         r = std_result(s)
@@ -215,17 +235,30 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
                 return w
             r["crash_with_window"] = True
         return r
+    mouse = set()   # operators run with INVOKE and a simulated mouse (also in the retry below)
     for o in ops:
         oid = o["id"]
+        label = f"{version}-s{num[oid]:02d}"
         if o.get("danger"):
             results[oid] = {"status": "SKIPPED_DANGER", "detail": "; ".join(o["danger"])}
         elif o.get("kind") in ("invoke-only", "modal"):
-            results[oid] = {"status": "NEEDS_INPUT", "detail": f"kind: {o.get('kind')}"}
+            mouse.add(oid)
+            results[oid] = run_std(oid, label, extra(oid), mouse=True)
         else:
-            results[oid] = run_std(oid, f"{version}-s{num[oid]:02d}", extra(oid))
+            results[oid] = run_std(oid, label, extra(oid))
+            r = results[oid]
+            needs_invoke = (r["status"] == "NOT_FINISHED"
+                            or (r["status"] == "NEEDS_INPUT" and str(r.get("detail") or "").startswith("needs its invoke()")))
+            if needs_invoke and "invoke" in (o.get("methods") or []):
+                # execute() alone did nothing (or failed for lack of invoke()): once more as a user
+                # starts it, with invoke() and the mouse over its editor
+                m = run_std(oid, label, extra(oid), mouse=True)
+                if m["status"] not in ("NEEDS_INPUT", "NOT_FINISHED", "POLL_FAILED", "NOT_RUN", "NO_AREA"):
+                    mouse.add(oid)
+                    results[oid] = m
         say_result(oid, results[oid])
     if setup_ops is None:
-        setup_ops = [oid for oid, r in results.items() if r["status"] == "OK"]
+        setup_ops = [oid for oid, r in results.items() if r["status"] == "OK" and oid not in mouse]
     retry = [oid for oid, r in results.items() if r["status"] in ("POLL_FAILED", "POLL_ERROR")]
     if retry and setup_ops:
         say(f"  poll() failed: again after the add-on's own operators ({', '.join(setup_ops)}):")
@@ -237,7 +270,8 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
             chain = [x for x in setup_ops if x != oid]
             if not chain:
                 continue
-            r = run_std(oid, f"{version}-t{num[oid]:02d}", ["--setup", ",".join(map(where, chain))] + extra(oid))
+            r = run_std(oid, f"{version}-t{num[oid]:02d}", ["--setup", ",".join(map(where, chain))] + extra(oid),
+                        mouse=oid in mouse)
             if r["status"] in ("POLL_FAILED", "POLL_ERROR") or (r.get("during") or "").startswith("setup"):
                 # still no state for it, or a setup operator crashed: the first result stays
                 results[oid]["after_setup"] = r["status"] + (" during setup" if r["status"] not in ("POLL_FAILED", "POLL_ERROR") else "")
@@ -571,6 +605,10 @@ def note_for(r, v):
     if group(x["status"]) == "warn":
         if x["status"] == "NEEDS_INPUT" and str(x.get("detail") or "").startswith("needs its invoke()"):
             return x["detail"].split(";")[0]
+        if x["status"] == "NEEDS_INPUT" and str(x.get("detail") or "").startswith("with a simulated mouse"):
+            return x["detail"]
+        if x["status"] == "NOT_FINISHED" and str(x.get("detail") or "").startswith("refused: "):
+            return "it refused on the standard scene: " + x["detail"][len("refused: "):].split("\n")[0][:200]
         return WHY.get(x["status"], x["status"]) + (f": {x['detail']}" if x["status"] == "SKIPPED_DANGER" else "")
     return ""
 
@@ -672,6 +710,8 @@ def write_markdown(rep, versions, path):
             src += ", after the add-on's own operators"
         if r[new].get("test_files") or r[old].get("test_files"):
             src += f", with our {r[new].get('test_files') or r[old].get('test_files')}"
+        if r[new].get("mouse") or r[old].get("mouse"):
+            src += f", {r[new].get('mouse') or r[old].get('mouse')}"
         comp =(f"**{r['compare']}**" if r["compare"] == "REGRESSION"
                 else f"*{r['compare']}*" if r["compare"] == "fails differently" else r["compare"])
         L.append(f"| `{r['op']}` | {cell(r[old])} | {cell(r[new])} | {comp} | {md_escape(src)} | "

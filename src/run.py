@@ -169,6 +169,18 @@ def parse_log(text):
     return step_at, tracebacks
 
 
+_FRAME_RE = re.compile(r'^\s*File "[^"]*", line \d+, in (\S+)', re.M)
+UI_DRAW_FUNCS = {"draw", "draw_header", "draw_header_preset", "draw_item", "draw_ls"}
+
+
+def ui_draw_error(text):
+    """A traceback from drawing a panel, menu or header (its first frame is draw(), or Blender's
+    draw_ls that calls functions appended to its menus): Blender redraws the editors while an
+    operator runs, but such an error belongs to the panel. The draw check reports it on its own."""
+    frames = _FRAME_RE.findall(text)
+    return bool(frames) and frames[0] in UI_DRAW_FUNCS
+
+
 def last_step(text):
     """The step that was running (or had just ended) when the log stopped."""
     begun = [m.group(2) for m in (STEP_RE.match(l) for l in text.splitlines()) if m and m.group(1) == "BEGIN"]
@@ -208,7 +220,7 @@ def kill_tree(proc):
 # --- one run ----------------------------------------------------------------
 def run_once(version, addon, gui=False, template=None, op=None, area=None, mode="EXEC_DEFAULT",
              props=None, settle=3.0, timeout=60, out_root=None, label=None, try_modes=False,
-             probe_args=None, idle_timeout=None):
+             probe_args=None, idle_timeout=None, blender_args=None):
     # Short folder names: Windows paths over 260 characters break Blender (an add-on's bundled wheels
     # are unpacked deep inside config/). The operator name is in summary.json, not in the path.
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")[:-3]
@@ -226,6 +238,7 @@ def run_once(version, addon, gui=False, template=None, op=None, area=None, mode=
         cmd += ["--background", "--factory-startup"]
     if template:
         cmd += ["--app-template", template]
+    cmd += list(blender_args or [])
     cmd += ["--python", PROBE, "--", "--addon", os.path.abspath(addon), "--out", result_json,
             "--settle", str(settle)]
     if op:
@@ -304,7 +317,7 @@ def run_once(version, addon, gui=False, template=None, op=None, area=None, mode=
     # Verdict for the operator that was asked to run.
     verdict = None
     if op:
-        op_tbs = [t for t in tracebacks if t["step"] in ("run", "settle")]
+        op_tbs = [t for t in tracebacks if t["step"] in ("run", "settle") and not ui_draw_error(t["text"])]
         if timed_out:
             verdict = {"status": "TIMEOUT", "detail": f"no exit within {timeout}s (or silent for {idle_timeout}s), killed",
                        "during": last_step(text)}

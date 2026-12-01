@@ -94,13 +94,13 @@ blender::wm_event_do_handlers
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 142, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 142, in execute
     on_frame_changed()
     ~~~~~~~~~~~~~~~~^^
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 455, in on_frame_changed
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 455, in on_frame_changed
     update_sync(bpy.context)
     ~~~~~~~~~~~^^^^^^^^^^^^^
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 475, in update_sync
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 475, in update_sync
     sequences = main_scene.sequence_editor.sequences
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: 'SequenceEditor' object has no attribute 'sequences'
@@ -111,14 +111,14 @@ Location: src\harness.py:92
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\sound.py", line 131, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\sound.py", line 131, in execute
     dispatch_sounds_in_scenes(
     ~~~~~~~~~~~~~~~~~~~~~~~~~^
         selected_scn_only=scene.storypencil_selected_scn_only,
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
         skip_mute=scene.storypencil_skip_sound_mute)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\sound.py", line 99, in dispatch_sounds_in_scenes
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\sound.py", line 99, in dispatch_sounds_in_scenes
     for strip in edit.sequences:
                  ^^^^^^^^^^^^^^
 AttributeError: 'SequenceEditor' object has no attribute 'sequences'
@@ -129,7 +129,7 @@ Location: src\harness.py:92
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\scene_tools.py", line 81, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\scene_tools.py", line 81, in execute
     bpy.ops.sequencer.scene_strip_add(
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
         frame_start=cfra_prv + offset, scene=scene_new.name)
@@ -142,7 +142,7 @@ Location: src\harness.py:92
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\render.py", line 94, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\render.py", line 94, in execute
     sequences = scene.sequence_editor.sequences_all
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: 'SequenceEditor' object has no attribute 'sequences_all'
@@ -153,9 +153,9 @@ Location: src\harness.py:92
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 768, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 768, in execute
     strip = self.act_strip(context)
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 716, in act_strip
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 716, in act_strip
     sequences = scene.sequence_editor.sequences
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: 'SequenceEditor' object has no attribute 'sequences'
@@ -166,21 +166,21 @@ Location: src\harness.py:92
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 99, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 99, in execute
     bpy.ops.storypencil.create_secondary_window()
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
 RuntimeError: Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 142, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 142, in execute
     on_frame_changed()
     ~~~~~~~~~~~~~~~~^^
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 455, in on_frame_changed
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 455, in on_frame_changed
     update_sync(bpy.context)
     ~~~~~~~~~~~^^^^^^^^^^^^^
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 475, in update_sync
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 475, in update_sync
     sequences = main_scene.sequence_editor.sequences
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: 'SequenceEditor' object has no attribute 'sequences'
-Location: reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py:99
+Location: reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py:99
 Location: src\harness.py:92
 ```
 
@@ -188,7 +188,7 @@ Location: src\harness.py:92
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181405\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 819, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-223734\5.3-recipe-2\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 819, in execute
     if context.active_sequence_strip and context.active_sequence_strip.type == 'META':
        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: 'Context' object has no attribute 'active_sequence_strip'
@@ -238,8 +238,8 @@ All match.
 - Dangerous operators (files, network, closing Blender, by name and by the operator's code) are not run there.
 - An operator whose poll() failed everywhere is tried again after the add-on's own operators that worked in 4.5 (same chain in both versions).
 - A recipe (if any) is a chain of steps in one Blender with a window, written for this add-on.
-- Recipe in 4.5.17 LTS: 1 Blender start(s), crashed steps: none, 35.9 s.
-- Recipe in 5.3.0: 2 Blender start(s), crashed steps: setup (CRASH), 37.6 s.
-- Time: 4.5.17 LTS 53.7 s, 5.3.0 65.8 s
+- Recipe in 4.5.17 LTS: 1 Blender start(s), crashed steps: none, 35.7 s.
+- Recipe in 5.3.0: 2 Blender start(s), crashed steps: setup (CRASH), 38.0 s.
+- Time: 4.5.17 LTS 53.4 s, 5.3.0 66.3 s
 
 Made with AddonCanary 0.3.0.
