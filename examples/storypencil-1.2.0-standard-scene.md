@@ -71,7 +71,7 @@ From the Python API diff 4.5.17 LTS → 5.3.0: names that exist in 4.5 but not i
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\4.5-s02\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 135, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\4.5-s02\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 135, in execute
     bpy.ops.wm.window_new_main()
   File "blender\blender-4.5.17-windows-x64\4.5\scripts\modules\bpy\ops.py", line 109, in __call__
     ret = _op_call(self.idname_py(), kw)
@@ -84,7 +84,7 @@ Location: blender\blender-4.5.17-windows-x64\4.5\scripts\modules\bpy\ops.py:107
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\5.3-s02\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 135, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\5.3-s02\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 135, in execute
     bpy.ops.wm.window_new_main()
     ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
 RuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect
@@ -95,14 +95,14 @@ Location: src\harness.py:92
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\5.3-s03\config\extensions\user_default\storypencil_storyboard_tools\sound.py", line 131, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\5.3-s03\config\extensions\user_default\storypencil_storyboard_tools\sound.py", line 131, in execute
     dispatch_sounds_in_scenes(
     ~~~~~~~~~~~~~~~~~~~~~~~~~^
         selected_scn_only=scene.storypencil_selected_scn_only,
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
         skip_mute=scene.storypencil_skip_sound_mute)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\5.3-s03\config\extensions\user_default\storypencil_storyboard_tools\sound.py", line 99, in dispatch_sounds_in_scenes
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\5.3-s03\config\extensions\user_default\storypencil_storyboard_tools\sound.py", line 99, in dispatch_sounds_in_scenes
     for strip in edit.sequences:
                  ^^^^^^^^^^^^^^
 AttributeError: 'SequenceEditor' object has no attribute 'sequences'
@@ -113,17 +113,17 @@ Location: src\harness.py:92
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\5.3-s06\config\extensions\user_default\storypencil_storyboard_tools\scene_tools.py", line 175, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\5.3-s06\config\extensions\user_default\storypencil_storyboard_tools\scene_tools.py", line 175, in execute
     bpy.ops.storypencil.new_scene()
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
 RuntimeError: Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\5.3-s06\config\extensions\user_default\storypencil_storyboard_tools\scene_tools.py", line 81, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\5.3-s06\config\extensions\user_default\storypencil_storyboard_tools\scene_tools.py", line 81, in execute
     bpy.ops.sequencer.scene_strip_add(
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
         frame_start=cfra_prv + offset, scene=scene_new.name)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 RuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene
-Location: reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\5.3-s06\config\extensions\user_default\storypencil_storyboard_tools\scene_tools.py:175
+Location: reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\5.3-s06\config\extensions\user_default\storypencil_storyboard_tools\scene_tools.py:175
 Location: src\harness.py:92
 ```
 
@@ -131,13 +131,13 @@ Location: src\harness.py:92
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\4.5-s08\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 99, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\4.5-s08\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 99, in execute
     bpy.ops.storypencil.create_secondary_window()
   File "blender\blender-4.5.17-windows-x64\4.5\scripts\modules\bpy\ops.py", line 109, in __call__
     ret = _op_call(self.idname_py(), kw)
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 RuntimeError: Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\4.5-s08\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 135, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\4.5-s08\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 135, in execute
     bpy.ops.wm.window_new_main()
   File "blender\blender-4.5.17-windows-x64\4.5\scripts\modules\bpy\ops.py", line 109, in __call__
     ret = _op_call(self.idname_py(), kw)
@@ -151,15 +151,15 @@ Location: blender\blender-4.5.17-windows-x64\4.5\scripts\modules\bpy\ops.py:107
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\5.3-s08\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 99, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\5.3-s08\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 99, in execute
     bpy.ops.storypencil.create_secondary_window()
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
 RuntimeError: Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\5.3-s08\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 135, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\5.3-s08\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 135, in execute
     bpy.ops.wm.window_new_main()
     ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
 RuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect
-Location: reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\5.3-s08\config\extensions\user_default\storypencil_storyboard_tools\synchro.py:99
+Location: reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\5.3-s08\config\extensions\user_default\storypencil_storyboard_tools\synchro.py:99
 Location: src\harness.py:92
 ```
 
@@ -167,7 +167,7 @@ Location: src\harness.py:92
 
 ```
 Error: Python: Traceback (most recent call last):
-  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-124650\5.3-s11\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 819, in execute
+  File "reports\tmp\canary\storypencil_storyboard_tools-20261201-181605\5.3-s11\config\extensions\user_default\storypencil_storyboard_tools\synchro.py", line 819, in execute
     if context.active_sequence_strip and context.active_sequence_strip.type == 'META':
        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: 'Context' object has no attribute 'active_sequence_strip'
@@ -184,6 +184,6 @@ Location: src\harness.py:92
 - Dangerous operators (files, network, closing Blender, by name and by the operator's code) are not run there.
 - An operator whose poll() failed everywhere is tried again after the add-on's own operators that worked in 4.5 (same chain in both versions).
 - A recipe (if any) is a chain of steps in one Blender with a window, written for this add-on.
-- Time: 4.5.17 LTS 16.5 s, 5.3.0 27.5 s
+- Time: 4.5.17 LTS 17.2 s, 5.3.0 27.0 s
 
-Made with AddonCanary 0.2.0.
+Made with AddonCanary 0.3.0.

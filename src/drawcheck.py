@@ -219,6 +219,12 @@ def check(item, context):
     log = {"ops": [], "problems": [], "notes": []}
     cls, func = item["cls"], item["func"]
     out = {"id": item["id"], "kind": item["kind"], "space": item["space"]}
+    if func is None and getattr(cls, "bl_space_type", None) == 'FILE_BROWSER' \
+            and getattr(cls, "bl_region_type", None) == 'TOOL_PROPS':
+        # operator options in a file dialog: poll() reads space_data.active_operator, which exists
+        # only while that dialog is open
+        out.update(status="FILE_DIALOG", detail="options of a file dialog, drawn only while it is open")
+        return out
     try:
         if func is None and "poll" in vars(cls):
             try:

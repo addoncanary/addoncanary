@@ -63,6 +63,7 @@ WHY = {  # plain words for ⚠️ and errors
     "CRASH": "Blender crashed",
     "DRAW_ERROR": "draw() raised an error or drew a missing property/operator",
     "POLL_FALSE": "poll() is False on the standard scene (not shown, not drawn)",
+    "FILE_DIALOG": "options of a file dialog (drawn only while that dialog is open)",
     "ABSENT": "not registered in this version",
 }
 # when one operator is tested by several recipe steps, the worst one counts
@@ -172,13 +173,15 @@ def std_result(s):
     rec = s.get("run_record") or {}
     return {"status": v["status"], "detail": v.get("detail"), "stack": v.get("stack"),
             "mode": rec.get("object_mode"), "area": rec.get("area"), "own_editor": rec.get("own_editor"),
-            "seconds": s["seconds"], "dir": s["dir"], "during": v.get("during")}
+            "test_files": rec.get("test_files"), "seconds": s["seconds"], "dir": s["dir"], "during": v.get("during")}
 
 
 def say_result(oid, r, prefix="    "):
     where = f" in {r.get('mode')}/{r.get('area') or '(no area)'}" if r.get("mode") else ""
     if r.get("own_editor"):
         where += f" (its editor, by {r['own_editor']})"
+    if r.get("test_files"):
+        where += f" with our {r['test_files']}"
     say(f"{prefix}{icon(r['status'])} {oid:<45} {r['status']}{where}")
 
 
@@ -226,11 +229,15 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
     retry = [oid for oid, r in results.items() if r["status"] in ("POLL_FAILED", "POLL_ERROR")]
     if retry and setup_ops:
         say(f"  poll() failed: again after the add-on's own operators ({', '.join(setup_ops)}):")
+        def where(x):
+            # repeat each setup operator in the mode and area where it ran in this version
+            r = results.get(x) or {}
+            return f"{x}@{r['mode']}@{r.get('area') or ''}" if r.get("mode") else x
         for oid in retry:
             chain = [x for x in setup_ops if x != oid]
             if not chain:
                 continue
-            r = run_std(oid, f"{version}-t{num[oid]:02d}", ["--setup", ",".join(chain)] + extra(oid))
+            r = run_std(oid, f"{version}-t{num[oid]:02d}", ["--setup", ",".join(map(where, chain))] + extra(oid))
             if r["status"] in ("POLL_FAILED", "POLL_ERROR") or (r.get("during") or "").startswith("setup"):
                 # still no state for it, or a setup operator crashed: the first result stays
                 results[oid]["after_setup"] = r["status"] + (" during setup" if r["status"] not in ("POLL_FAILED", "POLL_ERROR") else "")
@@ -562,6 +569,8 @@ def note_for(r, v):
         stack = clean_stack(x.get("stack"))
         return WHY[x["status"]] + (f": {stack[0]}" if stack else "") + (" (after returning OK)" if x.get("returned") == "OK" else "")
     if group(x["status"]) == "warn":
+        if x["status"] == "NEEDS_INPUT" and str(x.get("detail") or "").startswith("needs its invoke()"):
+            return x["detail"].split(";")[0]
         return WHY.get(x["status"], x["status"]) + (f": {x['detail']}" if x["status"] == "SKIPPED_DANGER" else "")
     return ""
 
@@ -661,7 +670,9 @@ def write_markdown(rep, versions, path):
             src += f", its editor (by {r[new].get('own_editor') or r[old].get('own_editor')})"
         if r[new].get("setup") or r[old].get("setup"):
             src += ", after the add-on's own operators"
-        comp = (f"**{r['compare']}**" if r["compare"] == "REGRESSION"
+        if r[new].get("test_files") or r[old].get("test_files"):
+            src += f", with our {r[new].get('test_files') or r[old].get('test_files')}"
+        comp =(f"**{r['compare']}**" if r["compare"] == "REGRESSION"
                 else f"*{r['compare']}*" if r["compare"] == "fails differently" else r["compare"])
         L.append(f"| `{r['op']}` | {cell(r[old])} | {cell(r[new])} | {comp} | {md_escape(src)} | "
                  f"{md_escape(note_for(r, new) or note_for(r, old))} | "

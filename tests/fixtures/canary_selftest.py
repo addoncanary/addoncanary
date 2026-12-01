@@ -13,6 +13,7 @@ bl_info = {
 }
 
 import bpy
+from bpy_extras.io_utils import ExportHelper, ImportHelper
 
 
 class CANARY_OT_ok(bpy.types.Operator):
@@ -255,11 +256,53 @@ def draw_strip_count(self, context):
         self.layout.label(text=f"{len(ed.sequences)} strips")
 
 
+class CANARY_OT_import_image(bpy.types.Operator, ImportHelper):
+    """Reads an image file: runs with our test file; without a file it fails"""
+    bl_idname = "canary_selftest.import_image"
+    bl_label = "Import Image"
+    filter_glob: bpy.props.StringProperty(default="*.png;*.jpg", options={'HIDDEN'})
+
+    def execute(self, context):
+        img = bpy.data.images.load(self.filepath)   # RuntimeError for an empty or missing file
+        if img.size[0] == 0:
+            raise RuntimeError("canary_selftest: image has no pixels")
+        return {'FINISHED'}
+
+
+class CANARY_OT_write_png(bpy.types.Operator, ExportHelper):
+    """Writes a file through a save dialog (ExportHelper): must be found and not run"""
+    bl_idname = "canary_selftest.write_png"
+    bl_label = "Write PNG"
+    filename_ext = ".png"
+
+    def execute(self, context):
+        img = bpy.data.images.new("CanaryWritten", 4, 4)
+        img.filepath_raw = self.filepath
+        img.file_format = 'PNG'
+        img.save()
+        return {'FINISHED'}
+
+
+class CANARY_OT_needs_only_images(bpy.types.Operator):
+    """poll() passes only when every selected strip is an image (like a slideshow add-on)"""
+    bl_idname = "canary_selftest.needs_only_images"
+    bl_label = "Needs Only Images Selected"
+
+    @classmethod
+    def poll(cls, context):
+        sel = getattr(context, "selected_strips", None)
+        return bool(sel) and all(s.type == 'IMAGE' for s in sel)
+
+    def execute(self, context):
+        return {'FINISHED'}
+
+
 classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang,
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
            CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state,
            CANARY_OT_needs_strips, CANARY_OT_old_sequences_api, CANARY_OT_poll_old_api, CANARY_OT_needs_annotation,
-           CANARY_OT_seq_shortcut, CANARY_PT_panel)
+           CANARY_OT_seq_shortcut, CANARY_OT_import_image, CANARY_OT_write_png, CANARY_OT_needs_only_images,
+           CANARY_PT_panel)
 _keymaps = []
 
 

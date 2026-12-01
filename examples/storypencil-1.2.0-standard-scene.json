@@ -1,5 +1,5 @@
 {
- "tool": "AddonCanary 0.2.0",
+ "tool": "AddonCanary 0.3.0",
  "date": "2026-12-01",
  "addon": {
   "file": "storypencil-1.2.0.zip",
@@ -337,13 +337,14 @@
    "op": "storypencil.create_secondary_window",
    "4.5": {
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
     "stack": null,
     "mode": "OBJECT",
     "area": "DOPESHEET_EDITOR",
     "own_editor": null,
+    "test_files": null,
     "seconds": 1.2,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s02",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s02",
     "during": null,
     "source": "standard scene",
     "error": "RuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect",
@@ -351,13 +352,14 @@
    },
    "5.3": {
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: src\\harness.py:92",
     "stack": null,
     "mode": "OBJECT",
     "area": "DOPESHEET_EDITOR",
     "own_editor": null,
-    "seconds": 1.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s02",
+    "test_files": null,
+    "seconds": 1.2,
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s02",
     "during": null,
     "source": "standard scene",
     "error": "RuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect",
@@ -381,8 +383,9 @@
     "mode": "SEQUENCER",
     "area": "SEQUENCE_EDITOR",
     "own_editor": null,
+    "test_files": null,
     "seconds": 1.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s03",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s03",
     "during": null,
     "source": "standard scene",
     "error": "",
@@ -390,13 +393,14 @@
    },
    "5.3": {
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
     "stack": null,
     "mode": "SEQUENCER",
     "area": "SEQUENCE_EDITOR",
     "own_editor": null,
+    "test_files": null,
     "seconds": 1.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s03",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s03",
     "during": null,
     "source": "standard scene",
     "error": "AttributeError: 'SequenceEditor' object has no attribute 'sequences'",
@@ -421,8 +425,9 @@
     "mode": "SEQUENCER",
     "area": "SEQUENCE_EDITOR",
     "own_editor": "button",
-    "seconds": 1.6,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-t04",
+    "test_files": null,
+    "seconds": 1.5,
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-t04",
     "during": null,
     "setup": [
      "storypencil.duplicate_sound_in_edit_scene",
@@ -443,8 +448,9 @@
     "mode": "SEQUENCER",
     "area": "SEQUENCE_EDITOR",
     "own_editor": "button",
-    "seconds": 8.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-t04w",
+    "test_files": null,
+    "seconds": 8.2,
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-t04w",
     "during": null,
     "background_crash": [
      "blender::ed::vse::sequencer_add_generic_exec"
@@ -500,8 +506,9 @@
     "mode": "OBJECT",
     "area": "DOPESHEET_EDITOR",
     "own_editor": null,
+    "test_files": null,
     "seconds": 1.2,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s06",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s06",
     "during": null,
     "source": "standard scene",
     "error": "",
@@ -509,13 +516,14 @@
    },
    "5.3": {
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 175, in execute\n    bpy.ops.storypencil.new_scene()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py:175\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 175, in execute\n    bpy.ops.storypencil.new_scene()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py:175\nLocation: src\\harness.py:92",
     "stack": null,
     "mode": "OBJECT",
     "area": "DOPESHEET_EDITOR",
     "own_editor": null,
+    "test_files": null,
     "seconds": 1.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s06",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s06",
     "during": null,
     "source": "standard scene",
     "error": "RuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene",
@@ -533,13 +541,14 @@
    "op": "storypencil.switch",
    "4.5": {
     "status": "POLL_FAILED",
-    "detail": "poll() failed in modes SEQUENCER, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER",
+    "detail": "poll() failed in modes SEQUENCER, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER, SEQUENCER_ONLY_COLOR, SEQUENCER_ONLY_IMAGE, SEQUENCER_ONLY_SCENE, SEQUENCER_ONLY_SOUND",
     "stack": null,
     "mode": null,
     "area": null,
     "own_editor": null,
+    "test_files": null,
     "seconds": 1.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s07",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s07",
     "during": null,
     "after_setup": "POLL_FAILED",
     "source": "standard scene",
@@ -548,13 +557,14 @@
    },
    "5.3": {
     "status": "POLL_FAILED",
-    "detail": "poll() failed in modes SEQUENCER, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER",
+    "detail": "poll() failed in modes SEQUENCER, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER, SEQUENCER_ONLY_COLOR, SEQUENCER_ONLY_IMAGE, SEQUENCER_ONLY_SCENE, SEQUENCER_ONLY_SOUND",
     "stack": null,
     "mode": null,
     "area": null,
     "own_editor": null,
-    "seconds": 1.6,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s07",
+    "test_files": null,
+    "seconds": 1.5,
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s07",
     "during": null,
     "after_setup": "POLL_FAILED",
     "source": "standard scene",
@@ -572,13 +582,14 @@
    "op": "storypencil.sync_set_main",
    "4.5": {
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:109\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:109\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
     "stack": null,
     "mode": "OBJECT",
     "area": "DOPESHEET_EDITOR",
     "own_editor": null,
-    "seconds": 1.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s08",
+    "test_files": null,
+    "seconds": 1.2,
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s08",
     "during": null,
     "source": "standard scene",
     "error": "RuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect",
@@ -586,13 +597,14 @@
    },
    "5.3": {
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py:99\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py:99\nLocation: src\\harness.py:92",
     "stack": null,
     "mode": "OBJECT",
     "area": "DOPESHEET_EDITOR",
     "own_editor": null,
+    "test_files": null,
     "seconds": 1.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s08",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s08",
     "during": null,
     "source": "standard scene",
     "error": "RuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect",
@@ -616,8 +628,9 @@
     "mode": "OBJECT",
     "area": "DOPESHEET_EDITOR",
     "own_editor": null,
-    "seconds": 1.2,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s09",
+    "test_files": null,
+    "seconds": 1.5,
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s09",
     "during": null,
     "source": "standard scene",
     "error": "",
@@ -632,8 +645,9 @@
     "mode": "OBJECT",
     "area": "DOPESHEET_EDITOR",
     "own_editor": null,
+    "test_files": null,
     "seconds": 1.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s09",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s09",
     "during": null,
     "source": "standard scene",
     "error": "",
@@ -657,8 +671,9 @@
     "mode": "OBJECT",
     "area": "DOPESHEET_EDITOR",
     "own_editor": null,
+    "test_files": null,
     "seconds": 1.2,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s10",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s10",
     "during": null,
     "source": "standard scene",
     "error": "",
@@ -673,8 +688,9 @@
     "mode": "OBJECT",
     "area": "DOPESHEET_EDITOR",
     "own_editor": null,
+    "test_files": null,
     "seconds": 1.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s10",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s10",
     "during": null,
     "source": "standard scene",
     "error": "",
@@ -698,8 +714,9 @@
     "mode": "SEQUENCER",
     "area": "SEQUENCE_EDITOR",
     "own_editor": "keymap",
+    "test_files": null,
     "seconds": 1.2,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s11",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s11",
     "during": null,
     "source": "standard scene",
     "error": "",
@@ -707,13 +724,14 @@
    },
    "5.3": {
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s11\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s11\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'\nLocation: src\\harness.py:92",
     "stack": null,
     "mode": "SEQUENCER",
     "area": "SEQUENCE_EDITOR",
     "own_editor": "keymap",
+    "test_files": null,
     "seconds": 1.5,
-    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s11",
+    "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s11",
     "during": null,
     "source": "standard scene",
     "error": "AttributeError: 'Context' object has no attribute 'active_sequence_strip'",
@@ -768,10 +786,10 @@
   }
  },
  "seconds": {
-  "4.5": 16.5,
-  "5.3": 27.5
+  "4.5": 17.2,
+  "5.3": 27.0
  },
- "runs_dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650",
+ "runs_dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605",
  "raw": {
   "4.5": {
    "version": "4.5",
@@ -790,6 +808,8 @@
      "danger": [
       "closes Blender"
      ],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Close Window",
      "class": "STORYPENCIL_OT_close_secondary_window",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -815,6 +835,8 @@
     "storypencil.create_secondary_window": {
      "id": "storypencil.create_secondary_window",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Create Secondary Window",
      "class": "STORYPENCIL_OT_create_secondary_window",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -838,6 +860,8 @@
     "storypencil.duplicate_sound_in_edit_scene": {
      "id": "storypencil.duplicate_sound_in_edit_scene",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Sounds To Scenes",
      "class": "STORYPENCIL_OT_duplicate_sound_in_edit_scene",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.sound",
@@ -863,6 +887,8 @@
     "storypencil.new_scene": {
      "id": "storypencil.new_scene",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "New Scene",
      "class": "STORYPENCIL_OT_new_scene",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.scene_tools",
@@ -896,6 +922,8 @@
       "deletes or moves files",
       "renders and writes images"
      ],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Render Strips",
      "class": "STORYPENCIL_OT_render_vse",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.render",
@@ -917,6 +945,8 @@
     "storypencil.setup": {
      "id": "storypencil.setup",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Setup",
      "class": "STORYPENCIL_OT_setup",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.scene_tools",
@@ -942,6 +972,8 @@
     "storypencil.switch": {
      "id": "storypencil.switch",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Switch",
      "class": "STORYPENCIL_OT_switch",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -967,6 +999,8 @@
     "storypencil.sync_set_main": {
      "id": "storypencil.sync_set_main",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Set as Sync Main",
      "class": "STORYPENCIL_OT_sync_set_main",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -992,6 +1026,8 @@
     "storypencil.sync_toggle_secondary": {
      "id": "storypencil.sync_toggle_secondary",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Toggle Secondary Window Status",
      "class": "STORYPENCIL_OT_sync_toggle_secondary",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -1017,6 +1053,8 @@
     "storypencil.sync_window_bring_front": {
      "id": "storypencil.sync_window_bring_front",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Bring Window Front",
      "class": "STORYPENCIL_OT_sync_window_bring_front",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -1042,6 +1080,8 @@
     "storypencil.tabswitch": {
      "id": "storypencil.tabswitch",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Switch using tab key",
      "class": "STORYPENCIL_OT_tabswitch",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -1072,13 +1112,14 @@
     },
     "storypencil.create_secondary_window": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
      "stack": null,
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
+     "test_files": null,
      "seconds": 1.2,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s02",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s02",
      "during": null
     },
     "storypencil.duplicate_sound_in_edit_scene": {
@@ -1090,8 +1131,9 @@
      "mode": "SEQUENCER",
      "area": "SEQUENCE_EDITOR",
      "own_editor": null,
+     "test_files": null,
      "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s03",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s03",
      "during": null
     },
     "storypencil.new_scene": {
@@ -1103,8 +1145,9 @@
      "mode": "SEQUENCER",
      "area": "SEQUENCE_EDITOR",
      "own_editor": "button",
-     "seconds": 1.6,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-t04",
+     "test_files": null,
+     "seconds": 1.5,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-t04",
      "during": null,
      "setup": [
       "storypencil.duplicate_sound_in_edit_scene",
@@ -1126,31 +1169,34 @@
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
+     "test_files": null,
      "seconds": 1.2,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s06",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s06",
      "during": null
     },
     "storypencil.switch": {
      "status": "POLL_FAILED",
-     "detail": "poll() failed in modes SEQUENCER, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER",
+     "detail": "poll() failed in modes SEQUENCER, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER, SEQUENCER_ONLY_COLOR, SEQUENCER_ONLY_IMAGE, SEQUENCER_ONLY_SCENE, SEQUENCER_ONLY_SOUND",
      "stack": null,
      "mode": null,
      "area": null,
      "own_editor": null,
+     "test_files": null,
      "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s07",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s07",
      "during": null,
      "after_setup": "POLL_FAILED"
     },
     "storypencil.sync_set_main": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:109\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:109\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
      "stack": null,
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s08",
+     "test_files": null,
+     "seconds": 1.2,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s08",
      "during": null
     },
     "storypencil.sync_toggle_secondary": {
@@ -1162,8 +1208,9 @@
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
-     "seconds": 1.2,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s09",
+     "test_files": null,
+     "seconds": 1.5,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s09",
      "during": null
     },
     "storypencil.sync_window_bring_front": {
@@ -1175,8 +1222,9 @@
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
+     "test_files": null,
      "seconds": 1.2,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s10",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s10",
      "during": null
     },
     "storypencil.tabswitch": {
@@ -1188,8 +1236,9 @@
      "mode": "SEQUENCER",
      "area": "SEQUENCE_EDITOR",
      "own_editor": "keymap",
+     "test_files": null,
      "seconds": 1.2,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\4.5-s11",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\4.5-s11",
      "during": null
     }
    },
@@ -1281,7 +1330,7 @@
     "storypencil.sync_toggle_secondary",
     "storypencil.tabswitch"
    ],
-   "seconds": 16.5
+   "seconds": 17.2
   },
   "5.3": {
    "version": "5.3",
@@ -1300,6 +1349,8 @@
      "danger": [
       "closes Blender"
      ],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Close Window",
      "class": "STORYPENCIL_OT_close_secondary_window",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -1325,6 +1376,8 @@
     "storypencil.create_secondary_window": {
      "id": "storypencil.create_secondary_window",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Create Secondary Window",
      "class": "STORYPENCIL_OT_create_secondary_window",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -1348,6 +1401,8 @@
     "storypencil.duplicate_sound_in_edit_scene": {
      "id": "storypencil.duplicate_sound_in_edit_scene",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Sounds To Scenes",
      "class": "STORYPENCIL_OT_duplicate_sound_in_edit_scene",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.sound",
@@ -1373,6 +1428,8 @@
     "storypencil.new_scene": {
      "id": "storypencil.new_scene",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "New Scene",
      "class": "STORYPENCIL_OT_new_scene",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.scene_tools",
@@ -1406,6 +1463,8 @@
       "deletes or moves files",
       "renders and writes images"
      ],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Render Strips",
      "class": "STORYPENCIL_OT_render_vse",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.render",
@@ -1427,6 +1486,8 @@
     "storypencil.setup": {
      "id": "storypencil.setup",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Setup",
      "class": "STORYPENCIL_OT_setup",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.scene_tools",
@@ -1452,6 +1513,8 @@
     "storypencil.switch": {
      "id": "storypencil.switch",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Switch",
      "class": "STORYPENCIL_OT_switch",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -1477,6 +1540,8 @@
     "storypencil.sync_set_main": {
      "id": "storypencil.sync_set_main",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Set as Sync Main",
      "class": "STORYPENCIL_OT_sync_set_main",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -1502,6 +1567,8 @@
     "storypencil.sync_toggle_secondary": {
      "id": "storypencil.sync_toggle_secondary",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Toggle Secondary Window Status",
      "class": "STORYPENCIL_OT_sync_toggle_secondary",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -1527,6 +1594,8 @@
     "storypencil.sync_window_bring_front": {
      "id": "storypencil.sync_window_bring_front",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Bring Window Front",
      "class": "STORYPENCIL_OT_sync_window_bring_front",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -1552,6 +1621,8 @@
     "storypencil.tabswitch": {
      "id": "storypencil.tabswitch",
      "danger": [],
+     "danger_waived": [],
+     "test_files": null,
      "label": "Switch using tab key",
      "class": "STORYPENCIL_OT_tabswitch",
      "module": "bl_ext.user_default.storypencil_storyboard_tools.synchro",
@@ -1582,24 +1653,26 @@
     },
     "storypencil.create_secondary_window": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: src\\harness.py:92",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: src\\harness.py:92",
      "stack": null,
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s02",
+     "test_files": null,
+     "seconds": 1.2,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s02",
      "during": null
     },
     "storypencil.duplicate_sound_in_edit_scene": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
      "stack": null,
      "mode": "SEQUENCER",
      "area": "SEQUENCE_EDITOR",
      "own_editor": null,
+     "test_files": null,
      "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s03",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s03",
      "during": null
     },
     "storypencil.new_scene": {
@@ -1611,8 +1684,9 @@
      "mode": "SEQUENCER",
      "area": "SEQUENCE_EDITOR",
      "own_editor": "button",
-     "seconds": 8.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-t04w",
+     "test_files": null,
+     "seconds": 8.2,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-t04w",
      "during": null,
      "background_crash": [
       "blender::ed::vse::sequencer_add_generic_exec"
@@ -1630,36 +1704,39 @@
     },
     "storypencil.setup": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 175, in execute\n    bpy.ops.storypencil.new_scene()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py:175\nLocation: src\\harness.py:92",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 175, in execute\n    bpy.ops.storypencil.new_scene()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py:175\nLocation: src\\harness.py:92",
      "stack": null,
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
+     "test_files": null,
      "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s06",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s06",
      "during": null
     },
     "storypencil.switch": {
      "status": "POLL_FAILED",
-     "detail": "poll() failed in modes SEQUENCER, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER",
+     "detail": "poll() failed in modes SEQUENCER, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER, SEQUENCER_ONLY_COLOR, SEQUENCER_ONLY_IMAGE, SEQUENCER_ONLY_SCENE, SEQUENCER_ONLY_SOUND",
      "stack": null,
      "mode": null,
      "area": null,
      "own_editor": null,
-     "seconds": 1.6,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s07",
+     "test_files": null,
+     "seconds": 1.5,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s07",
      "during": null,
      "after_setup": "POLL_FAILED"
     },
     "storypencil.sync_set_main": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py:99\nLocation: src\\harness.py:92",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py:99\nLocation: src\\harness.py:92",
      "stack": null,
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
+     "test_files": null,
      "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s08",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s08",
      "during": null
     },
     "storypencil.sync_toggle_secondary": {
@@ -1671,8 +1748,9 @@
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
+     "test_files": null,
      "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s09",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s09",
      "during": null
     },
     "storypencil.sync_window_bring_front": {
@@ -1684,19 +1762,21 @@
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
+     "test_files": null,
      "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s10",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s10",
      "during": null
     },
     "storypencil.tabswitch": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s11\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'\nLocation: src\\harness.py:92",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s11\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'\nLocation: src\\harness.py:92",
      "stack": null,
      "mode": "SEQUENCER",
      "area": "SEQUENCE_EDITOR",
      "own_editor": "keymap",
+     "test_files": null,
      "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-124650\\5.3-s11",
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-181605\\5.3-s11",
      "during": null
     }
    },
@@ -1788,7 +1868,7 @@
     "storypencil.sync_toggle_secondary",
     "storypencil.tabswitch"
    ],
-   "seconds": 27.5
+   "seconds": 27.0
   }
  }
 }

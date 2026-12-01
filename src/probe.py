@@ -23,6 +23,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Run  # noqa: E402
+import testfiles  # noqa: E402
 
 import addon_utils  # noqa: E402
 import bpy  # noqa: E402
@@ -43,6 +44,8 @@ ap.add_argument("--setup", default="", help="with --try: comma-separated add-on 
 ap.add_argument("--prefer", help="with --try: the operator's own editor if its keymap and name don't tell "
                                  "(e.g. SEQUENCE_EDITOR: the add-on draws its button there)")
 ap.add_argument("--draw", action="store_true", help="after listing: call draw() of the add-on's panels, menus, headers")
+ap.add_argument("--no-test-files", action="store_true",
+                help="don't give file-reading operators our test files (filepath/directory/files stay empty)")
 args = ap.parse_args(argv)
 
 run = Run(args.out)
@@ -73,16 +76,23 @@ def own_methods(cls):
 # --- dangerous operators ------------------------------------------------------
 # By name: the patterns of Blender's own tests/python/bl_run_operators.py (ideas, not code).
 DANGER_NAMES = [
-    (r"(^|\.)(export|import)|_(export|import)$", "imports or exports files"),
-    (r"\.(save|read|open)_|\.link_append$|\.path_open$", "opens or saves files"),
+    (r"(^|\.)export|_export$", "exports files"),
+    (r"(^|\.)import|_import$", "imports files"),
+    (r"\.save_|\.link_append$|\.path_open$", "opens or saves files"),
+    (r"\.(read|open)_", "opens files"),
     (r"url_open|doc_", "opens a website"),
     (r"quit|window_close|\.delete$", "closes Blender or windows"),
     (r"addon_|keyconfig_|theme_install|copy_prev_settings|recover_auto_save", "changes Blender settings"),
 ]
+# Name reasons that only mean "reads a file": waived when the operator gets our test file and its
+# code (and the add-on functions it calls) passes every DANGER_CODE rule.
+READ_ONLY_NAMES = {"imports files", "opens files"}
 # By meaning: what the operator's own class code does.
 DANGER_CODE = [
     (r"\bos\.(remove|unlink|rmdir|removedirs|rename|replace)\(|\bshutil\.(rmtree|move)\(", "deletes or moves files"),
-    (r"\bopen\([^\n]*,\s*['\"](w|a|wb|ab|w\+|x)['\"]", "writes files"),
+    (r"\bopen\([^\n]*,\s*(mode\s*=\s*)?['\"](w|a|wb|ab|w\+|x)['\"]", "writes files"),
+    (r"\bshutil\.(copy\w*|copytree)\(|\.extractall\(|\.write_(bytes|text)\(|libraries\.write\(|\.save_render\(",
+     "copies or writes files"),
     (r"render\.(render|opengl)\(", "renders and writes images"),
     (r"wm\.(save_mainfile|save_as_mainfile|save_userpref)\(", "saves .blend or preferences"),
     (r"wm\.(quit_blender|window_close)\(|\bsys\.exit\(", "closes Blender"),
@@ -91,16 +101,61 @@ DANGER_CODE = [
 ]
 
 
-def danger_reasons(idname, cls):
+def _source(obj):
+    import inspect
+    try:
+        return inspect.getsource(obj)
+    except (OSError, TypeError):
+        return ""
+
+
+def called_sources(cls, src):
+    """Source of the add-on's own functions that the class code calls directly (one level):
+    `helper(...)`, `utils.helper(...)`. Used for operators that get a test file."""
     import inspect
     import re
+    mod = sys.modules.get(getattr(cls, "__module__", None) or "")
+    if mod is None:
+        return []
+    parts = cls.__module__.split(".")
+    top = ".".join(parts[:3]) if parts[0] == "bl_ext" else parts[0]
+    g = vars(mod)
+    out, seen = [], set()
+    for a, b in re.findall(r"\b([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?\s*\(", src):
+        obj = g.get(a)
+        if b:
+            obj = getattr(obj, b, None) if inspect.ismodule(obj) else None
+        if inspect.isfunction(obj) and (obj.__module__ or "").startswith(top) and obj not in seen:
+            seen.add(obj)
+            out.append(_source(obj))
+    return out
+
+
+def writes_files(cls, rna):
+    """An export dialog: ExportHelper, or the check_existing property only save dialogs have."""
+    helpers = [k.__name__ for k in getattr(cls, "__mro__", ()) if k.__module__ == "bpy_extras.io_utils"]
+    return "ExportHelper" in helpers or "check_existing" in rna.properties
+
+
+def danger_reasons(idname, cls, rna=None, files=None):
+    """Why the operator is not run (empty list = safe to run). files: its test file plan (testfiles.plan).
+    Returns (reasons, waived): waived = name reasons dropped because it only reads our test file."""
+    import re
     found = [why for pat, why in DANGER_NAMES if re.search(pat, idname)]
-    try:
-        src = inspect.getsource(cls) if cls else ""
-    except (OSError, TypeError):
-        src = ""
+    src = _source(cls) if cls else ""
     found += [why for pat, why in DANGER_CODE if re.search(pat, src)]
-    return sorted(set(found))
+    gets_file = bool(files and files.get("count"))
+    if gets_file:
+        # it will now really read a file: check the helpers it calls as well
+        for s in called_sources(cls, src):
+            found += [why for pat, why in DANGER_CODE if re.search(pat, s)]
+        if rna is not None and writes_files(cls, rna):
+            found.append("writes files (save dialog)")
+    found = sorted(set(found))
+    waived = []
+    if gets_file and found and set(found) <= READ_ONLY_NAMES:
+        waived, found = found, []
+    return found, waived
 
 
 def poll_contexts():
@@ -143,6 +198,37 @@ def native_space(idname):
     return None, None
 
 
+def file_plan(idname):
+    """Test files this operator would get (testfiles.plan), or None (no file field / switched off)."""
+    if args.no_test_files:
+        return None
+    op = run.op(idname)
+    rna = op.get_rna_type()
+    return testfiles.plan(rna, getattr(bpy.types, rna.identifier, None))
+
+
+_file_props = {}
+
+
+def file_props(idname):
+    """(operator properties with our test files, note for the report); ({}, None) if it gets none.
+    Files go to <run folder>/canary_files. Properties given with --props win."""
+    if idname in _file_props:
+        return _file_props[idname]
+    res = ({}, None)
+    p = file_plan(idname)
+    if p and p.get("count"):
+        folder = os.path.join(os.path.dirname(os.path.abspath(args.out)), "canary_files")
+        try:
+            props, note = testfiles.make(p, folder)
+            given = json.loads(args.props) if idname == (args.try_op or args.run) else {}
+            res = ({k: v for k, v in props.items() if k not in given}, note)
+        except Exception as exc:
+            res = ({}, f"test file could not be made: {str(exc).strip()[-200:]}")
+    _file_props[idname] = res
+    return res
+
+
 def operator_info(idname):
     op = run.op(idname)
     rna = op.get_rna_type()
@@ -156,6 +242,8 @@ def operator_info(idname):
         kind = "invoke-only"   # opens a dialog/needs the user; EXEC_DEFAULT will not run it
     else:
         kind = "unknown"
+    files = file_plan(idname)
+    danger, waived = danger_reasons(idname, cls, rna, files)
     poll = {}
     for label, area in poll_contexts():
         ov, problem = run.override(area)
@@ -169,7 +257,9 @@ def operator_info(idname):
             poll[label] = f"poll error: {str(exc).strip()[-300:]}"
     return {
         "id": idname,
-        "danger": danger_reasons(idname, cls),
+        "danger": danger,
+        "danger_waived": waived,
+        "test_files": files,
         "label": rna.name,
         "class": rna.identifier,
         "module": getattr(cls, "__module__", None),
@@ -464,12 +554,54 @@ def standard_object(mode):
     return obj
 
 
+ONLY = "SEQUENCER_ONLY_"   # + strip type: the sequencer with only the strips of that type selected
+_strip_sel = {}             # strip name -> select before the first ONLY mode, and "\0active"
+
+
+def strip_types():
+    """Strip types in the window scene's sequencer (after the add-on's own operators: also theirs)."""
+    ed = bpy.context.scene.sequence_editor
+    return sorted({s.type for s in ed.strips_all}) if ed else []
+
+
+def select_only(strip_type):
+    """Select only the strips of this type (the first one active); keep the old selection for later."""
+    ed = bpy.context.scene.sequence_editor
+    if not _strip_sel:
+        _strip_sel.update({s.name: s.select for s in ed.strips_all})
+        _strip_sel["\0active"] = ed.active_strip.name if ed.active_strip else None
+    first = None
+    for s in ed.strips_all:
+        s.select = s.type == strip_type
+        if s.select and first is None:
+            first = s
+    if first is not None:
+        ed.active_strip = first
+
+
+def restore_selection():
+    if not _strip_sel:
+        return
+    ed = bpy.context.scene.sequence_editor
+    active = _strip_sel.pop("\0active", None)
+    for s in (ed.strips_all if ed else []):
+        if s.name in _strip_sel:
+            s.select = _strip_sel[s.name]
+    if ed and active in ed.strips_all:
+        ed.active_strip = ed.strips_all[active]
+    _strip_sel.clear()
+
+
 def enter_mode(mode):
     scene_content()
-    sequencer_view(mode == "SEQUENCER")
+    sequencer_view(mode == "SEQUENCER" or mode.startswith(ONLY))
+    if mode.startswith(ONLY):
+        select_only(mode[len(ONLY):])
+    else:
+        restore_selection()
     obj = standard_object(mode)
     make_active(obj)
-    if mode == "SEQUENCER":
+    if mode == "SEQUENCER" or mode.startswith(ONLY):
         pass   # the cube in object mode, the work happens in the sequencer area
     elif mode == "CAMERA_VIEW":
         camera_view()
@@ -488,9 +620,24 @@ def pick_area(passes):
 
 def run_setup(ops):
     """Run the add-on's own operators that worked on the standard scene, so the state they
-    create (an object, a preset, a scene) exists. Errors here are not the target's."""
-    for idname in [o for o in ops if o]:
+    create (an object, a preset, a scene) exists. Errors here are not the target's.
+    Each item is "op" or "op@MODE@AREA": the mode and area where it worked (tried first)."""
+    for item in [o for o in ops if o]:
+        idname, _, where = item.partition("@")
         op = run.op(idname)
+        if where:
+            mode, _, area = where.partition("@")
+            try:
+                enter_mode(mode)
+                ov, _ = run.override(area or None)
+                with bpy.context.temp_override(**(ov or {})):
+                    ok = ov is not None and op.poll()
+            except Exception:
+                ok = False
+            if ok:
+                run.call("setup", idname, area or None, **file_props(idname)[0])
+                yield 0.3
+                continue
         for mode in MODES:
             try:
                 enter_mode(mode)
@@ -508,13 +655,27 @@ def run_setup(ops):
                 except Exception:
                     pass
             if passes:
-                run.call("setup", idname, pick_area(passes))
+                run.call("setup", idname, pick_area(passes), **file_props(idname)[0])
                 yield 0.3
                 break
     try:
         enter_mode("OBJECT")
     except Exception:
         pass
+
+
+def invoke_first(rec, cls):
+    """execute() failed only because invoke() did not run: the operator's own instance lacks an
+    attribute that its invoke() sets ('SOME_OT_op' object has no attribute 'hud'). Not a breakage we
+    can judge without the user: NEEDS_INPUT."""
+    import re
+    if rec.get("status") != "ERROR" or cls is None or "invoke" not in own_methods(cls):
+        return
+    m = re.search(rf"AttributeError: '{re.escape(cls.__name__)}' object has no attribute '(\w+)'", rec.get("detail") or "")
+    if m and re.search(rf"self\.{m.group(1)}\s*=", _source(cls)):
+        rec["status"] = "NEEDS_INPUT"
+        rec["detail"] = f"needs its invoke() first (it sets self.{m.group(1)}); " + rec["detail"][-1500:]
+        run.save()
 
 
 def try_modes(idname):
@@ -533,7 +694,15 @@ def try_modes(idname):
     if native:
         # the Video Sequencer exists only in SEQUENCER mode; other editors are tried in object mode
         attempts.insert(0, ("SEQUENCER" if native == "SEQUENCE_EDITOR" else "OBJECT", native))
-    for mode, only in attempts:
+
+    def all_attempts():
+        yield from attempts
+        # last: the sequencer with only one type of strip selected ("all selected strips are images");
+        # types read now, so strips made by the add-on's own operators (--setup) count
+        if run.window() is not None:
+            for t in strip_types():
+                yield ONLY + t, (native if native == "SEQUENCE_EDITOR" else None)
+    for mode, only in all_attempts():
         try:
             obj = enter_mode(mode)
         except Exception as exc:
@@ -580,10 +749,14 @@ def try_modes(idname):
         run.log("STEP_END run POLL_FAILED")
         return
     yield 0.3
-    rec = run.call("run", idname, found[1], mode=args.mode, **json.loads(args.props))
+    fprops, fnote = file_props(idname)
+    rec = run.call("run", idname, found[1], mode=args.mode, **fprops, **json.loads(args.props))
+    invoke_first(rec, cls)
     rec["object_mode"] = found[0]
     if native and found[1] == native:
         rec["own_editor"] = why
+    if fnote:
+        rec["test_files"] = fnote
     run.save()
     if not bpy.app.background and args.settle > 0:
         run.log(f"STEP_BEGIN settle {idname}")
@@ -726,7 +899,11 @@ def scenario():
     elif args.run:
         if args.run not in new_ops:
             run.log(f"STEP_INFO run: {args.run} is not one of the add-on's operators")
-        run.call("run", args.run, args.area, mode=args.mode, **json.loads(args.props))
+        fprops, fnote = file_props(args.run) if args.run in new_ops else ({}, None)
+        rec = run.call("run", args.run, args.area, mode=args.mode, **fprops, **json.loads(args.props))
+        if fnote:
+            rec["test_files"] = fnote
+            run.save()
         if not bpy.app.background and args.settle > 0:
             # Deferred work (modal transforms, handlers, redraws) happens after the call returns.
             # A crash or console error here belongs to the operator above.
