@@ -391,13 +391,80 @@ class CANARY_OT_bad_init(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class CANARY_OT_two_objects(bpy.types.Operator):
+    """Copies from the active object to the other selected ones: does nothing with one object."""
+    bl_idname = "canary_selftest.two_objects"
+    bl_label = "Two Objects"
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == 'OBJECT' and context.active_object is not None
+
+    def execute(self, context):
+        others = [o for o in context.selected_objects if o != context.active_object]
+        if not others:
+            self.report({'WARNING'}, "Select at least two objects")
+            return {'CANCELLED'}
+        for o in others:
+            o.location.z = context.active_object.location.z
+        return {'FINISHED'}
+
+
+class CANARY_OT_two_bones(bpy.types.Operator):
+    """Pose mode, the active bone and one more selected (like "copy to selected bones")."""
+    bl_idname = "canary_selftest.two_bones"
+    bl_label = "Two Bones"
+
+    @classmethod
+    def poll(cls, context):
+        bones = context.selected_pose_bones or []
+        return context.mode == 'POSE' and len(bones) == 2 and context.active_pose_bone in bones
+
+    def execute(self, context):
+        return {'FINISHED'}
+
+
+class CANARY_OT_curve_edit(bpy.types.Operator):
+    """A curve in edit mode with selected Bezier points."""
+    bl_idname = "canary_selftest.curve_edit"
+    bl_label = "Curve Edit"
+
+    @classmethod
+    def poll(cls, context):
+        ob = context.active_object
+        return ob is not None and ob.type == 'CURVE' and context.mode == 'EDIT_CURVE'
+
+    def execute(self, context):
+        ob = context.active_object
+        ob.update_from_editmode()
+        n = sum(p.select_control_point for sp in ob.data.splines for p in sp.bezier_points)
+        return {'FINISHED'} if n else {'CANCELLED'}
+
+
+class CANARY_OT_edit_cancels(bpy.types.Operator):
+    """Any edit mode; on a mesh it does nothing, on a curve it would fail: must not be judged on a curve."""
+    bl_idname = "canary_selftest.edit_cancels"
+    bl_label = "Edit Cancels"
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode in ('EDIT_MESH', 'EDIT_CURVE')
+
+    def execute(self, context):
+        if context.active_object.type != 'MESH':
+            return context.active_object.data.no_such_attribute
+        return {'CANCELLED'}
+
+
 classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang,
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
            CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state,
            CANARY_OT_needs_strips, CANARY_OT_old_sequences_api, CANARY_OT_poll_old_api, CANARY_OT_needs_annotation,
            CANARY_OT_seq_shortcut, CANARY_OT_import_image, CANARY_OT_write_png, CANARY_OT_needs_only_images,
            CANARY_OT_needs_marker, CANARY_OT_mouse_strip, CANARY_OT_modal_esc, CANARY_OT_modal_broken,
-           CANARY_OT_refuses, CANARY_OT_bad_init, CANARY_PT_panel)
+           CANARY_OT_refuses, CANARY_OT_bad_init,
+           CANARY_OT_two_objects, CANARY_OT_two_bones, CANARY_OT_curve_edit,
+           CANARY_OT_edit_cancels, CANARY_PT_panel)
 _keymaps = []
 
 

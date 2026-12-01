@@ -662,6 +662,12 @@ def print_report(rep, versions):
                 say(f"  {it['what']} {it['version']}: expected {it['expected']}, got {it['got']}")
 
 
+# extra states of the standard scene (probe.STATE_MODES), as the report names them
+MODE_TEXT = {"OBJECT_TWO": "two selected objects", "POSE_TWO": "pose mode, two selected bones",
+             "CURVE": "a Bezier curve", "CURVE_TWO": "two selected Bezier curves",
+             "EDIT_CURVE": "a Bezier curve in edit mode"}
+
+
 def md_escape(t):
     return str(t or "").replace("|", "\\|").replace("\n", " ")
 
@@ -701,7 +707,7 @@ def write_markdown(rep, versions, path):
         if src == "recipe":
             src = "recipe: " + ", ".join(r[new].get("steps") or r[old].get("steps") or [])
         elif r[new].get("mode"):
-            src += f" ({r[new]['mode']}, {r[new].get('area') or 'no area'})"
+            src += f" ({MODE_TEXT.get(r[new]['mode'], r[new]['mode'])}, {r[new].get('area') or 'no area'})"
         if r[new].get("background_crash") or r[old].get("background_crash"):
             src += ", with a window (crashed without one)"
         if r[new].get("own_editor") or r[old].get("own_editor"):

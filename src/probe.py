@@ -322,6 +322,19 @@ def install(path):
 MODES = ["OBJECT", "EDIT", "SCULPT", "VERTEX_PAINT", "WEIGHT_PAINT", "TEXTURE_PAINT", "POSE",
          "GP_OBJECT", "GP_EDIT", "GP_DRAW", "CAMERA_VIEW", "SEQUENCER"]
 GP_MODE_SET = {"GP_OBJECT": None, "GP_EDIT": "EDIT", "GP_DRAW": "PAINT_GREASE_PENCIL"}
+# Extra states, tried only after every mode above (and when an operator did nothing there): two
+# selected objects ("copy from active to selected", booleans), two selected bones, a Bezier curve
+# (one, two, in edit mode). Created when first entered, so the standard scene stays as it was.
+STATE_MODES = {"OBJECT_TWO": "OBJECT", "POSE_TWO": "POSE", "CURVE": "OBJECT", "CURVE_TWO": "OBJECT",
+               "EDIT_CURVE": "EDIT"}
+# An operator that did nothing in a mode is tried again only in the same kind of state with one
+# more thing selected: a UV tool that did nothing on the mesh must not be judged on a curve.
+RETRY_STATES = {"OBJECT": ("OBJECT_TWO",), "POSE": ("POSE_TWO",)}
+
+
+def state_retry_ok(first_mode, mode):
+    """May an operator first found in first_mode be run in mode (an extra state)?"""
+    return mode not in STATE_MODES or first_mode in STATE_MODES or mode in RETRY_STATES.get(first_mode, ())
 _scene_notes = {}      # what scene_content created (or why not), recorded once in the result
 _seq_area = []         # [(area, old ui_type, workspace, old sequencer_scene)] while in SEQUENCER mode
 
@@ -541,6 +554,76 @@ def camera_view():
                 area.spaces.active.region_3d.view_perspective = 'CAMERA'
 
 
+def _mesh_cube(name, location):
+    import bmesh
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=2.0)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = location
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def _bezier_curve(name, y):
+    """A 3D Bezier curve with one spline of 4 points, all selected."""
+    cu = bpy.data.curves.new(name, type='CURVE')
+    cu.dimensions = '3D'
+    sp = cu.splines.new('BEZIER')
+    sp.bezier_points.add(3)
+    for i, bp in enumerate(sp.bezier_points):
+        bp.co = (i * 1.0, y, (i % 2) * 0.5)
+        bp.handle_left_type = bp.handle_right_type = 'AUTO'
+        bp.select_control_point = bp.select_left_handle = bp.select_right_handle = True
+    obj = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def _two_bone_armature():
+    """An armature with two bones, both selected, the first one active."""
+    arm = bpy.data.armatures.new("CanaryArmature2")
+    obj = bpy.data.objects.new("CanaryArmature2", arm)
+    obj.location = (0, -3, 0)
+    bpy.context.scene.collection.objects.link(obj)
+    make_active(obj)
+    bpy.ops.object.mode_set(mode='EDIT')
+    for i, name in enumerate(("Bone", "Bone.001")):
+        b = arm.edit_bones.new(name)
+        b.head = (i * 1.0, 0, 0)
+        b.tail = (i * 1.0, 0, 1)
+        b.select = b.select_head = b.select_tail = True
+    arm.edit_bones.active = arm.edit_bones["Bone"]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return obj
+
+
+def _select_bones(obj):
+    for pb in obj.pose.bones:
+        for owner in (pb, pb.bone):   # 5.x keeps the selection on the pose bone, 4.5 on the bone
+            if hasattr(owner, "select"):
+                try:
+                    owner.select = True
+                except Exception:
+                    pass
+    obj.data.bones.active = obj.data.bones["Bone"]
+
+
+def state_objects(mode):
+    """(active object, other selected objects) for a STATE_MODES mode, created the first time."""
+    get = bpy.data.objects.get
+    if mode == "OBJECT_TWO":
+        return standard_object("OBJECT"), [get("CanaryCube2") or _mesh_cube("CanaryCube2", (3, 0, 0))]
+    if mode == "POSE_TWO":
+        return get("CanaryArmature2") or _two_bone_armature(), []
+    curve = get("CanaryCurve") or _bezier_curve("CanaryCurve", 3.0)
+    if mode == "CURVE_TWO":
+        return curve, [get("CanaryCurve2") or _bezier_curve("CanaryCurve2", 5.0)]
+    return curve, []
+
+
 def standard_object(mode):
     """One selected, active object for this mode: the cube, an armature with a bone for POSE,
     a Grease Pencil object for GP_* modes."""
@@ -557,6 +640,8 @@ def standard_object(mode):
             bpy.ops.object.mode_set(mode='EDIT')
             bone = arm.edit_bones.new("Bone")
             bone.tail = (0, 0, 1)
+            bone.select = bone.select_head = bone.select_tail = True
+            arm.edit_bones.active = bone   # an active, selected bone, as after clicking it
             bpy.ops.object.mode_set(mode='OBJECT')
         return obj
     obj = bpy.data.objects.get("Cube")
@@ -636,6 +721,16 @@ def enter_mode(mode):
         select_only(mode[len(ONLY):])
     else:
         restore_selection()
+    if mode in STATE_MODES:
+        obj, others = state_objects(mode)
+        make_active(obj)
+        for o in others:
+            o.select_set(True)
+        if STATE_MODES[mode] != "OBJECT":
+            bpy.ops.object.mode_set(mode=STATE_MODES[mode])
+        if mode == "POSE_TWO":
+            _select_bones(obj)
+        return obj.name
     obj = standard_object(mode)
     make_active(obj)
     if _seq_modes(mode):
@@ -647,10 +742,13 @@ def enter_mode(mode):
             bpy.ops.object.mode_set(mode=GP_MODE_SET[mode])
     elif mode != "OBJECT":
         bpy.ops.object.mode_set(mode=mode)
+        if mode == "POSE":
+            _select_bones(obj)
     return obj.name
 
 
-MODE_AREA = {"SEQUENCER": "SEQUENCE_EDITOR", SEQ_PREVIEW: "SEQUENCE_EDITOR", "CAMERA_VIEW": "VIEW_3D"}
+MODE_AREA = {"SEQUENCER": "SEQUENCE_EDITOR", SEQ_PREVIEW: "SEQUENCE_EDITOR", "CAMERA_VIEW": "VIEW_3D",
+             **{m: "VIEW_3D" for m in STATE_MODES}}   # objects, bones and curves are edited in the 3D view
 
 
 def pick_area(passes, mode=None):
@@ -901,6 +999,8 @@ def try_modes(idname):
         if run.window() is not None:
             for t in strip_types():
                 yield ONLY + t, (native if native == "SEQUENCE_EDITOR" else None)
+        for m in STATE_MODES:
+            yield m, None
 
     def search():
         """(mode, area) where poll() passes, in order of the attempts; the mode is entered when yielded."""
@@ -957,8 +1057,13 @@ def try_modes(idname):
         # invoke() that does nothing here (CANCELLED: no strip under the mouse, no preview...) is
         # tried in the next places where poll() passes, up to 6 places
         done, earlier = set(), []
+        first_mode = found[0]
         while found:
-            if found[1] in done and found[0] not in (SEQ_PREVIEW,) and not found[0].startswith(ONLY):
+            if not state_retry_ok(first_mode, found[0]):
+                found = next(places, None)
+                continue
+            if (found[1] in done and found[0] not in (SEQ_PREVIEW,) and not found[0].startswith(ONLY)
+                    and found[0] not in STATE_MODES):
                 found = next(places, None)
                 continue
             done.add(found[1])
@@ -985,6 +1090,25 @@ def try_modes(idname):
     if fnote:
         rec["test_files"] = fnote
     run.save()
+    if rec.get("status") == "NOT_FINISHED" and found[0] not in STATE_MODES:
+        # did nothing on the standard scene ("needs two selected objects"): once more in the extra
+        # states where poll() passes; the first one that does something is the result
+        first = dict(rec)
+        for mode, area in places:
+            if mode not in RETRY_STATES.get(found[0], ()):
+                continue
+            yield 0.3
+            r2 = run.call("run", idname, area, mode=args.mode, **fprops, **json.loads(args.props))
+            invoke_first(r2, cls)
+            r2.update(object_mode=mode, cancelled_in=[f"{found[0]}/{found[1] or '(no area)'}"])
+            if fnote:
+                r2["test_files"] = fnote
+            run.save()
+            if r2.get("status") != "NOT_FINISHED":
+                break
+        else:
+            if run.results[-1] is not rec:
+                run.record(first)   # nothing new: the result stays the standard scene's
     if not bpy.app.background and args.settle > 0:
         run.log(f"STEP_BEGIN settle {idname}")
         yield args.settle
