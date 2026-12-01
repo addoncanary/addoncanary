@@ -120,6 +120,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 
 - `python src/loadcheck.py addon.zip`: load check only (install, enable, `poll()`, disable, enable again), for comparison.
 - `python src/selftest.py`: self-test with test add-ons and known results in both versions, about 3 minutes. Run it after changing `src/`.
+- `python -m unittest discover -s tests`: fast checks of the pure functions (comparing results, error texts, log parsing, fix hints, report grouping), no Blender needed, under a second.
 - `python src/run.py 5.3 addon.zip --op some.operator`: one Blender run of one operator, for debugging.
 - `python src/apidiff.py 4.5 5.3 --md api-changes.md`: the whole Python API diff between two builds as a table (removed types, properties, context members, operators and their arguments, function arguments and enum values, with likely replacements).
 - `python tools/report_image.py report.json out.png`: a picture of a report (used for this README).
