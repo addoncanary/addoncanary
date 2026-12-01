@@ -108,7 +108,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 - **Panels are drawn with a stand-in layout.** `draw()` is real add-on code on real Blender data, but the layout records the calls instead of drawing; it checks them against the UILayout API of that Blender (unknown function, keyword, icon or property). UI lists (`draw_item`) are not drawn yet.
 - **Danger detection is a heuristic.** It looks at operator names and at the code of the operator class, not at the functions it calls. It is not a sandbox (see the warning above); the network is cut off by a dead proxy, which programs that ignore proxy settings would bypass.
 - **Two versions per run.** Windows is tested; Linux only partly, macOS not at all (see below).
-- On the 5 add-ons tried so far, 70% of operator runs were actually tested, and 30% ended as ⚠️.
+- On the 24 add-ons tried so far, 56% of the operators were actually run in 4.5 (152 of 271); the rest ended as ⚠️, mostly because the scene lacked the state they need or they need a dialog or the mouse.
 
 ## Platforms
 
@@ -126,7 +126,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 
 ## Status
 
-Version 0.1. So far it has been tried on 5 add-ons from [extensions.blender.org](https://extensions.blender.org). Storypencil has 8 regressions in Blender 5.x; in the other four, no operator that works in 4.5 fails in 5.3. Feedback from add-on developers is the most useful thing right now. Please open an issue: what was useful, what was noise, which add-on it failed on.
+Version 0.2 (and the changes in [CHANGELOG](CHANGELOG.md) under Unreleased). So far it has been tried on 24 add-ons from [extensions.blender.org](https://extensions.blender.org). Storypencil has 8 regressions in Blender 5.x. Of the 20 sequencer add-ons the catalog offers to Blender 5.x, 6 are broken in 5.3; their maintainers have been told. On the 4 other add-ons, no operator that works in 4.5 fails in 5.3. Feedback from add-on developers is the most useful thing right now. Please open an issue: what was useful, what was noise, which add-on it failed on.
 
 ## License
 
