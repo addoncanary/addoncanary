@@ -326,7 +326,10 @@ GP_MODE_SET = {"GP_OBJECT": None, "GP_EDIT": "EDIT", "GP_DRAW": "PAINT_GREASE_PE
 # selected objects ("copy from active to selected", booleans), two selected bones, a Bezier curve
 # (one, two, in edit mode). Created when first entered, so the standard scene stays as it was.
 STATE_MODES = {"OBJECT_TWO": "OBJECT", "POSE_TWO": "POSE", "CURVE": "OBJECT", "CURVE_TWO": "OBJECT",
-               "EDIT_CURVE": "EDIT"}
+               "EDIT_CURVE": "EDIT", "ADDON_OBJECT": "OBJECT"}
+# ADDON_OBJECT: the object an add-on's own operator made in --setup (a camera rig, a generated mesh) is
+# the active one; the standard modes make the cube active again, so "act on my rig" never saw it
+_addon_objects = []
 # An operator that did nothing in a mode is tried again only in the same kind of state with one
 # more thing selected: a UV tool that did nothing on the mesh must not be judged on a curve.
 RETRY_STATES = {"OBJECT": ("OBJECT_TWO",), "POSE": ("POSE_TWO",)}
@@ -611,9 +614,25 @@ def _select_bones(obj):
     obj.data.bones.active = obj.data.bones["Bone"]
 
 
+def _note_addon_object():
+    """After a setup operator: remember the active object if the add-on made it."""
+    ob = bpy.context.view_layer.objects.active
+    if (ob is not None and ob.name not in _standard_names and not ob.name.startswith("Canary")
+            and ob.name not in _addon_objects):
+        _addon_objects.append(ob.name)
+
+
+_standard_names = set()   # objects in the scene before the add-on's own operators ran
+
+
 def state_objects(mode):
     """(active object, other selected objects) for a STATE_MODES mode, created the first time."""
     get = bpy.data.objects.get
+    if mode == "ADDON_OBJECT":
+        ob = get(_addon_objects[-1]) if _addon_objects else None
+        if ob is None:
+            raise RuntimeError("no object made by the add-on's own operators")
+        return ob, []
     if mode == "OBJECT_TWO":
         return standard_object("OBJECT"), [get("CanaryCube2") or _mesh_cube("CanaryCube2", (3, 0, 0))]
     if mode == "POSE_TWO":
@@ -767,6 +786,9 @@ def run_setup(ops):
     create (an object, a preset, a scene) exists. Errors here are not the target's.
     Each item is "op" or "op@MODE@AREA": the mode and area where it worked (tried first)."""
     for item in [o for o in ops if o]:
+        if not _standard_names:
+            scene_content()
+            _standard_names.update(o.name for o in bpy.data.objects)
         idname, _, where = item.partition("@")
         op = run.op(idname)
         if where:
@@ -780,6 +802,7 @@ def run_setup(ops):
                 ok = False
             if ok:
                 run.call("setup", idname, area or None, **file_props(idname)[0])
+                _note_addon_object()
                 yield 0.3
                 continue
         for mode in MODES:
@@ -800,6 +823,7 @@ def run_setup(ops):
                     pass
             if passes:
                 run.call("setup", idname, pick_area(passes, mode), **file_props(idname)[0])
+                _note_addon_object()
                 yield 0.3
                 break
     try:
@@ -822,6 +846,12 @@ def invoke_first(rec, cls):
         run.save()
 
 
+EDITOR_NAMES = {"VIEW_3D": "3D view", "SEQUENCE_EDITOR": "Video Sequencer", "DOPESHEET_EDITOR": "Dope Sheet",
+                "GRAPH_EDITOR": "Graph Editor", "NLA_EDITOR": "NLA editor", "IMAGE_EDITOR": "Image/UV editor",
+                "NODE_EDITOR": "node editor", "OUTLINER": "Outliner", "PROPERTIES": "Properties editor",
+                "TEXT_EDITOR": "Text Editor", "CLIP_EDITOR": "Movie Clip editor"}
+
+
 def mouse_point(area_type):
     """Window coordinates for the simulated mouse: over the active strip in the Video Sequencer,
     else the middle of the editor's main region (of the window without an editor)."""
@@ -829,9 +859,9 @@ def mouse_point(area_type):
     ov, _ = run.override(area_type) if area_type else (None, None)
     region = (ov or {}).get("region")
     if region is None:
-        return win.width // 2, win.height // 2, "middle of the window"
+        return win.width // 2, win.height // 2, "in the middle of the window"
     x, y = region.x + region.width // 2, region.y + region.height // 2
-    where = f"middle of the {area_type}"
+    where = f"in the middle of the {EDITOR_NAMES.get(area_type, area_type)}"
     if area_type == 'SEQUENCE_EDITOR':
         ed = bpy.context.scene.sequence_editor
         s = ed.active_strip if ed else None
@@ -842,9 +872,9 @@ def mouse_point(area_type):
                 if 0 <= rx < region.width and 0 <= ry < region.height:
                     x, y, where = region.x + rx, region.y + ry, f"over the active strip ({s.type})"
                 else:
-                    where += f" (active strip off view: {rx},{ry} in {region.width}x{region.height})"
-            except Exception as exc:
-                where += f" ({str(exc)[:80]})"
+                    where += " (the active strip is out of view)"
+            except Exception:
+                where += " (the active strip's position is unknown)"
         else:
             where += " (no active strip)"
     return int(x), int(y), where
@@ -1000,7 +1030,8 @@ def try_modes(idname):
             for t in strip_types():
                 yield ONLY + t, (native if native == "SEQUENCE_EDITOR" else None)
         for m in STATE_MODES:
-            yield m, None
+            if m != "ADDON_OBJECT" or _addon_objects:
+                yield m, None
 
     def search():
         """(mode, area) where poll() passes, in order of the attempts; the mode is entered when yielded."""

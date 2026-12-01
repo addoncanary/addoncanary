@@ -670,7 +670,8 @@ def print_report(rep, versions):
 # extra states of the standard scene (probe.STATE_MODES), as the report names them
 MODE_TEXT = {"OBJECT_TWO": "two selected objects", "POSE_TWO": "pose mode, two selected bones",
              "CURVE": "a Bezier curve", "CURVE_TWO": "two selected Bezier curves",
-             "EDIT_CURVE": "a Bezier curve in edit mode"}
+             "EDIT_CURVE": "a Bezier curve in edit mode",
+             "ADDON_OBJECT": "the object made by the add-on's own operator, active"}
 
 
 def md_escape(t):

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- One more extra state: the object that the add-on's own operator made (a camera rig, a generated mesh) is the active one. Before, the retry after the add-on's own operators made the cube active again, so operators that act on "my rig" never passed `poll()`.
+- The simulated mouse is described in plain words in the report ("in the middle of the 3D view", "the active strip is out of view").
 - Fast tests without Blender (`tests/test_fast.py`, standard library only) for the pure functions, and a GitHub Actions workflow that runs them on Linux and Windows.
 - Report: a new section at the top, **What to fix first**: everything broken in the new version, grouped by cause (the same 💡 hint, or the same error), biggest group first, with the files and lines and the operators each group affects. On one sequencer add-on its 39 regressions become 2 causes. The console summary lists the same groups.
 - 💡 Two new fix hints, checked in both Blender builds: `BMLoopUV.select` / `select_edge` (5.0 moved UV selection to the loop: `loop.uv_select_vert` / `uv_select_edge`) and `bpy.ops.mesh.loop_multi_select` (split into `select_edge_loop_multi` and `select_edge_ring_multi`).

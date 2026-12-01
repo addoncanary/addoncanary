@@ -456,6 +456,32 @@ class CANARY_OT_edit_cancels(bpy.types.Operator):
         return {'CANCELLED'}
 
 
+class CANARY_OT_make_object(bpy.types.Operator):
+    """Makes its own object and leaves it active (like "add a camera rig")."""
+    bl_idname = "canary_selftest.make_object"
+    bl_label = "Make Object"
+
+    def execute(self, context):
+        ob = bpy.data.objects.new("MadeByAddon", None)
+        context.scene.collection.objects.link(ob)
+        context.view_layer.objects.active = ob
+        return {'FINISHED'}
+
+
+class CANARY_OT_needs_made_object(bpy.types.Operator):
+    """Works only on the add-on's own object, when it is active."""
+    bl_idname = "canary_selftest.needs_made_object"
+    bl_label = "Needs Made Object"
+
+    @classmethod
+    def poll(cls, context):
+        ob = context.active_object
+        return ob is not None and ob.name.startswith("MadeByAddon")
+
+    def execute(self, context):
+        return {'FINISHED'}
+
+
 classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang,
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
            CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state,
@@ -464,7 +490,8 @@ classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang
            CANARY_OT_needs_marker, CANARY_OT_mouse_strip, CANARY_OT_modal_esc, CANARY_OT_modal_broken,
            CANARY_OT_refuses, CANARY_OT_bad_init,
            CANARY_OT_two_objects, CANARY_OT_two_bones, CANARY_OT_curve_edit,
-           CANARY_OT_edit_cancels, CANARY_PT_panel)
+           CANARY_OT_edit_cancels,
+           CANARY_OT_make_object, CANARY_OT_needs_made_object, CANARY_PT_panel)
 _keymaps = []
 
 
