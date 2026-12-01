@@ -212,7 +212,7 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
     def extra(oid):
         return ["--prefer", prefer[oid]] if oid in prefer else []
 
-    def run_std(oid, label, pa, mouse=False):
+    def run_std(oid, label, pa, mouse=False, window_retry=True):
         if mouse:
             # INVOKE with a simulated mouse: needs a window and Blender's event simulation
             s = run_once(version, addon, gui=True, op=oid, try_modes=True, settle=max(settle, 1.0),
@@ -225,6 +225,9 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
         s = run_once(version, addon, gui=gui, op=oid, try_modes=True, settle=settle, timeout=timeout,
                      out_root=out_root, label=label, probe_args=pa)
         r = std_result(s)
+        return crash_retry(oid, label, pa, r) if window_retry else r
+
+    def crash_retry(oid, label, pa, r):
         if r["status"] == "CRASH" and not gui:
             # Some Blender code crashes only without a window (e.g. adding a scene strip in 5.3):
             # what a user sees is the run with a window.
@@ -236,6 +239,14 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
             r["crash_with_window"] = True
         return r
     mouse = set()   # operators run with INVOKE and a simulated mouse (also in the retry below)
+    early = {}      # --jobs > 1: the background runs, done first, several at a time
+    if JOBS > 1 and not gui:
+        from concurrent.futures import ThreadPoolExecutor
+        todo = [o["id"] for o in ops if not o.get("danger") and o.get("kind") not in ("invoke-only", "modal")]
+        with ThreadPoolExecutor(max_workers=JOBS) as pool:
+            futures = {oid: pool.submit(run_std, oid, f"{version}-s{num[oid]:02d}", extra(oid), window_retry=False)
+                       for oid in todo}
+        early = {oid: f.result() for oid, f in futures.items()}
     for o in ops:
         oid = o["id"]
         label = f"{version}-s{num[oid]:02d}"
@@ -245,7 +256,10 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
             mouse.add(oid)
             results[oid] = run_std(oid, label, extra(oid), mouse=True)
         else:
-            results[oid] = run_std(oid, label, extra(oid))
+            if oid in early:   # a crash without a window is run again with one, one at a time
+                results[oid] = crash_retry(oid, label, extra(oid), early[oid])
+            else:
+                results[oid] = run_std(oid, label, extra(oid))
             r = results[oid]
             needs_invoke = (r["status"] == "NOT_FINISHED"
                             or (r["status"] == "NEEDS_INPUT" and str(r.get("detail") or "").startswith("needs its invoke()")))
@@ -360,6 +374,9 @@ def collect_recipe(attempts, crashed):
     return {"steps": steps, "crashed": crashed, "attempts": len(attempts),
             "runs": [a["summary"]["dir"] for a in attempts], "recipe_problems": problems,
             "seconds": round(sum(a["summary"]["seconds"] for a in attempts), 1)}
+
+
+JOBS = 1   # --jobs: background standard-scene runs at the same time
 
 
 def run_version(version, addon, recipe, out_root, timeout, settle, no_standard, setup_ops=None):
@@ -888,6 +905,9 @@ def main():
     ap.add_argument("--no-standard", action="store_true", help="skip the standard-scene pass (recipe only)")
     ap.add_argument("--timeout", type=float, default=30, help="seconds per operator (default: 30)")
     ap.add_argument("--settle", type=float, default=0, help="seconds to wait after each operator (window runs only)")
+    ap.add_argument("--jobs", type=int, default=1, metavar="N",
+                    help="background runs of the standard scene at the same time (default: 1). Runs with a "
+                         "window or the mouse are always one at a time. 2-3 is faster on a machine with 4+ cores")
     ap.add_argument("--out", metavar="DIR", default=os.path.join(ROOT, "reports"),
                     help="where to write the report (default: reports/)")
     ap.add_argument("--name", help="report file name without extension (default: <add-on id>-<date>)")
@@ -948,6 +968,7 @@ def check(a):
     say(f"AddonCanary {TOOL_VERSION} · {info['name'] or info['id']} {info['version'] or ''} · "
         f"{scrub(versions[0])} vs {scrub(versions[1])}")
     say(f"recipe: {scrub(recipe) if recipe else 'none'} · runs in {scrub(out_root)}")
+    globals()["JOBS"] = max(1, a.jobs)
     if not a.rebuild:
         runs = {}
         for v in versions:   # the new version reuses the old version's setup chain (see standard_pass)
