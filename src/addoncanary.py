@@ -626,6 +626,11 @@ def print_report(rep, versions):
     for v in versions:
         c = s["per_version"][v]
         say(f"  {v}: ✅ {c['ok']}  ❌ {c['fail']}  💥 {c['crash']}  ⚠️ {c['warn']}")
+    gs = fix_groups(rep, versions)
+    if gs:
+        say("  what to fix first (regressions by cause):")
+        for g in gs:
+            say(f"    {len(g['items']):>3} × {g['cause'][:100]}" + (f"  [{g['where'][0]}]" if g["where"] else ""))
     say("")
     w = max(len(r["op"]) for r in rep["operators"]) if rep["operators"] else 20
     say(f"{'operator':<{w}}  {old:<18} {new:<18} {'compare':<14} source / {new} details")
@@ -672,6 +677,57 @@ def md_escape(t):
     return str(t or "").replace("|", "\\|").replace("\n", " ")
 
 
+def fix_groups(rep, versions):
+    """Regressions ("fails differently", "fails in new" too) grouped by cause: the same 💡 hint, else the same error
+    text in the new version. One fix in the add-on's code usually fixes the whole group.
+    Returns [{"cause", "hint", "items": [names], "where": [file:line]}], biggest group first."""
+    old, new = versions
+    groups = {}
+    rows = [(f"`{r['op']}`", r) for r in rep["operators"]]
+    rows += [(f"`{r['id']}` (draw)", r) for r in rep.get("draw") or []]
+    rows += [(c["label"] or c["id"], c) for c in rep["checks"]]
+    for name, r in rows:
+        if r.get("compare") not in ("REGRESSION", "fails differently", "fails in new (old not tested)"):
+            continue
+        x = r[new]
+        if group(x["status"]) == "crash":
+            stack = clean_stack(x.get("stack"))
+            cause, where = WHY[x["status"]] + (f": {stack[0]}" if stack else ""), None
+        else:
+            cause, where = x.get("error"), x.get("where")
+            if not cause:
+                cause, where = short_error(x.get("detail"))
+            cause = cause or WHY.get(x["status"], x["status"])
+        key = r.get("hint") or cause
+        g = groups.setdefault(key, {"cause": cause, "hint": r.get("hint"), "items": [], "where": []})
+        g["items"].append(name)
+        if where and where not in g["where"]:
+            g["where"].append(where)
+    return sorted(groups.values(), key=lambda g: -len(g["items"]))
+
+
+def fix_first_lines(rep, versions):
+    gs = fix_groups(rep, versions)
+    if not gs:
+        return []
+    n = sum(len(g["items"]) for g in gs)
+    L = ["## What to fix first", "",
+         f"{n} item{'s' if n != 1 else ''} broken in {versions[1]} come{'s' if n == 1 else ''} from "
+         f"{len(gs)} cause{'s' if len(gs) != 1 else ''}, biggest first. One change in the code often fixes "
+         "the whole group.", ""]
+    for i, g in enumerate(gs, 1):
+        items = g["items"]
+        shown = ", ".join(items[:8]) + (f" and {len(items) - 8} more" if len(items) > 8 else "")
+        line = f"{i}. **{len(items)}** · {md_escape(g['cause'])}"
+        if g["where"]:
+            line += " · in " + ", ".join(f"`{w}`" for w in g["where"][:6]) + (" …" if len(g["where"]) > 6 else "")
+        L.append(line)
+        if g["hint"]:
+            L.append("   💡 " + g["hint"].replace(". Use `", ". **Use** `").replace(". Maybe `", ". *Maybe* `"))
+        L.append(f"   Affects: {shown}")
+    return L + [""]
+
+
 def write_markdown(rep, versions, path):
     old, new = versions
     s = rep["summary"]
@@ -698,8 +754,9 @@ def write_markdown(rep, versions, path):
         c = s["per_version"][v]
         L.append(f"| {rep['versions'][v]} | {c['ok']} | {c['fail']} | {c['crash']} | {c['warn']} |")
     L += ["", "Legend: ✅ ran without errors · ❌ Python error (in the operator or in the console) · "
-          "💥 Blender crashed or hung · ⚠️ not tested, with the reason.", "",
-          "## Operators", "",
+          "💥 Blender crashed or hung · ⚠️ not tested, with the reason.", ""]
+    L += fix_first_lines(rep, versions)
+    L += ["## Operators", "",
           f"| Operator | {old} | {new} | Compare | Tested by | Details ({new}) | Standard scene only |",
           "| --- | --- | --- | --- | --- | --- | --- |"]
     for r in rep["operators"]:
