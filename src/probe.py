@@ -327,13 +327,13 @@ GP_MODE_SET = {"GP_OBJECT": None, "GP_EDIT": "EDIT", "GP_DRAW": "PAINT_GREASE_PE
 # selected objects ("copy from active to selected", booleans), two selected bones, a Bezier curve
 # (one, two, in edit mode). Created when first entered, so the standard scene stays as it was.
 STATE_MODES = {"OBJECT_TWO": "OBJECT", "POSE_TWO": "POSE", "CURVE": "OBJECT", "CURVE_TWO": "OBJECT",
-               "EDIT_CURVE": "EDIT", "ADDON_OBJECT": "OBJECT"}
+               "EDIT_CURVE": "EDIT", "EDIT_ONE_FACE": "EDIT", "ADDON_OBJECT": "OBJECT"}
 # ADDON_OBJECT: the object an add-on's own operator made in --setup (a camera rig, a generated mesh) is
 # the active one; the standard modes make the cube active again, so "act on my rig" never saw it
 _addon_objects = []
 # An operator that did nothing in a mode is tried again only in the same kind of state with one
 # more thing selected: a UV tool that did nothing on the mesh must not be judged on a curve.
-RETRY_STATES = {"OBJECT": ("OBJECT_TWO",), "POSE": ("POSE_TWO",)}
+RETRY_STATES = {"OBJECT": ("OBJECT_TWO",), "POSE": ("POSE_TWO",), "EDIT": ("EDIT_ONE_FACE",)}
 
 
 def state_retry_ok(first_mode, mode):
@@ -571,6 +571,28 @@ def _mesh_cube(name, location):
     return obj
 
 
+def _one_face_cube():
+    """A cube with a UV map (like the factory cube) and only its top face selected (vertices and
+    edges of that face too), for tools that want one face or the edges around a selection; its own
+    object, so the standard cube keeps everything selected."""
+    import bmesh
+    mesh = bpy.data.meshes.new("CanaryCubeFace")
+    bm = bmesh.new()
+    bm.loops.layers.uv.new("UVMap")
+    bmesh.ops.create_cube(bm, size=2.0, calc_uvs=True)
+    top = max(bm.faces, key=lambda f: f.calc_center_median().z)
+    for el in (*bm.verts, *bm.edges, *bm.faces):
+        el.select = False
+    top.select_set(True)
+    bm.select_flush(True)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new("CanaryCubeFace", mesh)
+    obj.location = (0, 3, 0)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
 def _bezier_curve(name, y):
     """A 3D Bezier curve with one spline of 4 points, all selected."""
     cu = bpy.data.curves.new(name, type='CURVE')
@@ -638,6 +660,8 @@ def state_objects(mode):
         return standard_object("OBJECT"), [get("CanaryCube2") or _mesh_cube("CanaryCube2", (3, 0, 0))]
     if mode == "POSE_TWO":
         return get("CanaryArmature2") or _two_bone_armature(), []
+    if mode == "EDIT_ONE_FACE":
+        return get("CanaryCubeFace") or _one_face_cube(), []
     curve = get("CanaryCurve") or _bezier_curve("CanaryCurve", 3.0)
     if mode == "CURVE_TWO":
         return curve, [get("CanaryCurve2") or _bezier_curve("CanaryCurve2", 5.0)]
@@ -1033,6 +1057,30 @@ def variant_list(idname, limit):
     return out
 
 
+SAVED_FILE_CODE = r"\b(bpy\.data|blend_data)\.(filepath|is_saved)\b"
+
+
+def wants_saved_file(cls):
+    """The operator's code (or an add-on function it calls) asks whether the .blend is saved."""
+    import re
+    src = _source(cls) if cls else ""
+    return any(re.search(SAVED_FILE_CODE, s) for s in [src, *called_sources(cls, src)]) if src else False
+
+
+def save_scene():
+    """Save the scene as canary_scene.blend in the run folder (once), for operators that need a saved
+    file ("save your file first", paths next to the .blend). False if it could not be saved."""
+    if bpy.data.filepath:
+        return True
+    path = os.path.join(os.path.dirname(os.path.abspath(args.out)), "canary_scene.blend")
+    try:
+        bpy.ops.wm.save_as_mainfile(filepath=path, check_existing=False)
+    except Exception as exc:
+        _scene_notes.setdefault("problems", []).append(f"save .blend: {str(exc).strip()[-200:]}")
+        return False
+    return bool(bpy.data.filepath)
+
+
 def try_modes(idname):
     """Run the operator in its own editor if poll() passes there (editor from its keymap, its name or
     where its button is drawn), else in the first (mode, area) where poll() passes."""
@@ -1106,8 +1154,15 @@ def try_modes(idname):
                 yield (mode, pick_area(passes, mode))
     places = search()
     found = next(places, None)
+    saved = False
+    if not found and not args.mouse and wants_saved_file(cls) and save_scene():
+        # poll() refused everywhere, and its code asks about the saved .blend: once more, saved
+        saved = True
+        tried.append({"mode": "(scene saved as a .blend)"})
+        places = search()
+        found = next(places, None)
     run.record({"step": "try", "status": "INFO", "tried": tried, "found": found,
-                "own_editor": native, "own_editor_from": why})
+                "own_editor": native, "own_editor_from": why} | ({"saved_file": True} if saved else {}))
     run.log(f"STEP_END try {found}")
     if not found:
         run.log(f"STEP_BEGIN run {idname}")
@@ -1159,6 +1214,8 @@ def try_modes(idname):
         rec["own_editor"] = why
     if fnote:
         rec["test_files"] = fnote
+    if saved:
+        rec["saved_file"] = True
     run.save()
     if rec.get("status") == "NOT_FINISHED" and found[0] not in STATE_MODES:
         # did nothing on the standard scene ("needs two selected objects"): once more in the extra
@@ -1179,6 +1236,23 @@ def try_modes(idname):
         else:
             if run.results[-1] is not rec:
                 run.record(first)   # nothing new: the result stays the standard scene's
+    last = next((r for r in reversed(run.results) if r.get("step") == "run"), rec)
+    if last.get("status") == "NOT_FINISHED" and not saved and wants_saved_file(cls) and save_scene():
+        # did nothing, and its code asks about the saved .blend ("save your file first"): once more
+        # in the same place with the scene saved in the run folder; nothing new -> the result stays
+        first = dict(last)
+        yield 0.3
+        enter_mode(found[0])
+        r3 = run.call("run", idname, found[1], mode=args.mode, **fprops, **json.loads(args.props))
+        invoke_first(r3, cls)
+        r3.update(object_mode=found[0], saved_file=True)
+        if native and found[1] == native:
+            r3["own_editor"] = why
+        if fnote:
+            r3["test_files"] = fnote
+        run.save()
+        if r3.get("status") == "NOT_FINISHED":
+            run.record(first)
     if not bpy.app.background and args.settle > 0:
         run.log(f"STEP_BEGIN settle {idname}")
         yield args.settle

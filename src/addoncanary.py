@@ -183,7 +183,7 @@ def std_result(s):
     rec = s.get("run_record") or {}
     return {"status": v["status"], "detail": v.get("detail"), "stack": v.get("stack"),
             "mode": rec.get("object_mode"), "area": rec.get("area"), "own_editor": rec.get("own_editor"),
-            "test_files": rec.get("test_files"), "mouse": mouse_note(rec),
+            "test_files": rec.get("test_files"), "mouse": mouse_note(rec), "saved_file": rec.get("saved_file"),
             "seconds": s["seconds"], "dir": s["dir"], "during": v.get("during"),
             "setup_statuses": s.get("setup_statuses")}
 
@@ -221,6 +221,8 @@ def say_result(oid, r, prefix="    "):
     where = f" in {r.get('mode')}/{r.get('area') or '(no area)'}" if r.get("mode") else ""
     if r.get("own_editor"):
         where += f" (its editor, by {r['own_editor']})"
+    if r.get("saved_file"):
+        where += " (scene saved as a .blend)"
     if r.get("test_files"):
         where += f" with our {r['test_files']}"
     if r.get("mouse"):
@@ -879,7 +881,7 @@ def print_report(rep, versions):
 # extra states of the standard scene (probe.STATE_MODES), as the report names them
 MODE_TEXT = {"OBJECT_TWO": "two selected objects", "POSE_TWO": "pose mode, two selected bones",
              "CURVE": "a Bezier curve", "CURVE_TWO": "two selected Bezier curves",
-             "EDIT_CURVE": "a Bezier curve in edit mode",
+             "EDIT_CURVE": "a Bezier curve in edit mode", "EDIT_ONE_FACE": "edit mode, one selected face",
              "ADDON_OBJECT": "the object made by the add-on's own operator, active"}
 
 
@@ -1017,6 +1019,8 @@ def source_text(r, versions):
     if r[new].get("setup") or r[old].get("setup"):
         src += ", after the add-on's own operators" + (
             " (before them it did nothing)" if r[new].get("after_nothing") or r[old].get("after_nothing") else "")
+    if r[new].get("saved_file") or r[old].get("saved_file"):
+        src += ", with the scene saved as a .blend in the run folder"
     if r[new].get("test_files") or r[old].get("test_files"):
         src += f", with our {r[new].get('test_files') or r[old].get('test_files')}"
     if r[new].get("mouse") or r[old].get("mouse"):

@@ -465,6 +465,50 @@ class CANARY_OT_edit_cancels(bpy.types.Operator):
         return {'CANCELLED'}
 
 
+class CANARY_OT_one_face(bpy.types.Operator):
+    """Works on exactly one selected face (like "wrap UVs from this face"): does nothing on the cube with
+    everything selected."""
+    bl_idname = "canary_selftest.one_face"
+    bl_label = "One Face"
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == 'EDIT_MESH'
+
+    def execute(self, context):
+        import bmesh
+        bm = bmesh.from_edit_mesh(context.active_object.data)
+        if sum(f.select for f in bm.faces) != 1 or not bm.loops.layers.uv:
+            self.report({'WARNING'}, "Select only one face")
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class CANARY_OT_needs_saved_file(bpy.types.Operator):
+    """Its poll() wants a saved .blend (files go next to it)."""
+    bl_idname = "canary_selftest.needs_saved_file"
+    bl_label = "Needs Saved File"
+
+    @classmethod
+    def poll(cls, context):
+        return bool(bpy.data.filepath)
+
+    def execute(self, context):
+        return {'FINISHED'} if bpy.data.filepath.endswith("canary_scene.blend") else {'CANCELLED'}
+
+
+class CANARY_OT_refuses_unsaved(bpy.types.Operator):
+    """Refuses until the file is saved ("Save your file first")."""
+    bl_idname = "canary_selftest.refuses_unsaved"
+    bl_label = "Save First"
+
+    def execute(self, context):
+        if not bpy.data.is_saved:
+            self.report({'WARNING'}, "Save your file first")
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 class CANARY_OT_make_object(bpy.types.Operator):
     """Makes its own object and leaves it active (like "add a camera rig")."""
     bl_idname = "canary_selftest.make_object"
@@ -532,7 +576,7 @@ classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang
            CANARY_OT_needs_marker, CANARY_OT_mouse_strip, CANARY_OT_modal_esc, CANARY_OT_modal_broken,
            CANARY_OT_refuses, CANARY_OT_bad_init,
            CANARY_OT_two_objects, CANARY_OT_two_bones, CANARY_OT_curve_edit,
-           CANARY_OT_edit_cancels,
+           CANARY_OT_edit_cancels, CANARY_OT_one_face, CANARY_OT_needs_saved_file, CANARY_OT_refuses_unsaved,
            CANARY_OT_make_object, CANARY_OT_needs_made_object, CANARY_OT_never_runs, CANARY_OT_value_breaks, CANARY_PT_panel)
 _keymaps = []
 
