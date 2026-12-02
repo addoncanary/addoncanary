@@ -117,7 +117,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 - **Panels are drawn with a stand-in layout.** `draw()` is real add-on code on real Blender data, but the layout records the calls instead of drawing; it checks them against the UILayout API of that Blender (unknown function, keyword, icon or property). UI lists (`draw_item`) are not drawn yet.
 - **Danger detection is a heuristic.** It looks at operator names and at the code of the operator class; for import operators also at the add-on functions they call directly, one level deep. It is not a sandbox (see the warning above); the network is cut off by a dead proxy, which programs that ignore proxy settings would bypass.
 - **Two versions per run.** Windows is tested; Linux only partly, macOS not at all (see below).
-- On the 24 add-ons tried so far, 73% of the operators were actually run in 4.5 (199 of 271; 56% in version 0.2). The rest ended as ⚠️: they did nothing or refused, because the scene lacked the state they need or because the network is cut off (40), skipped as dangerous (15), `poll()` never passed (13), only a dialog or menu opened (2), registered only in the new version (2).
+- On the 24 add-ons tried so far, 73% of the operators were actually run in 4.5 (199 of 271; 56% in version 0.2). The rest ended as ⚠️: they did nothing or refused, because the scene lacked the state they need or because the network is cut off (40), skipped as dangerous (15), `poll()` never passed (13), only a dialog or menu opened (2), registered only in the new version (2). On 10 more add-ons of other kinds (modeling, UV, curves, rigging, 3D printing), 84% (203 of 243) ran.
 
 ## Platforms
 
@@ -136,7 +136,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 
 ## Status
 
-Version 0.3 (see [CHANGELOG](CHANGELOG.md)). So far it has been tried on 24 add-ons from [extensions.blender.org](https://extensions.blender.org). Storypencil has 8 regressions in Blender 5.x. Of the 20 sequencer add-ons the catalog offers to Blender 5.x, 6 are broken in 5.3; their maintainers have been told. On the 4 other add-ons, no operator that works in 4.5 fails in 5.3. Feedback from add-on developers is the most useful thing right now. Please open an issue: what was useful, what was noise, which add-on it failed on.
+Version 0.3 (see [CHANGELOG](CHANGELOG.md)). So far it has been tried on 34 add-ons from [extensions.blender.org](https://extensions.blender.org) (24 sequencer and video add-ons, 10 of other kinds). Storypencil has 8 regressions in Blender 5.x. Of the 20 sequencer add-ons the catalog offers to Blender 5.x, 6 are broken in 5.3; their maintainers have been told. On the 4 other add-ons, no operator that works in 4.5 fails in 5.3. Feedback from add-on developers is the most useful thing right now. Please open an issue: what was useful, what was noise, which add-on it failed on.
 
 ## License
 
