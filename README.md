@@ -46,6 +46,8 @@ Each run uses its own fresh config folder, so your installed add-ons and prefere
 
 ## Reading the report
 
+Each run writes three files to `reports/`: `<add-on>-<date>.md` (Markdown, for GitHub and issues), `.html` (the same report as one file that opens in any browser, no internet needed: a switch shows only the regressions, a filter box, error texts and crash stacks fold open under each row) and `.json` (everything, for tools and `--rebuild`).
+
 | Icon | Meaning |
 | --- | --- |
 | ✅ | The operator ran without errors |

@@ -35,6 +35,7 @@ import zipfile  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apidiff  # noqa: E402
 import codescan  # noqa: E402
+import htmlreport  # noqa: E402
 import run as runner  # noqa: E402
 from run import (ROOT, TOOL_VERSION, SetupError, check_addon, find_blender, last_step,  # noqa: E402
                  parse_log, run_once, scrub)
@@ -819,6 +820,27 @@ def code_scan_lines(rep, versions):
     return L + [""]
 
 
+def source_text(r, versions):
+    """How an operator was tested, in words: 'standard scene (two selected objects, VIEW_3D), its editor ...'."""
+    old, new = versions
+    src = r[new].get("source") or r[old].get("source") or "—"
+    if src == "recipe":
+        src = "recipe: " + ", ".join(r[new].get("steps") or r[old].get("steps") or [])
+    elif r[new].get("mode"):
+        src += f" ({MODE_TEXT.get(r[new]['mode'], r[new]['mode'])}, {r[new].get('area') or 'no area'})"
+    if r[new].get("background_crash") or r[old].get("background_crash"):
+        src += ", with a window (crashed without one)"
+    if r[new].get("own_editor") or r[old].get("own_editor"):
+        src += f", its editor (by {r[new].get('own_editor') or r[old].get('own_editor')})"
+    if r[new].get("setup") or r[old].get("setup"):
+        src += ", after the add-on's own operators"
+    if r[new].get("test_files") or r[old].get("test_files"):
+        src += f", with our {r[new].get('test_files') or r[old].get('test_files')}"
+    if r[new].get("mouse") or r[old].get("mouse"):
+        src += f", {r[new].get('mouse') or r[old].get('mouse')}"
+    return src
+
+
 def write_markdown(rep, versions, path):
     old, new = versions
     s = rep["summary"]
@@ -858,21 +880,7 @@ def write_markdown(rep, versions, path):
           f"| Operator | {old} | {new} | Compare | Tested by | Details ({new}) | Standard scene only |",
           "| --- | --- | --- | --- | --- | --- | --- |"]
     for r in rep["operators"]:
-        src = r[new].get("source") or r[old].get("source") or "—"
-        if src == "recipe":
-            src = "recipe: " + ", ".join(r[new].get("steps") or r[old].get("steps") or [])
-        elif r[new].get("mode"):
-            src += f" ({MODE_TEXT.get(r[new]['mode'], r[new]['mode'])}, {r[new].get('area') or 'no area'})"
-        if r[new].get("background_crash") or r[old].get("background_crash"):
-            src += ", with a window (crashed without one)"
-        if r[new].get("own_editor") or r[old].get("own_editor"):
-            src += f", its editor (by {r[new].get('own_editor') or r[old].get('own_editor')})"
-        if r[new].get("setup") or r[old].get("setup"):
-            src += ", after the add-on's own operators"
-        if r[new].get("test_files") or r[old].get("test_files"):
-            src += f", with our {r[new].get('test_files') or r[old].get('test_files')}"
-        if r[new].get("mouse") or r[old].get("mouse"):
-            src += f", {r[new].get('mouse') or r[old].get('mouse')}"
+        src = source_text(r, versions)
         comp =(f"**{r['compare']}**" if r["compare"] == "REGRESSION"
                 else f"*{r['compare']}*" if r["compare"] == "fails differently" else r["compare"])
         L.append(f"| `{r['op']}` | {cell(r[old])} | {cell(r[new])} | {comp} | {md_escape(src)} | "
@@ -1080,7 +1088,8 @@ def check(a):
     with open(base + ".json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(rep, f, indent=1, ensure_ascii=False, default=str)
     write_markdown(rep, versions, base + ".md")
-    say(f"\nreport: {scrub(base)}.md\n        {scrub(base)}.json")
+    htmlreport.write_html(rep, versions, base + ".html", sys.modules[__name__])
+    say(f"\nreport: {scrub(base)}.md\n        {scrub(base)}.html (one file, opens in a browser)\n        {scrub(base)}.json")
     e = rep.get("expected")
     return 1 if e and e["mismatches"] else 0
 

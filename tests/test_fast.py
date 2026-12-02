@@ -116,6 +116,25 @@ class Hints(unittest.TestCase):
         self.assertIsNone(apidiff.hint(d, "KeyError: 'nothing known'"))
 
 
+class Html(unittest.TestCase):
+    def test_example(self):
+        import json
+        import tempfile
+        import htmlreport
+        rep = json.load(open(os.path.join(run.ROOT, "examples", "storypencil-1.2.0-with-recipe.json"), encoding="utf-8"))
+        rep["operators"][0]["op"] = "x.<script>alert(1)</script>"   # names are escaped
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "r.html")
+            htmlreport.write_html(rep, list(rep["versions"]), p, ac)
+            with open(p, encoding="utf-8") as f:
+                text = f.read()
+        self.assertNotIn("http://", text)
+        self.assertNotIn("https://", text)
+        self.assertEqual(text.count("<script>"), 1)
+        for part in ("What to fix first", "only regressions", "REGRESSION", "<details>"):
+            self.assertIn(part, text)
+
+
 class CodeScan(unittest.TestCase):
     """src/codescan.py on small sources with a hand-made diff (no Blender)."""
     DIFF = {"old": "4.5.17", "new": "5.3.0", "types_removed": {"GPencilStroke": []},
