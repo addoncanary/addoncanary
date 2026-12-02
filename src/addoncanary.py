@@ -193,6 +193,27 @@ def mouse_note(rec):
     return f"simulated mouse {rec['mouse']}" + (f", modal: {m['end']}" if m else "")
 
 
+class Progress:
+    """Operators done / planned in both versions, and a rough time left from the pace so far."""
+    def __init__(self):
+        self.t0, self.total, self.done = time.time(), 0, 0
+
+    def tick(self):
+        self.done += 1
+
+    def text(self):
+        if not self.done or not self.total:
+            return ""
+        left = (time.time() - self.t0) / self.done * max(0, self.total - self.done)
+        if self.done >= self.total:
+            return f"[{self.done}/{self.total}]"
+        return f"[{self.done}/{self.total}, ~{round(left)} s left]" if left < 90 else \
+            f"[{self.done}/{self.total}, ~{round(left / 60)} min left]"
+
+
+PROGRESS = Progress()
+
+
 def say_result(oid, r, prefix="    "):
     where = f" in {r.get('mode')}/{r.get('area') or '(no area)'}" if r.get("mode") else ""
     if r.get("own_editor"):
@@ -201,7 +222,7 @@ def say_result(oid, r, prefix="    "):
         where += f" with our {r['test_files']}"
     if r.get("mouse"):
         where += f" ({r['mouse']})"
-    say(f"{prefix}{icon(r['status'])} {oid:<45} {r['status']}{where}")
+    say(f"{prefix}{icon(r['status'])} {oid:<45} {r['status']}{where}  {PROGRESS.text()}".rstrip())
 
 
 def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, setup_ops=None, prefer=None):
@@ -249,12 +270,19 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
     mouse = set()   # operators run with INVOKE and a simulated mouse (also in the retry below)
     early = {}      # --jobs > 1: the background runs, done first, several at a time
     if JOBS > 1 and not gui:
-        from concurrent.futures import ThreadPoolExecutor
+        from concurrent.futures import ThreadPoolExecutor, as_completed
         todo = [o["id"] for o in ops if not o.get("danger") and o.get("kind") not in ("invoke-only", "modal")]
+        if todo:
+            say(f"    {len(todo)} background runs, {JOBS} at a time ...")
         with ThreadPoolExecutor(max_workers=JOBS) as pool:
-            futures = {oid: pool.submit(run_std, oid, f"{version}-s{num[oid]:02d}", extra(oid), window_retry=False)
+            futures = {pool.submit(run_std, oid, f"{version}-s{num[oid]:02d}", extra(oid), window_retry=False): oid
                        for oid in todo}
-        early = {oid: f.result() for oid, f in futures.items()}
+            step = max(1, len(todo) // 5)
+            for k, f in enumerate(as_completed(futures), 1):
+                early[futures[f]] = f.result()
+                PROGRESS.tick()
+                if k % step == 0 and k < len(todo):
+                    say(f"    ... {k}/{len(todo)} done  {PROGRESS.text()}")
     for o in ops:
         oid = o["id"]
         label = f"{version}-s{num[oid]:02d}"
@@ -278,6 +306,8 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
                 if m["status"] not in ("NEEDS_INPUT", "NOT_FINISHED", "POLL_FAILED", "NOT_RUN", "NO_AREA"):
                     mouse.add(oid)
                     results[oid] = m
+        if oid not in early:
+            PROGRESS.tick()
         say_result(oid, results[oid])
     if setup_ops is None:
         setup_ops = [oid for oid, r in results.items() if r["status"] == "OK" and oid not in mouse]
@@ -424,6 +454,8 @@ def run_version(version, addon, recipe, out_root, timeout, settle, no_standard, 
             lst, ops, gui = lst_gui, lst_gui["operators"], True
             settle = max(settle, 1.0)
         say(f"  0 operators without a window; with a window: {len(lst_gui['operators'])} operators")
+    # progress: this version's operators, and as many again for the new version until its listing tells
+    PROGRESS.total = PROGRESS.done + len(ops) * (2 if setup_ops is None else 1)
     draws = draw_results(lst)
     if draws:
         say(f"  panels, menus, headers: {len(draws)} · "
@@ -696,6 +728,9 @@ def print_report(rep, versions):
     s = rep["summary"]
     say(f"\n=== {rep['addon']['name'] or rep['addon']['id']} {rep['addon']['version'] or ''} · "
         f"Blender {rep['versions'][old]} vs {rep['versions'][new]}")
+    for v in versions:
+        if install_problem(rep, v):
+            say(f"THE ADD-ON DOES NOT INSTALL IN {v}: {install_problem(rep, v)}")
     say(f"operators: {s['operators']} · regressions: {s['regressions']} · suspicious: {s['suspicious']} · "
         f"broken in both: {s['broken_in_both']}"
         + (f" (fails differently in {new}: {s['fails_differently']})" if s.get("fails_differently") else "")
@@ -764,6 +799,17 @@ def md_escape(t):
     return str(t or "").replace("|", "\\|").replace("\n", " ")
 
 
+def install_problem(rep, v):
+    """'Extension ... is incompatible (This Python version (3.13) ...)' when the add-on did not install or
+    enable in version v, else None."""
+    ins = (rep.get("install") or {}).get(v) or {}
+    if not ins or ins.get("status") == "OK":
+        return None
+    errs = ins.get("enable_errors") or []
+    text = ins.get("detail") or (errs[0] if errs else "") or f"install {ins.get('status')}"
+    return re.sub(r"^Error: ", "", str(text).strip().splitlines()[-1] if "Traceback" in str(text) else str(text).strip())[:400]
+
+
 def fix_groups(rep, versions):
     """Regressions ("fails differently", "fails in new" too) grouped by cause: the same 💡 hint, else the same error
     text in the new version. One fix in the add-on's code usually fixes the whole group.
@@ -780,6 +826,8 @@ def fix_groups(rep, versions):
         if group(x["status"]) == "crash":
             stack = clean_stack(x.get("stack"))
             cause, where = WHY[x["status"]] + (f": {stack[0]}" if stack else ""), None
+        elif x["status"] == "MISSING" and install_problem(rep, new):
+            cause, where = f"the add-on does not install in {new}: {install_problem(rep, new)}", None
         else:
             cause, where = x.get("error"), x.get("where")
             if not cause:
@@ -871,8 +919,11 @@ def write_markdown(rep, versions, path):
     a = rep["addon"]
     L = [f"# AddonCanary: {a['name'] or a['id']} {a['version'] or ''}", "",
          f"{rep['date']} · Blender **{rep['versions'][old]}** vs **{rep['versions'][new]}** · file `{a['file']}`", "",
-         "## Summary", "",
-         f"- Operators: **{s['operators']}**",
+         "## Summary", ""]
+    for v in versions:
+        if install_problem(rep, v):
+            L.append(f"- **The add-on does not install in {rep['versions'][v]}:** {md_escape(install_problem(rep, v))}")
+    L += [f"- Operators: **{s['operators']}**",
          f"- **Regressions (✅ in {old}, ❌/💥 in {new}): {s['regressions']}**",
          f"- Suspicious (✅ in {old}, ⚠️ in {new}): {s['suspicious']}",
          f"- Broken in both: {s['broken_in_both']}"
@@ -1018,9 +1069,10 @@ def main():
     ap.add_argument("--no-standard", action="store_true", help="skip the standard-scene pass (recipe only)")
     ap.add_argument("--timeout", type=float, default=30, help="seconds per operator (default: 30)")
     ap.add_argument("--settle", type=float, default=0, help="seconds to wait after each operator (window runs only)")
-    ap.add_argument("--jobs", type=int, default=1, metavar="N",
-                    help="background runs of the standard scene at the same time (default: 1). Runs with a "
-                         "window or the mouse are always one at a time. 2-3 is faster on a machine with 4+ cores")
+    ap.add_argument("--jobs", default="auto", metavar="N",
+                    help="background runs of the standard scene at the same time (default: auto = half the CPU "
+                         "cores, at most 4). Runs with a window or the mouse are always one at a time. "
+                         "1 = one at a time (for a slow machine or when a run hits the time limit)")
     ap.add_argument("--out", metavar="DIR", default=os.path.join(ROOT, "reports"),
                     help="where to write the report (default: reports/)")
     ap.add_argument("--name", help="report file name without extension (default: <add-on id>-<date>)")
@@ -1041,6 +1093,18 @@ def main():
     except KeyboardInterrupt:
         print("\nstopped (Ctrl+C); Blender runs so far are in reports/tmp/canary/", file=sys.stderr)
         return 130
+
+
+def jobs_from(text):
+    if str(text).lower() == "auto":
+        return min(4, max(1, (os.cpu_count() or 2) // 2))
+    try:
+        n = int(text)
+    except ValueError:
+        raise SetupError(f"--jobs: a number or 'auto', not {text!r}")
+    if n < 1:
+        raise SetupError("--jobs: at least 1")
+    return n
 
 
 def check(a):
@@ -1070,8 +1134,11 @@ def check(a):
         expect = existing_file(expect, "Expected table (--expect)")
 
     if a.rebuild:
-        old_rep = json.load(open(existing_file(a.rebuild, "Report to rebuild"), encoding="utf-8"))
-        if "raw" not in old_rep:
+        try:
+            old_rep = json.load(open(existing_file(a.rebuild, "Report to rebuild"), encoding="utf-8"))
+        except ValueError:
+            raise SetupError(f"{a.rebuild} is not a JSON file (--rebuild needs the .json report AddonCanary wrote)")
+        if not isinstance(old_rep, dict) or "raw" not in old_rep:
             raise SetupError(f"{a.rebuild} has no raw run data (not an AddonCanary JSON report?)")
         runs, out_root = old_rep["raw"], old_rep.get("runs_dir")
         versions = list(runs)
@@ -1082,8 +1149,9 @@ def check(a):
         out_root = os.path.join(ROOT, "reports", "tmp", "canary", f"{info['id']}-{stamp}")
     say(f"AddonCanary {TOOL_VERSION} · {info['name'] or info['id']} {info['version'] or ''} · "
         f"{scrub(versions[0])} vs {scrub(versions[1])}")
-    say(f"recipe: {scrub(recipe) if recipe else 'none'} · runs in {scrub(out_root)}")
-    globals()["JOBS"] = max(1, a.jobs)
+    globals()["JOBS"] = jobs_from(a.jobs)
+    say(f"recipe: {scrub(recipe) if recipe else 'none'} · {JOBS} background run{'s' if JOBS > 1 else ''} at a time"
+        f" · runs in {scrub(out_root)}")
     if not a.rebuild:
         runs = {}
         for v in versions:   # the new version reuses the old version's setup chain (see standard_pass)

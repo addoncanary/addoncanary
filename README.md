@@ -106,7 +106,7 @@ The standard scene is enough for many add-ons. Add-ons that need their own works
 | `--old PATH`, `--new PATH` | Use these Blender executables instead |
 | `--blender-dir DIR` | Look for portable builds in another folder (or set `ADDONCANARY_BLENDER_DIR`) |
 | `--timeout 30` | Time limit per operator, seconds |
-| `--jobs 4` | Run up to 4 background Blender processes at the same time (default 1). About 2.5× faster on a machine with 8+ cores; runs with a window or the simulated mouse stay one at a time |
+| `--jobs N` | Background Blender processes at the same time (default `auto`: half the CPU cores, at most 4). About 2.5× faster than `--jobs 1` with 4; runs with a window or the simulated mouse stay one at a time. Use `--jobs 1` on a slow machine if runs hit the time limit |
 | `--recipe FILE` / `--recipe none` | Use this recipe / no recipe (default: `recipes/<id>.py` if it exists) |
 | `--no-standard` | Recipe only, skip the standard scene |
 | `--out DIR`, `--name NAME` | Where to write the report and under which name |

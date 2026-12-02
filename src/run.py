@@ -63,7 +63,8 @@ def find_blender(version):
         f"Blender {version} not found: no folder blender-{version}*-{PLATFORM} with {BLENDER_EXE} in {BLENDER_DIR}\n"
         f"  Download the portable archive (.zip on Windows, .tar.xz on Linux; not the installer) from\n"
         f"  https://download.blender.org/release/Blender{series}/ and unpack it into that folder,\n"
-        f"  or pass the executable: --old PATH / --new PATH, or the folder: --blender-dir DIR.")
+        f"  or pass the executable: --old PATH / --new PATH, or the folder: --blender-dir DIR.\n"
+        f"  To download it this way: python tools/get_blender.py {series}")
 
 
 def check_addon(path):

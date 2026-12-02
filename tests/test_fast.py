@@ -116,6 +116,16 @@ class Hints(unittest.TestCase):
         self.assertIsNone(apidiff.hint(d, "KeyError: 'nothing known'"))
 
 
+class Options(unittest.TestCase):
+    def test_jobs(self):
+        self.assertTrue(1 <= ac.jobs_from("auto") <= 4)
+        self.assertEqual(ac.jobs_from("3"), 3)
+        with self.assertRaises(run.SetupError):
+            ac.jobs_from("0")
+        with self.assertRaises(run.SetupError):
+            ac.jobs_from("many")
+
+
 class Html(unittest.TestCase):
     def test_example(self):
         import json

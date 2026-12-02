@@ -92,6 +92,10 @@ def write_html(rep, versions, path, ac):
     nav = [("fix", "What to fix first"), ("code", "Found in the code"), ("ops", "Operators"),
            ("variants", "Other property values"), ("draw", "Panels and menus"), ("how", "How it was run")]
 
+    for v in versions:
+        if ac.install_problem(rep, v):
+            H.append(f"<p class=card style='border-left:4px solid var(--bad)'><b style='font-size:16px;display:inline'>"
+                     f"The add-on does not install in {esc(rep['versions'][v])}:</b> {esc(ac.install_problem(rep, v))}</p>")
     # --- summary cards
     cards = [("bad" if s["regressions"] else "", s["regressions"], f"regressions (✅ in {old}, ❌/💥 in {new})"),
              ("", s["suspicious"], f"suspicious (✅ in {old}, ⚠️ in {new})"),
