@@ -88,6 +88,11 @@ def worst(results):
 FILE_LINE = re.compile(r'File "([^"]+)", line (\d+)')
 
 
+def _file_name(path):
+    """File name from a path of either OS (a report made on Windows can be rebuilt on Linux)."""
+    return re.split(r"[\\/]", path)[-1]
+
+
 def short_error(detail, addon_dirs=("bl_ext", "addons", "extensions")):
     """Last line of a traceback + the add-on's own file:line, e.g. "synchro.py:716"."""
     if not detail:
@@ -100,11 +105,11 @@ def short_error(detail, addon_dirs=("bl_ext", "addons", "extensions")):
     for path, line in FILE_LINE.findall(text):
         p = path.replace("\\", "/")
         if any(f"/{d}/" in p for d in addon_dirs) or p.startswith("<"):
-            where = f"{os.path.basename(path)}:{line}"
+            where = f"{_file_name(path)}:{line}"
     if where is None:
         hits = FILE_LINE.findall(text)
         if hits:
-            where = f"{os.path.basename(hits[-1][0])}:{hits[-1][1]}"
+            where = f"{_file_name(hits[-1][0])}:{hits[-1][1]}"
     msg = re.sub(r"^Error: Python: ", "", msg)
     return msg[:300], where
 

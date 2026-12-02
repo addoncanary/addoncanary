@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Error locations (`synchro.py:475`) are also short when a report made on Windows is rebuilt on Linux.
 - `--jobs N`: background runs of the standard scene, N at a time (default 1, as before). Runs with a window or the simulated mouse stay one at a time; a crash without a window is still retried with one, one at a time. On three add-ons with 81 operators: 387 s → 144 s with `--jobs 4`, the same results.
 - One more extra state: the object that the add-on's own operator made (a camera rig, a generated mesh) is the active one. Before, the retry after the add-on's own operators made the cube active again, so operators that act on "my rig" never passed `poll()`.
 - The simulated mouse is described in plain words in the report ("in the middle of the 3D view", "the active strip is out of view").
