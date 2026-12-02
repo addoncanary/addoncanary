@@ -553,6 +553,39 @@ class CANARY_OT_refuses_unsaved(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class CANARY_PG_sync(bpy.types.PropertyGroup):
+    """The add-on's settings, empty until the user picks them (like "master scene" of a sync tool)."""
+    master_scene: bpy.props.PointerProperty(type=bpy.types.Scene)
+    target_object: bpy.props.PointerProperty(type=bpy.types.Object)
+    unused_scene: bpy.props.PointerProperty(type=bpy.types.Scene)
+
+
+class CANARY_OT_needs_master_scene(bpy.types.Operator):
+    """Its poll() wants the add-on's master scene picked."""
+    bl_idname = "canary_selftest.needs_master_scene"
+    bl_label = "Needs Master Scene"
+
+    @classmethod
+    def poll(cls, context):
+        return context.window_manager.canary_sync.master_scene is not None
+
+    def execute(self, context):
+        return {'FINISHED'}
+
+
+class CANARY_OT_needs_target(bpy.types.Operator):
+    """Does nothing until the add-on's target object is picked."""
+    bl_idname = "canary_selftest.needs_target"
+    bl_label = "Needs Target"
+
+    def execute(self, context):
+        target = context.window_manager.canary_sync.target_object
+        if target is None:
+            self.report({'WARNING'}, "Pick a target object first")
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 class CANARY_OT_make_object(bpy.types.Operator):
     """Makes its own object and leaves it active (like "add a camera rig")."""
     bl_idname = "canary_selftest.make_object"
@@ -622,13 +655,15 @@ classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang
            CANARY_OT_refuses, CANARY_OT_bad_init,
            CANARY_OT_two_objects, CANARY_OT_two_bones, CANARY_OT_curve_edit,
            CANARY_OT_edit_cancels, CANARY_OT_one_face, CANARY_OT_needs_saved_file, CANARY_OT_refuses_unsaved,
-           CANARY_OT_make_object, CANARY_OT_needs_made_object, CANARY_OT_never_runs, CANARY_OT_value_breaks, CANARY_PT_panel)
+           CANARY_OT_make_object, CANARY_OT_needs_made_object, CANARY_OT_never_runs, CANARY_OT_value_breaks, CANARY_PT_panel,
+           CANARY_PG_sync, CANARY_OT_needs_master_scene, CANARY_OT_needs_target)
 _keymaps = []
 
 
 def register():
     for c in classes:
         bpy.utils.register_class(c)
+    bpy.types.WindowManager.canary_sync = bpy.props.PointerProperty(type=CANARY_PG_sync)
     bpy.types.SEQUENCER_HT_header.append(draw_strip_count)
     kc = bpy.context.window_manager.keyconfigs.addon
     if kc:
@@ -643,5 +678,6 @@ def unregister():
         km.keymap_items.remove(kmi)
     _keymaps.clear()
     bpy.types.SEQUENCER_HT_header.remove(draw_strip_count)
+    del bpy.types.WindowManager.canary_sync
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

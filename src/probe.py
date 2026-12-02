@@ -1071,6 +1071,48 @@ def wants_saved_file(cls):
     return any(re.search(SAVED_FILE_CODE, s) for s in [src, *called_sources(cls, src)]) if src else False
 
 
+def empty_settings(cls):
+    """The add-on's own settings that are empty and that the operator's code reads: a pointer to a scene
+    or an object that is None ("master scene", "target object"), on the scene, the window manager or one
+    level down in the add-on's property group. [(owner, identifier, label, fixed type)]"""
+    src = _source(cls) if cls else ""
+    if not src:
+        return []
+    text = "\n".join([src, *called_sources(cls, src)])
+    found = []
+
+    def scan(owner, label):
+        for p in owner.bl_rna.properties:
+            if not getattr(p, "is_runtime", False) or p.type != "POINTER":
+                continue
+            ident, kind = p.identifier, p.fixed_type.identifier
+            if kind in ("Scene", "Object"):
+                if getattr(owner, ident, None) is None and f".{ident}" in text:
+                    found.append((owner, ident, f"{label}.{ident}", kind))
+            elif label.count(".") < 1 and isinstance(getattr(owner, ident, None), bpy.types.PropertyGroup):
+                scan(getattr(owner, ident), f"{label}.{ident}")
+    for owner, label in ((bpy.context.scene, "scene"), (bpy.context.window_manager, "window_manager")):
+        try:
+            scan(owner, label)
+        except Exception:
+            pass
+    return found
+
+
+def fill_settings(found):
+    """Set each empty setting as a user would pick it: the current scene, the active object. Returns the
+    labels set ("window_manager.sync.master_scene = Scene")."""
+    done = []
+    for owner, ident, label, kind in found:
+        value = bpy.context.scene if kind == "Scene" else bpy.context.view_layer.objects.active
+        try:
+            setattr(owner, ident, value)
+            done.append(f"{label} = {value.name}")
+        except Exception:
+            pass
+    return done
+
+
 def save_scene():
     """Save the scene as canary_scene.blend in the run folder (once), for operators that need a saved
     file ("save your file first", paths next to the .blend). False if it could not be saved."""
@@ -1165,8 +1207,20 @@ def try_modes(idname):
         tried.append({"mode": "(scene saved as a .blend)"})
         places = search()
         found = next(places, None)
+    settings = []
+    if not found and not args.mouse:
+        empty = empty_settings(cls)
+        if empty:
+            # poll() refused everywhere, and its code reads one of the add-on's settings that is empty
+            # (a scene or object to work on): once more with it set as a user would
+            settings = fill_settings(empty)
+            if settings:
+                tried.append({"mode": "(add-on settings: " + ", ".join(settings) + ")"})
+                places = search()
+                found = next(places, None)
     run.record({"step": "try", "status": "INFO", "tried": tried, "found": found,
-                "own_editor": native, "own_editor_from": why} | ({"saved_file": True} if saved else {}))
+                "own_editor": native, "own_editor_from": why} | ({"saved_file": True} if saved else {})
+               | ({"addon_settings": settings} if settings else {}))
     run.log(f"STEP_END try {found}")
     if not found:
         run.log(f"STEP_BEGIN run {idname}")
@@ -1220,6 +1274,8 @@ def try_modes(idname):
         rec["test_files"] = fnote
     if saved:
         rec["saved_file"] = True
+    if settings:
+        rec["addon_settings"] = settings
     run.save()
     if rec.get("status") == "NOT_FINISHED" and found[0] not in STATE_MODES:
         # did nothing on the standard scene ("needs two selected objects"): once more in the extra
@@ -1257,6 +1313,28 @@ def try_modes(idname):
         run.save()
         if r3.get("status") == "NOT_FINISHED":
             run.record(first)
+    last = next((r for r in reversed(run.results) if r.get("step") == "run"), rec)
+    empty = [] if settings or last.get("status") != "NOT_FINISHED" else empty_settings(cls)
+    if empty:
+        # did nothing, and its code reads an empty add-on setting (no target scene/object picked yet):
+        # once more in the same place with it set; nothing new -> the result stays
+        first = dict(last)
+        filled = fill_settings(empty)
+        if filled:
+            yield 0.3
+            enter_mode(found[0])
+            r4 = run.call("run", idname, found[1], mode=args.mode, **fprops, **json.loads(args.props))
+            invoke_first(r4, cls)
+            r4.update(object_mode=found[0], addon_settings=filled)
+            if native and found[1] == native:
+                r4["own_editor"] = why
+            if fnote:
+                r4["test_files"] = fnote
+            if saved or first.get("saved_file"):
+                r4["saved_file"] = True
+            run.save()
+            if r4.get("status") == "NOT_FINISHED":
+                run.record(first)
     if not bpy.app.background and args.settle > 0:
         run.log(f"STEP_BEGIN settle {idname}")
         yield args.settle

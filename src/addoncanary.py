@@ -186,6 +186,7 @@ def std_result(s):
     return {"status": v["status"], "detail": v.get("detail"), "stack": v.get("stack"),
             "mode": rec.get("object_mode"), "area": rec.get("area"), "own_editor": rec.get("own_editor"),
             "test_files": rec.get("test_files"), "mouse": mouse_note(rec), "saved_file": rec.get("saved_file"),
+            "addon_settings": rec.get("addon_settings"),
             "seconds": s["seconds"], "dir": s["dir"], "during": v.get("during"),
             "setup_statuses": s.get("setup_statuses")}
 
@@ -225,6 +226,8 @@ def say_result(oid, r, prefix="    "):
         where += f" (its editor, by {r['own_editor']})"
     if r.get("saved_file"):
         where += " (scene saved as a .blend)"
+    if r.get("addon_settings"):
+        where += f" (add-on settings: {', '.join(r['addon_settings'])})"
     if r.get("test_files"):
         where += f" with our {r['test_files']}"
     if r.get("mouse"):
@@ -1086,6 +1089,9 @@ def source_text(r, versions):
     if r[new].get("setup") or r[old].get("setup"):
         src += ", after the add-on's own operators" + (
             " (before them it did nothing)" if r[new].get("after_nothing") or r[old].get("after_nothing") else "")
+    if r[new].get("addon_settings") or r[old].get("addon_settings"):
+        src += ", with the add-on's empty settings filled in (" + ", ".join(
+            r[new].get("addon_settings") or r[old].get("addon_settings")) + ")"
     if r[new].get("saved_file") or r[old].get("saved_file"):
         src += ", with the scene saved as a .blend in the run folder"
     if r[new].get("test_files") or r[old].get("test_files"):
