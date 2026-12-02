@@ -342,6 +342,7 @@ def run_once(version, addon, gui=False, template=None, op=None, area=None, mode=
         "op": op, "area": area, "verdict": verdict,
         "last_step": last_step(text), "crash_stack": crash_stack, "finished": finished,
         "try": by_step.get("try"), "run_record": ran, "draw": by_step.get("draw"),
+        "setup_statuses": [r.get("status") for r in records if r.get("step") == "setup"] or None,
         "console_tracebacks": tracebacks,
         "dir": out_dir,
     }

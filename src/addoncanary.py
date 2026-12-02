@@ -181,7 +181,8 @@ def std_result(s):
     return {"status": v["status"], "detail": v.get("detail"), "stack": v.get("stack"),
             "mode": rec.get("object_mode"), "area": rec.get("area"), "own_editor": rec.get("own_editor"),
             "test_files": rec.get("test_files"), "mouse": mouse_note(rec),
-            "seconds": s["seconds"], "dir": s["dir"], "during": v.get("during")}
+            "seconds": s["seconds"], "dir": s["dir"], "during": v.get("during"),
+            "setup_statuses": s.get("setup_statuses")}
 
 
 def mouse_note(rec):
@@ -280,13 +281,13 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
         say_result(oid, results[oid])
     if setup_ops is None:
         setup_ops = [oid for oid, r in results.items() if r["status"] == "OK" and oid not in mouse]
+    def where(x):
+        # repeat each setup operator in the mode and area where it ran in this version
+        r = results.get(x) or {}
+        return f"{x}@{r['mode']}@{r.get('area') or ''}" if r.get("mode") else x
     retry = [oid for oid, r in results.items() if r["status"] in ("POLL_FAILED", "POLL_ERROR")]
     if retry and setup_ops:
         say(f"  poll() failed: again after the add-on's own operators ({', '.join(setup_ops)}):")
-        def where(x):
-            # repeat each setup operator in the mode and area where it ran in this version
-            r = results.get(x) or {}
-            return f"{x}@{r['mode']}@{r.get('area') or ''}" if r.get("mode") else x
         for oid in retry:
             chain = [x for x in setup_ops if x != oid]
             if not chain:
@@ -300,6 +301,28 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
                     + ("" if r["status"] in ("POLL_FAILED", "POLL_ERROR") else f" (setup {r['status']})"))
                 continue
             r["setup"] = chain
+            results[oid] = r
+            say_result(oid, r)
+    # did nothing on the standard scene ("no boolean cutter", "no brushstrokes yet"): once more after the
+    # add-on's own operators. Counts only if every one of them worked here too, so a difference is the
+    # operator's own, not one of a setup operator that broke in this version.
+    idle = [oid for oid, r in results.items() if r["status"] == "NOT_FINISHED" and oid not in mouse]
+    if idle and setup_ops:
+        say("  did nothing: again after the add-on's own operators:")
+        for oid in idle:
+            chain = [x for x in setup_ops if x != oid]
+            if not chain:
+                continue
+            r = run_std(oid, f"{version}-u{num[oid]:02d}", ["--setup", ",".join(map(where, chain))] + extra(oid))
+            setup_bad = [x for x in r.get("setup_statuses") or [] if x != "OK"]
+            if (r["status"] in ("NOT_FINISHED", "POLL_FAILED", "POLL_ERROR", "NEEDS_INPUT", "NOT_RUN", "NO_AREA")
+                    or (r.get("during") or "").startswith("setup") or setup_bad):
+                results[oid]["after_setup"] = (r["status"] if not setup_bad and not (r.get("during") or "").startswith("setup")
+                                               else f"setup did not work here ({', '.join(setup_bad) or r['status']})")
+                say(f"    {icon(results[oid]['status'])} {oid:<45} still {results[oid]['status']}")
+                continue
+            r["setup"] = chain
+            r["after_nothing"] = True
             results[oid] = r
             say_result(oid, r)
     return results, setup_ops
@@ -833,7 +856,8 @@ def source_text(r, versions):
     if r[new].get("own_editor") or r[old].get("own_editor"):
         src += f", its editor (by {r[new].get('own_editor') or r[old].get('own_editor')})"
     if r[new].get("setup") or r[old].get("setup"):
-        src += ", after the add-on's own operators"
+        src += ", after the add-on's own operators" + (
+            " (before them it did nothing)" if r[new].get("after_nothing") or r[old].get("after_nothing") else "")
     if r[new].get("test_files") or r[old].get("test_files"):
         src += f", with our {r[new].get('test_files') or r[old].get('test_files')}"
     if r[new].get("mouse") or r[old].get("mouse"):
@@ -951,8 +975,9 @@ def write_markdown(rep, versions, path):
           "- poll() that raises an error (in an editor area) and never passes counts as an error (POLL_ERROR), "
           "not as \"not tested\": the add-on can't be used there.",
           "- Dangerous operators (files, network, closing Blender, by name and by the operator's code) are not run there.",
-          "- An operator whose poll() failed everywhere is tried again after the add-on's own operators that worked "
-          f"in {old} (same chain in both versions).",
+          "- An operator whose poll() failed everywhere, or that did nothing, is tried again after the add-on's own "
+          f"operators that worked in {old} (same chain in both versions); after \"did nothing\" the new result counts "
+          "only if all of those operators worked in that version too.",
           "- A recipe (if any) is a chain of steps in one Blender with a window, written for this add-on."]
     for v in versions:
         if rep.get("gui", {}).get(v):

@@ -162,6 +162,22 @@ def code_scan_case():
     return not ok
 
 
+def retry_case(out_root):
+    """standard_pass: an operator that cancels on the standard scene works after the add-on's own operator."""
+    import addoncanary
+    ops = [{"id": "canary_selftest.make_state", "kind": "execute", "methods": ["execute"]},
+           {"id": "canary_selftest.cancels_without_state", "kind": "execute", "methods": ["execute"]}]
+    bad, got = 0, []
+    for v in ("4.5", "5.3"):
+        res, _ = addoncanary.standard_pass(v, SELFTEST, ops, os.path.join(out_root, f"{v}-retry"), timeout=30, settle=0)
+        r = res["canary_selftest.cancels_without_state"]
+        st = r["status"] + (" after the add-on's own operators" if r.get("after_nothing") else "")
+        bad += st != "OK after the add-on's own operators"
+        got.append(st)
+    print(f"{'v10: did nothing, then after own':<32} {'✅' if not bad else '❌'} 4.5: {got[0]} · 5.3: {got[1]}")
+    return bad
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     no_gui = "--no-gui" in sys.argv
@@ -180,6 +196,7 @@ def main():
                        + f" [{n_ops} ops, {secs}s]")
         rows.append((name, *got))
         print(f"{name:<32} 4.5: {got[0]:<40} 5.3: {got[1]}", flush=True)
+    bad += retry_case(out_root)
     bad += hint_cases()
     bad += code_scan_case()
     print(f"\n{'ALL AS EXPECTED' if not bad else f'{bad} UNEXPECTED RESULT(S)'}  · runs in {out_root}")

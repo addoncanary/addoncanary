@@ -143,6 +143,15 @@ class CANARY_OT_make_state(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class CANARY_OT_cancels_without_state(bpy.types.Operator):
+    """poll() always passes, but it cancels until make_state ran ("no cutter yet", "no brushstrokes yet")"""
+    bl_idname = "canary_selftest.cancels_without_state"
+    bl_label = "Cancels Without State"
+
+    def execute(self, context):
+        return {'FINISHED'} if context.scene.get("canary_state") == 1 else {'CANCELLED'}
+
+
 class CANARY_OT_needs_state(bpy.types.Operator):
     """poll() passes only after make_state ran (the add-on's own state)"""
     bl_idname = "canary_selftest.needs_state"
@@ -501,7 +510,7 @@ class CANARY_OT_never_runs(bpy.types.Operator):
 
 classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang,
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
-           CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state,
+           CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state, CANARY_OT_cancels_without_state,
            CANARY_OT_needs_strips, CANARY_OT_old_sequences_api, CANARY_OT_poll_old_api, CANARY_OT_needs_annotation,
            CANARY_OT_seq_shortcut, CANARY_OT_import_image, CANARY_OT_write_png, CANARY_OT_needs_only_images,
            CANARY_OT_needs_marker, CANARY_OT_mouse_strip, CANARY_OT_modal_esc, CANARY_OT_modal_broken,
