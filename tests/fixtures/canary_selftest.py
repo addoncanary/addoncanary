@@ -292,6 +292,50 @@ class CANARY_OT_write_png(bpy.types.Operator, ExportHelper):
         return {'FINISHED'}
 
 
+def _canary_render_frames():
+    """An add-on helper that renders an animation (writes frames): the operator calling it is dangerous."""
+    bpy.ops.render.render(animation=True)
+
+
+class _CanaryRenderJob:
+    """An add-on class that renders when started (like a render queue)."""
+    def start(self):
+        bpy.ops.render.render(animation=True)
+
+
+class CANARY_OT_renders_via_helper(bpy.types.Operator):
+    """Renders through an add-on function: must be found and not run"""
+    bl_idname = "canary_selftest.renders_via_helper"
+    bl_label = "Renders Via Helper"
+
+    def execute(self, context):
+        _canary_render_frames()
+        return {'FINISHED'}
+
+
+class CANARY_OT_renders_via_class(bpy.types.Operator):
+    """Renders through an add-on class: must be found and not run"""
+    bl_idname = "canary_selftest.renders_via_class"
+    bl_label = "Renders Via Class"
+
+    def execute(self, context):
+        _CanaryRenderJob().start()
+        return {'FINISHED'}
+
+
+class CANARY_OT_node_sockets(bpy.types.Operator):
+    """Reads node sockets (`socket.name`): not the network, must not be marked dangerous"""
+    bl_idname = "canary_selftest.node_sockets"
+    bl_label = "Node Sockets"
+
+    def execute(self, context):
+        tree = bpy.data.node_groups.new("CanarySockets", 'GeometryNodeTree')
+        tree.interface.new_socket("Out", in_out='OUTPUT', socket_type='NodeSocketFloat')
+        names = [socket.name for socket in tree.interface.items_tree]
+        bpy.data.node_groups.remove(tree)
+        return {'FINISHED'} if names == ["Out"] else {'CANCELLED'}
+
+
 class CANARY_OT_needs_only_images(bpy.types.Operator):
     """poll() passes only when every selected strip is an image (like a slideshow add-on)"""
     bl_idname = "canary_selftest.needs_only_images"
@@ -572,7 +616,8 @@ classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
            CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state, CANARY_OT_cancels_without_state,
            CANARY_OT_needs_strips, CANARY_OT_old_sequences_api, CANARY_OT_poll_old_api, CANARY_OT_needs_annotation,
-           CANARY_OT_seq_shortcut, CANARY_OT_import_image, CANARY_OT_write_png, CANARY_OT_needs_only_images,
+           CANARY_OT_seq_shortcut, CANARY_OT_import_image, CANARY_OT_write_png, CANARY_OT_renders_via_helper,
+           CANARY_OT_renders_via_class, CANARY_OT_node_sockets, CANARY_OT_needs_only_images,
            CANARY_OT_needs_marker, CANARY_OT_mouse_strip, CANARY_OT_modal_esc, CANARY_OT_modal_broken,
            CANARY_OT_refuses, CANARY_OT_bad_init,
            CANARY_OT_two_objects, CANARY_OT_two_bones, CANARY_OT_curve_edit,

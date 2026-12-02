@@ -100,7 +100,8 @@ DANGER_CODE = [
     (r"render\.(render|opengl)\(", "renders and writes images"),
     (r"wm\.(save_mainfile|save_as_mainfile|save_userpref)\(", "saves .blend or preferences"),
     (r"wm\.(quit_blender|window_close)\(|\bsys\.exit\(", "closes Blender"),
-    (r"\burllib\b|\brequests\.|\bhttp\.client\b|\bsocket\.|\bwebbrowser\b|wm\.url_open\(", "uses the network or a browser"),
+    (r"\burllib\b|\brequests\.|\bhttp\.client\b|\bsocket\.(socket|create_connection|create_server|getaddrinfo|"
+     r"gethostbyname)\(|\bwebbrowser\b|wm\.url_open\(", "uses the network or a browser"),   # not node sockets
     (r"\bsubprocess\b|\bos\.system\(|\bos\.startfile\(", "starts other programs"),
 ]
 
@@ -114,8 +115,8 @@ def _source(obj):
 
 
 def called_sources(cls, src):
-    """Source of the add-on's own functions that the class code calls directly (one level):
-    `helper(...)`, `utils.helper(...)`. Used for operators that get a test file."""
+    """Source of the add-on's own functions and classes that the class code calls directly (one level):
+    `helper(...)`, `utils.helper(...)`, `Manager(...)` (the whole class, its methods too)."""
     import inspect
     import re
     mod = sys.modules.get(getattr(cls, "__module__", None) or "")
@@ -129,7 +130,8 @@ def called_sources(cls, src):
         obj = g.get(a)
         if b:
             obj = getattr(obj, b, None) if inspect.ismodule(obj) else None
-        if inspect.isfunction(obj) and (obj.__module__ or "").startswith(top) and obj not in seen:
+        if (inspect.isfunction(obj) or inspect.isclass(obj)) and obj not in seen \
+                and (getattr(obj, "__module__", None) or "").startswith(top):
             seen.add(obj)
             out.append(_source(obj))
     return out
@@ -148,11 +150,11 @@ def danger_reasons(idname, cls, rna=None, files=None):
     found = [why for pat, why in DANGER_NAMES if re.search(pat, idname)]
     src = _source(cls) if cls else ""
     found += [why for pat, why in DANGER_CODE if re.search(pat, src)]
+    # the add-on's functions and classes it calls as well (a render or a file write one call away)
+    for s in called_sources(cls, src) if cls else []:
+        found += [why for pat, why in DANGER_CODE if re.search(pat, s)]
     gets_file = bool(files and files.get("count"))
     if gets_file:
-        # it will now really read a file: check the helpers it calls as well
-        for s in called_sources(cls, src):
-            found += [why for pat, why in DANGER_CODE if re.search(pat, s)]
         if rna is not None and writes_files(cls, rna):
             found.append("writes files (save dialog)")
     found = sorted(set(found))
