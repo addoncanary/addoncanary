@@ -228,7 +228,25 @@ def say_result(oid, r, prefix="    "):
         where += f" with our {r['test_files']}"
     if r.get("mouse"):
         where += f" ({r['mouse']})"
+    if r.get("hung_once"):
+        where += " (second try: Blender hung on the first)"
     say(f"{prefix}{icon(r['status'])} {oid:<45} {r['status']}{where}  {PROGRESS.text()}".rstrip())
+
+
+def again_if_hung(run, label, timeout):
+    """run(label) -> result; a TIMEOUT is run once more (run folder <label>h).
+    Blender now and then hangs at start or while a window opens, more often when several run at once
+    (an operator that takes 2 s hit the 30 s limit once in each of three runs of 40 add-ons). An operator
+    that really hangs hangs again and keeps its TIMEOUT."""
+    r = run(label)
+    if r["status"] != "TIMEOUT":
+        return r
+    again = run(label + "h")
+    if again["status"] != "TIMEOUT":
+        again["hung_once"], again["limit"] = True, timeout
+        return again
+    r["hung_twice"] = True
+    return r
 
 
 def in_parallel(fn, items):
@@ -258,6 +276,9 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
         return ["--prefer", prefer[oid]] if oid in prefer else []
 
     def run_std(oid, label, pa, mouse=False, window_retry=True, props=None):
+        return again_if_hung(lambda lab: run_std_once(oid, lab, pa, mouse, window_retry, props), label, timeout)
+
+    def run_std_once(oid, label, pa, mouse=False, window_retry=True, props=None):
         if mouse:
             # INVOKE with a simulated mouse: needs a window and Blender's event simulation
             s = run_once(version, addon, gui=True, op=oid, try_modes=True, settle=max(settle, 1.0),
@@ -1051,6 +1072,9 @@ def source_text(r, versions):
         src += f" ({MODE_TEXT.get(r[new]['mode'], r[new]['mode'])}, {r[new].get('area') or 'no area'})"
     if r[new].get("background_crash") or r[old].get("background_crash"):
         src += ", with a window (crashed without one)"
+    hung = [v for v in versions if r[v].get("hung_once")]
+    if hung:
+        src += f", on the second try in {' and '.join(hung)} (Blender hung on the first, the limit is {r[hung[0]].get('limit', 30):g} s)"
     if r[new].get("own_editor") or r[old].get("own_editor"):
         src += f", its editor (by {r[new].get('own_editor') or r[old].get('own_editor')})"
     if r[new].get("setup") or r[old].get("setup"):

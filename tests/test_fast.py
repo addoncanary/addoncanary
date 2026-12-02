@@ -223,6 +223,35 @@ class CodeScan(unittest.TestCase):
         self.assertEqual(got, set())
 
 
+class AgainIfHung(unittest.TestCase):
+    def run_seq(self, statuses):
+        labels = []
+
+        def run(label):
+            labels.append(label)
+            return {"status": statuses[len(labels) - 1]}
+        return run, labels
+
+    def test_hung_once(self):
+        run, labels = self.run_seq(["TIMEOUT", "OK"])
+        r = ac.again_if_hung(run, "4.5-s03", 30)
+        self.assertEqual((r["status"], r.get("hung_once"), labels), ("OK", True, ["4.5-s03", "4.5-s03h"]))
+
+    def test_really_hangs(self):
+        run, labels = self.run_seq(["TIMEOUT", "TIMEOUT"])
+        r = ac.again_if_hung(run, "x", 30)
+        self.assertEqual((r["status"], r.get("hung_twice"), len(labels)), ("TIMEOUT", True, 2))
+
+    def test_not_hung(self):
+        run, labels = self.run_seq(["CRASH"])
+        self.assertEqual((ac.again_if_hung(run, "x", 30)["status"], len(labels)), ("CRASH", 1))
+
+    def test_report_names_it(self):
+        r = {"4.5": {"status": "OK", "mode": "OBJECT"}, "5.3": {"status": "OK", "mode": "OBJECT", "hung_once": True,
+                                                               "limit": 30}}
+        self.assertIn("second try in 5.3", ac.source_text(r, ("4.5", "5.3")))
+
+
 class InParallel(unittest.TestCase):
     def test_same_as_one_at_a_time(self):
         import time

@@ -210,6 +210,20 @@ def retry_case(out_root):
     return bad
 
 
+def hang_case(out_root):
+    """standard_pass: an operator that really hangs is run once more and keeps its TIMEOUT."""
+    import addoncanary
+    ops = [{"id": "canary_selftest.hang", "kind": "execute", "methods": ["execute"]}]
+    got = []
+    for v in ("4.5", "5.3"):
+        res, _ = addoncanary.standard_pass(v, SELFTEST, ops, os.path.join(out_root, f"{v}-hang"), timeout=8, settle=0)
+        r = res["canary_selftest.hang"]
+        got.append(r["status"] + (", hung twice" if r.get("hung_twice") else ""))
+    ok = got == ["TIMEOUT, hung twice"] * 2
+    print(f"{'v12: hangs, run once more':<32} {'✅' if ok else '❌'} 4.5: {got[0]} · 5.3: {got[1]}")
+    return not ok
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     no_gui = "--no-gui" in sys.argv
@@ -236,6 +250,7 @@ def main():
         rows.append((name, *got))
         print(f"{name:<32} 4.5: {got[0]:<40} 5.3: {got[1]}", flush=True)
     bad += retry_case(out_root)
+    bad += hang_case(out_root)
     bad += variants_case(out_root)
     bad += hint_cases()
     bad += code_scan_case()
