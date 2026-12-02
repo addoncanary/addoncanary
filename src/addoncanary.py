@@ -9,13 +9,16 @@ another folder: --blender-dir DIR or the ADDONCANARY_BLENDER_DIR environment var
 
 Per version:
   1. listing: install the add-on in a fresh Blender, list its operators (poll, kind, danger);
-  2. standard pass: every operator in its own Blender process on a cube scene, trying object
-     modes until poll() passes (dangerous and dialog-only operators are not run);
+  2. standard pass: every operator in its own Blender process on a standard scene, trying modes
+     and editors until poll() passes (dangerous operators are not run); an operator that worked is
+     run again with up to 8 other values of its enum and bool properties (--variants);
   3. recipe pass (if recipes/<add-on id>.py exists): a chain of steps in one Blender with a
      window; after a crash Blender is restarted and the chain goes on without the crashed step.
-Then both versions are compared; the report goes to the console and to reports/<id>-<date>.md/.json.
-Errors in the new version get a 💡 fix hint when the Python API diff of the two builds explains them
-(src/apidiff.py; the API of each build is read once and cached; --no-hints to skip).
+Then both versions are compared; the report goes to the console and to reports/<id>-<date>.md,
+.html (one file for a browser) and .json. Errors in the new version get a 💡 fix hint when the Python
+API diff of the two builds explains them (src/apidiff.py; the API of each build is read once and
+cached), and the add-on's code is searched for names removed in the new version (src/codescan.py,
+"Found in the code"); --no-hints skips both.
 With --expect FILE the result is also checked against a hand-made table (see tests/expected/).
 """
 import sys

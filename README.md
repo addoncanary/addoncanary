@@ -12,7 +12,7 @@ AddonCanary installs a Blender add-on in two Blender versions, runs every operat
 
 - **Static analysis** reads the add-on's code and looks for API names that were removed. It is fast and needs no Blender, but it does not see what happens at runtime.
 - **A load check** installs the add-on, enables it and calls `poll()`. It catches import and registration errors, but no operator is executed.
-- **AddonCanary executes the operators** in both versions, each in a fresh Blender process, and compares the results. It finds errors that appear only when someone presses the button.
+- **AddonCanary executes the operators** in both versions, each in a fresh Blender process, and compares the results. It finds errors that appear only when someone presses the button. It also reads the code for removed names, for the parts no run reaches (see *Found in the code* below), and lists them apart.
 
 > **Warning: AddonCanary runs the add-on's code on your computer**, with your user's permissions, in two Blender versions. Only check add-ons you would install yourself. Operators that look dangerous (deleting or writing files, network, closing Blender) are skipped on the standard scene, but this is a heuristic, not a sandbox. Import operators are run, with a test file AddonCanary makes, only if nothing else in them or in the add-on functions they call looks dangerous. Blender runs without network: through a proxy nothing listens on (`HTTP(S)_PROXY=127.0.0.1:9`; set `ADDONCANARY_ALLOW_NETWORK=1` to turn this off).
 
@@ -32,7 +32,7 @@ python src/addoncanary.py path/to/your-addon.zip
 
 The first command gets the code. The second downloads portable Blender 4.5 and 5.3 from [download.blender.org](https://download.blender.org/release/) into `blender/` (about 400 MB each, sha256 checked against the official checksum file). The third checks your add-on: about 30 seconds to a few minutes, depending on the number of operators.
 
-The report is printed to the console and written to `reports/<add-on id>-<date>.md` and `.json`.
+The report is printed to the console and written to `reports/<add-on id>-<date>.md`, `.html` and `.json` (see [Reading the report](#reading-the-report)).
 
 ### Getting Blender yourself
 
@@ -83,6 +83,26 @@ found in the code (not run, not counted above): 6 sure in 19 places (2 not seen 
 ```
 
 Examples: [Storypencil with a recipe](examples/storypencil-1.2.0-with-recipe.md) (8 regressions) and [the same add-on on the standard scene only](examples/storypencil-1.2.0-standard-scene.md) (3 regressions).
+
+## FAQ
+
+**Why is an operator ⚠️ (not tested)?** It could not be run in a way that tells anything. The report gives the reason for each one:
+- `poll()` did not pass anywhere: the standard scene lacks what it needs (a node tree, a particular object). AddonCanary already tries every mode, the operator's own editor, two selected objects or bones, Bezier curves, and the state your add-on's own operators create.
+- It did nothing: it returned "cancelled" or refused with its own message ("select a sound strip"), also after your add-on's other operators.
+- It only opened a dialog, a menu or a file browser: what the user picks there is not tested.
+- It was skipped as dangerous: it writes or deletes files, uses the network, closes Blender (by its name and its code).
+
+What helps: a recipe (`recipes/<add-on id>.py`, see *Recipes*) can build the state step by step; or [open an issue](https://github.com/addoncanary/addoncanary/issues) with the add-on and the operator. Its code is still covered by *Found in the code*.
+
+**Is ✅ a guarantee?** No. ✅ means the operator ran in that version without a Python error or a crash, with its default values and (when it has them) up to 8 other values of its enum and bool properties. Whether the result is right is not checked.
+
+**Can a regression be a false alarm?** A regression means: the same operator, the same scene and steps, ✅ in the old version and ❌/💥 in the new one. The report gives the error text with your file and line, so it is quick to check. On the 39 add-ons tried so far, every regression was checked against the add-on's code and was real. If you find a false one, please open an issue.
+
+**"Found in the code" lists a line that my version check already handles.** Checks it understands are worked out as the new version would: `if bpy.app.version >= (5, 0)`, `hasattr(x, "strips")`, `getattr(x, "strips", None)`, a flag or a function made from them, `try/except AttributeError`. A check it doesn't understand (for example in a helper of another module) leaves the item listed, at most as *possible* when a `hasattr()` is near. Please tell us which one.
+
+**Does it change my Blender, my add-ons or my files?** No. It uses portable Blender builds, a fresh config folder for every run, and writes only into this folder (`reports/`). Blender runs without network.
+
+**How long does a check take?** About 1 to 2 seconds per operator and version, 4 at a time on a machine with 8+ cores; with other property values a bit more. A 60-operator add-on takes about 5 minutes.
 
 ## What it does
 
