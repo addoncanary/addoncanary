@@ -104,7 +104,7 @@ What helps: a recipe (`recipes/<add-on id>.py`, see *Recipes*) can build the sta
 
 **Does it change my Blender, my add-ons or my files?** No. It uses portable Blender builds, a fresh config folder for every run, and writes only into this folder (`reports/`). Blender runs without network.
 
-**How long does a check take?** About 1 to 2 seconds per operator and version, 4 at a time on a machine with 8+ cores; with other property values a bit more. A 60-operator add-on takes about 5 minutes.
+**How long does a check take?** About 1 to 2 seconds per operator and version, 4 at a time on a machine with 8+ cores; with other property values a bit more. A 66-operator add-on takes about 4 minutes, a 29-operator one with many retries about the same.
 
 ## What it does
 
