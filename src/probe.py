@@ -775,8 +775,10 @@ def pick_area(passes, mode=None):
     """Where to run when poll() passes in several areas: the editor a mode is for (the Video
     Sequencer in SEQUENCER modes), else a real editor over "no area"."""
     want = MODE_AREA.get(mode) or ("SEQUENCE_EDITOR" if (mode or "").startswith(ONLY) else None)
-    if want is None and args.mouse and mode in MODES and mode != "OBJECT":
-        want = "VIEW_3D"   # mouse tools of edit, sculpt, paint, pose, Grease Pencil modes work in the 3D view
+    if want is None and mode in MODES and mode not in ("OBJECT", "SEQUENCER", SEQ_PREVIEW):
+        # edit, sculpt, paint, pose and Grease Pencil modes are worked in in the 3D view (not the
+        # first editor of the layout, the timeline): view-dependent options need its region_3d
+        want = "VIEW_3D"
     if want and want in passes:
         return want
     return next((a for a in passes if a), None)
