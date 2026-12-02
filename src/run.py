@@ -119,12 +119,25 @@ def _path_re(p):
 
 _SCRUB = [(_path_re(ROOT), ""), (_path_re(tempfile.gettempdir()), "<temp>/"),
           (_path_re(os.path.expanduser("~")), "~/")]
+_SCRUB_BLENDER = {}   # BLENDER_DIR (it can change with --blender-dir) -> its rule, or None inside the project
+
+
+def _scrub_rules():
+    """The rules above, plus the folder of the portable builds when it is outside the project
+    (--blender-dir D:/blender: Blender's own files in tracebacks)."""
+    d = BLENDER_DIR
+    if d not in _SCRUB_BLENDER:
+        inside = _SCRUB[0][0].match(os.path.abspath(d)) is not None
+        _SCRUB_BLENDER[d] = None if inside else (_path_re(os.path.abspath(d)), "<blender-dir>/")
+    extra = _SCRUB_BLENDER[d]
+    return _SCRUB[:1] + [extra] + _SCRUB[1:] if extra else _SCRUB
 
 
 def scrub(obj):
-    """Copy of obj with this computer's folders made relative: <project>/x -> x, home -> ~, temp -> <temp>."""
+    """Copy of obj with this computer's folders made relative: <project>/x -> x, home -> ~, temp -> <temp>,
+    the folder of the portable builds (when outside the project) -> <blender-dir>."""
     if isinstance(obj, str):
-        for rx, rep in _SCRUB:
+        for rx, rep in _scrub_rules():
             obj = rx.sub(rep.replace("\\", "\\\\"), obj)
         return obj
     if isinstance(obj, dict):

@@ -72,6 +72,18 @@ class Log(unittest.TestCase):
         self.assertEqual(run.scrub({"f": [p]}), {"f": ["reports" + os.sep + "x.json"]})
         self.assertEqual(run.scrub("reports/tmp/a"), "reports/tmp/a")   # /tmp inside a path stays
 
+    def test_scrub_blender_dir_outside_project(self):
+        old = run.BLENDER_DIR
+        out = os.path.join(os.path.dirname(run.ROOT), "elsewhere-blender")
+        try:
+            run.BLENDER_DIR = out
+            p = os.path.join(out, "blender-5.3.0-windows-x64", "5.3", "scripts", "x.py")
+            self.assertEqual(run.scrub(p), "<blender-dir>/" + os.path.join("blender-5.3.0-windows-x64", "5.3", "scripts", "x.py"))
+            run.BLENDER_DIR = os.path.join(run.ROOT, "blender")   # inside the project: the project rule only
+            self.assertEqual(run.scrub(os.path.join(run.ROOT, "blender", "b")), os.path.join("blender", "b"))
+        finally:
+            run.BLENDER_DIR = old
+
 
 class FixFirst(unittest.TestCase):
     def rep(self):

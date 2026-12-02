@@ -1,8 +1,9 @@
 """AddonCanary: run every operator of one add-on in two Blender versions and show what broke.
 
-    python src/addoncanary.py addons/storypencil-1.2.0.zip
-    python src/addoncanary.py addons/x.zip --versions 4.5 5.3 --timeout 30
-    python src/addoncanary.py addons/x.zip --old C:/b/4.5/blender.exe --new C:/b/5.3/blender.exe
+    python src/addoncanary.py path/to/your-addon.zip
+    python src/addoncanary.py your-addon.zip --versions 4.5 5.3 --timeout 30
+    python src/addoncanary.py your-addon.zip --blender-dir D:/blender
+    python src/addoncanary.py your-addon.zip --old C:/b/4.5/blender.exe --new C:/b/5.3/blender.exe
 
 Portable Blender builds are looked up in blender/blender-<version>*-windows-x64/ (or -linux-x64/);
 another folder: --blender-dir DIR or the ADDONCANARY_BLENDER_DIR environment variable.
@@ -209,9 +210,9 @@ class Progress:
             return ""
         left = (time.time() - self.t0) / self.done * max(0, self.total - self.done)
         if self.done >= self.total:
-            return f"[{self.done}/{self.total}]"
-        return f"[{self.done}/{self.total}, ~{round(left)} s left]" if left < 90 else \
-            f"[{self.done}/{self.total}, ~{round(left / 60)} min left]"
+            return f"[all: {self.done}/{self.total}]"
+        return f"[all: {self.done}/{self.total}, ~{round(left)} s left]" if left < 90 else \
+            f"[all: {self.done}/{self.total}, ~{round(left / 60)} min left]"
 
 
 PROGRESS = Progress()
@@ -289,7 +290,7 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
                 early[futures[f]] = f.result()
                 PROGRESS.tick()
                 if k % step == 0 and k < len(todo):
-                    say(f"    ... {k}/{len(todo)} done  {PROGRESS.text()}")
+                    say(f"    ... {k}/{len(todo)} of this pass done  {PROGRESS.text()}")
     for o in ops:
         oid = o["id"]
         label = f"{version}-s{num[oid]:02d}"
