@@ -231,6 +231,15 @@ def say_result(oid, r, prefix="    "):
     say(f"{prefix}{icon(r['status'])} {oid:<45} {r['status']}{where}  {PROGRESS.text()}".rstrip())
 
 
+def in_parallel(fn, items):
+    """{item: fn(item)}, WINDOW_JOBS at a time (each fn call runs its own Blender processes)."""
+    if WINDOW_JOBS > 1 and len(items) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=WINDOW_JOBS) as pool:
+            return dict(zip(items, pool.map(fn, items)))
+    return {x: fn(x) for x in items}
+
+
 def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, setup_ops=None, prefer=None,
                   variant_lists=None):
     """One Blender process per operator, cube scene, modes tried until poll() passes.
@@ -291,6 +300,25 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
                 PROGRESS.tick()
                 if k % step == 0 and k < len(todo):
                     say(f"    ... {k}/{len(todo)} of this pass done  {PROGRESS.text()}")
+    def needs_invoke(o, r):
+        return ("invoke" in (o.get("methods") or [])
+                and (r["status"] == "NOT_FINISHED"
+                     or (r["status"] == "NEEDS_INPUT" and str(r.get("detail") or "").startswith("needs its invoke()"))))
+    win = {}   # the runs with a window, done ahead several at a time (WINDOW_JOBS > 1)
+    if WINDOW_JOBS > 1 and early:
+        def win_run(o):
+            oid, label = o["id"], f"{version}-s{num[o['id']]:02d}"
+            if o.get("kind") in ("invoke-only", "modal"):
+                return {"mouse": run_std(oid, label, extra(oid), mouse=True)}
+            r = crash_retry(oid, label, extra(oid), early[oid])
+            return {"first": r, "mouse": run_std(oid, label, extra(oid), mouse=True) if needs_invoke(o, r) else None}
+        todo_w = [o for o in ops if not o.get("danger") and (o.get("kind") in ("invoke-only", "modal") or (
+            o["id"] in early and (early[o["id"]]["status"] == "CRASH" or needs_invoke(o, early[o["id"]]))))]
+        if todo_w:
+            say(f"    {len(todo_w)} runs with a window, {WINDOW_JOBS} at a time ...")
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=WINDOW_JOBS) as pool:
+                win = {o["id"]: x for o, x in zip(todo_w, pool.map(win_run, todo_w))}
     for o in ops:
         oid = o["id"]
         label = f"{version}-s{num[oid]:02d}"
@@ -298,19 +326,19 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
             results[oid] = {"status": "SKIPPED_DANGER", "detail": "; ".join(o["danger"])}
         elif o.get("kind") in ("invoke-only", "modal"):
             mouse.add(oid)
-            results[oid] = run_std(oid, label, extra(oid), mouse=True)
+            results[oid] = win[oid]["mouse"] if oid in win else run_std(oid, label, extra(oid), mouse=True)
         else:
-            if oid in early:   # a crash without a window is run again with one, one at a time
+            if oid in win:
+                results[oid] = win[oid]["first"]
+            elif oid in early:   # a crash without a window is run again with one, one at a time
                 results[oid] = crash_retry(oid, label, extra(oid), early[oid])
             else:
                 results[oid] = run_std(oid, label, extra(oid))
             r = results[oid]
-            needs_invoke = (r["status"] == "NOT_FINISHED"
-                            or (r["status"] == "NEEDS_INPUT" and str(r.get("detail") or "").startswith("needs its invoke()")))
-            if needs_invoke and "invoke" in (o.get("methods") or []):
+            if needs_invoke(o, r):
                 # execute() alone did nothing (or failed for lack of invoke()): once more as a user
                 # starts it, with invoke() and the mouse over its editor
-                m = run_std(oid, label, extra(oid), mouse=True)
+                m = win[oid]["mouse"] if oid in win and win[oid]["mouse"] is not None else run_std(oid, label, extra(oid), mouse=True)
                 if m["status"] not in ("NEEDS_INPUT", "NOT_FINISHED", "POLL_FAILED", "NOT_RUN", "NO_AREA"):
                     mouse.add(oid)
                     results[oid] = m
@@ -359,12 +387,15 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
     retry = [oid for oid, r in results.items() if r["status"] in ("POLL_FAILED", "POLL_ERROR")]
     if retry and setup_ops:
         say(f"  poll() failed: again after the add-on's own operators ({', '.join(setup_ops)}):")
+        runs = in_parallel(lambda oid: run_std(oid, f"{version}-t{num[oid]:02d}",
+                                               ["--setup", ",".join(map(where, [x for x in setup_ops if x != oid]))]
+                                               + extra(oid), mouse=oid in mouse),
+                           [oid for oid in retry if [x for x in setup_ops if x != oid]])
         for oid in retry:
             chain = [x for x in setup_ops if x != oid]
             if not chain:
                 continue
-            r = run_std(oid, f"{version}-t{num[oid]:02d}", ["--setup", ",".join(map(where, chain))] + extra(oid),
-                        mouse=oid in mouse)
+            r = runs[oid]
             if r["status"] in ("POLL_FAILED", "POLL_ERROR") or (r.get("during") or "").startswith("setup"):
                 # still no state for it, or a setup operator crashed: the first result stays
                 results[oid]["after_setup"] = r["status"] + (" during setup" if r["status"] not in ("POLL_FAILED", "POLL_ERROR") else "")
@@ -380,11 +411,15 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
     idle = [oid for oid, r in results.items() if r["status"] == "NOT_FINISHED" and oid not in mouse]
     if idle and setup_ops:
         say("  did nothing: again after the add-on's own operators:")
+        runs = in_parallel(lambda oid: run_std(oid, f"{version}-u{num[oid]:02d}",
+                                               ["--setup", ",".join(map(where, [x for x in setup_ops if x != oid]))]
+                                               + extra(oid)),
+                           [oid for oid in idle if [x for x in setup_ops if x != oid]])
         for oid in idle:
             chain = [x for x in setup_ops if x != oid]
             if not chain:
                 continue
-            r = run_std(oid, f"{version}-u{num[oid]:02d}", ["--setup", ",".join(map(where, chain))] + extra(oid))
+            r = runs[oid]
             setup_bad = [x for x in r.get("setup_statuses") or [] if x != "OK"]
             if (r["status"] in ("NOT_FINISHED", "POLL_FAILED", "POLL_ERROR", "NEEDS_INPUT", "NOT_RUN", "NO_AREA")
                     or (r.get("during") or "").startswith("setup") or setup_bad):
@@ -478,6 +513,7 @@ def collect_recipe(attempts, crashed):
 
 
 JOBS = 1   # --jobs: background standard-scene runs at the same time
+WINDOW_JOBS = int(os.environ.get("ADDONCANARY_WINDOW_JOBS", "1"))   # runs with a window (and retries) at the same time
 VARIANTS = 8   # --variants: other property values per operator that worked
 
 
