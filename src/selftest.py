@@ -140,6 +140,8 @@ HINT_CASES = [
      ["select_edge_loop_multi", "select_edge_ring_multi"]),
     ("TypeError: bpy_struct: item.attr = val: enum \"BLENDER_EEVEE_NEXT\" not found in ('BLENDER_EEVEE')",
      ["RenderSettings.engine", "'BLENDER_EEVEE'"]),
+    ("TypeError: bpy_struct: item.attr = val: enum \"FFMPEG\" not found in ('AVIF', 'JPEG', 'PNG')",
+     ["media_type = 'VIDEO'", "hasattr"]),
 ]
 
 

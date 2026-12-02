@@ -49,6 +49,10 @@ NOTES = [
     (r"'CompositorNode\w+' object has no attribute",
      "In 5.0 many compositor node options became input sockets: "
      "look for it in `node.inputs[...]` (`default_value`)."),
+    (r"enum \"FFMPEG\" not found",
+     "In 5.3 a video format is chosen in two steps: first `image_settings.media_type = 'VIDEO'`, "
+     "then `file_format = 'FFMPEG'`. 4.5 has no `media_type`: guard it with "
+     "`hasattr(image_settings, \"media_type\")`."),
 ]
 
 
