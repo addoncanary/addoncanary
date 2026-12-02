@@ -71,11 +71,12 @@ WHY = {  # plain words for ⚠️ and errors
     "POLL_FALSE": "poll() is False on the standard scene (not shown, not drawn)",
     "FILE_DIALOG": "options of a file dialog (drawn only while that dialog is open)",
     "ABSENT": "not registered in this version",
+    "NO_WINDOW": "Blender could not open a window on this machine (not tested here)",
 }
 # when one operator is tested by several recipe steps, the worst one counts
 SEVERITY = ["CRASH", "TIMEOUT", "ERROR", "CONSOLE_ERROR", "POLL_ERROR", "MISSING", "OK", "NOT_FINISHED",
             "POLL_FAILED", "NO_AREA", "NEEDS_INPUT", "SKIPPED_DANGER", "RECIPE_ERROR",
-            "SKIPPED", "NOT_RUN", "NOT_TESTED"]
+            "SKIPPED", "NOT_RUN", "NO_WINDOW", "NOT_TESTED"]
 
 
 def group(status):
@@ -300,6 +301,9 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
             w = std_result(run_once(version, addon, gui=True, op=oid, try_modes=True, settle=max(settle, 1.0),
                                     timeout=timeout, out_root=out_root, label=label + "w", probe_args=pa,
                                     props=props))
+            if w["status"] == "NO_WINDOW":   # no window on this machine: the crash without one stays
+                r["no_window_retry"] = w.get("detail")
+                return r
             if w["status"] != "CRASH":
                 w["background_crash"] = clean_stack(r.get("stack"))[:1]
                 return w
@@ -360,7 +364,7 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
                 # execute() alone did nothing (or failed for lack of invoke()): once more as a user
                 # starts it, with invoke() and the mouse over its editor
                 m = win[oid]["mouse"] if oid in win and win[oid]["mouse"] is not None else run_std(oid, label, extra(oid), mouse=True)
-                if m["status"] not in ("NEEDS_INPUT", "NOT_FINISHED", "POLL_FAILED", "NOT_RUN", "NO_AREA"):
+                if m["status"] not in ("NEEDS_INPUT", "NOT_FINISHED", "POLL_FAILED", "NOT_RUN", "NO_AREA", "NO_WINDOW"):
                     mouse.add(oid)
                     results[oid] = m
         if oid not in early:
@@ -600,6 +604,8 @@ def final_results(v):
 
 
 def compare(old, new):
+    if "NO_WINDOW" in (old, new):   # not tested in one version: nothing to compare
+        return ""
     go, gn = group(old), group(new)
     bad = ("fail", "crash")
     if go == "ok" and gn in bad:

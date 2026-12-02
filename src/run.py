@@ -36,7 +36,7 @@ PLATFORM, BLENDER_EXE = ("windows-x64", "blender.exe") if WINDOWS else ("linux-x
 
 DEAD_PROXY = "http://127.0.0.1:9"   # port 9 (discard): connections fail at once
 ICON = {"OK":"✅", "ERROR": "❌", "CONSOLE_ERROR": "❌", "POLL_ERROR": "❌", "CRASH": "💥", "TIMEOUT": "💥",
-        "POLL_FAILED": "⚠️", "NO_AREA": "⚠️", "NOT_FINISHED": "⚠️", "NOT_RUN": "⚠️"}
+        "POLL_FAILED": "⚠️", "NO_AREA": "⚠️", "NOT_FINISHED": "⚠️", "NOT_RUN": "⚠️", "NO_WINDOW": "⚠️"}
 
 
 class SetupError(Exception):
@@ -201,13 +201,18 @@ def last_step(text):
     return begun[-1] if begun else None
 
 
-def crash_in_log(path):
+def crash_in_log(path, markers=CRASH_MARKERS):
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             text = f.read()
     except OSError:   # WSL reading /mnt/<drive> while Blender writes: ENODATA now and then; next poll retries
         return False
-    return any(m in text for m in CRASH_MARKERS)
+    return any(m in text for m in markers)
+
+
+# Blender could not open its window (e.g. Blender 4.5 under WSLg: the graphics driver refuses the
+# context). The process then hangs until the time limit; it says nothing about the add-on.
+NO_WINDOW_MARKERS = ("EGL_BAD_MATCH", "The Wayland connection broke", "Unable to open a display")
 
 
 def is_crash_exit(code):
@@ -275,7 +280,7 @@ def run_once(version, addon, gui=False, template=None, op=None, area=None, mode=
     with open(log_path, "wb") as log:
         proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env, cwd=out_dir,
                                 start_new_session=not WINDOWS)
-        timed_out = crash_seen = False
+        timed_out = crash_seen = no_window = False
         last_size, last_change = 0, t0
         # Poll instead of a plain wait: with a window, a crash opens a "Blender has stopped
         # working" dialog and the process stays alive until someone clicks. So we watch the log
@@ -298,6 +303,10 @@ def run_once(version, addon, gui=False, template=None, op=None, area=None, mode=
                 crash_seen = time.time()
             if crash_seen and time.time() - crash_seen > 2:
                 break
+            if gui and not no_window and crash_in_log(log_path, NO_WINDOW_MARKERS):
+                no_window = time.time()
+            if no_window and time.time() - no_window > 3:
+                break
             time.sleep(0.3)
         if proc.poll() is None:
             kill_tree(proc)
@@ -318,6 +327,9 @@ def run_once(version, addon, gui=False, template=None, op=None, area=None, mode=
     if crash_marker:
         timed_out = False  # a crash dialog kept the process alive; it is a crash, not a hang
     crashed = crash_marker or (not timed_out and (is_crash_exit(code) or not finished))
+    no_window = bool(no_window) and not finished and not crash_marker
+    if no_window:
+        timed_out = crashed = False
     crash_stack = None
     if crashed and os.path.exists(crash_txt) and os.path.getmtime(crash_txt) >= t0 - 1:
         shutil.copy(crash_txt, os.path.join(out_dir, "blender.crash.txt"))
@@ -332,7 +344,10 @@ def run_once(version, addon, gui=False, template=None, op=None, area=None, mode=
     verdict = None
     if op:
         op_tbs = [t for t in tracebacks if t["step"] in ("run", "settle") and not ui_draw_error(t["text"])]
-        if timed_out:
+        if no_window:
+            mark = next((m for m in NO_WINDOW_MARKERS if m in text), "")
+            verdict = {"status": "NO_WINDOW", "detail": f"Blender could not open a window on this machine ({mark})"}
+        elif timed_out:
             verdict = {"status": "TIMEOUT", "detail": f"no exit within {timeout}s (or silent for {idle_timeout}s), killed",
                        "during": last_step(text)}
         elif crashed:
@@ -349,7 +364,7 @@ def run_once(version, addon, gui=False, template=None, op=None, area=None, mode=
 
     summary = {
         "version": version, "gui": gui, "template": template, "addon": addon,
-        "exit_code": code, "timed_out": timed_out, "crashed": crashed, "seconds": seconds,
+        "exit_code": code, "timed_out": timed_out, "crashed": crashed, "no_window": no_window, "seconds": seconds,
         "blender_version": by_step.get("start", {}).get("version"),
         "install": {k: install.get(k) for k in ("status", "how", "module", "enabled", "enable_errors", "detail")},
         "operators": listing.get("operators", []),

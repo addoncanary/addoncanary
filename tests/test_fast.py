@@ -28,6 +28,10 @@ class Compare(unittest.TestCase):
         self.assertEqual(ac.compare("NOT_FINISHED", "ERROR"), "fails in new (old not tested)")
         self.assertEqual(ac.compare("OK", "OK"), "")
         self.assertEqual(ac.compare("POLL_FAILED", "POLL_FAILED"), "")
+        # Blender could not open a window in one version (4.5 under WSLg): not tested there, nothing to compare
+        self.assertEqual(ac.compare("NO_WINDOW", "ERROR"), "")
+        self.assertEqual(ac.compare("OK", "NO_WINDOW"), "")
+        self.assertEqual(ac.icon("NO_WINDOW"), "⚠️")
 
     def test_refine(self):
         old = {"status": "ERROR", "error": "KeyError: 'x'"}

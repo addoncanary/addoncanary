@@ -4,6 +4,7 @@
 
 - Faster: runs with a window (the simulated mouse, a crash without a window run again with one) and the retries after the add-on's own operators now go `--jobs` at a time, like the background runs; before, one at a time. On the 40 add-ons tried so far the results are the same, operator by operator; the longest add-on (29 operators) took 658 s, now 281 s (both with 2 other add-ons checked at the same time). `ADDONCANARY_WINDOW_JOBS=1` keeps the runs with a window one at a time.
 - A run that hits the time limit (💥 TIMEOUT) is run once more. Blender now and then hangs at start or while its window opens, more often when several run at once: in three runs of the 40 add-ons tried so far, an operator that takes 2 s hit the 30 s limit once each time, and once it showed as a false regression. An operator that really hangs hangs again and stays 💥; one that ran on the second try says so in the report ("on the second try in 5.3").
+- A run with a window where Blender cannot open one (Blender 4.5 under WSLg: `EGL_BAD_MATCH`) ends after a few seconds as ⚠️ `NO_WINDOW`, not tested on this machine, and is not compared with the other version. Before, it waited for the 30 s limit and showed as 💥 TIMEOUT, so an operator that works in 5.3 looked "fixed". A crash without a window keeps its 💥 when the retry with a window can't open one.
 - `python src/selftest.py` runs its cases 4 at a time (`--jobs`, as `addoncanary.py`): about 6 minutes → under 2.
 
 ## 0.4.0 (2026-12-02)

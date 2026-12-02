@@ -157,7 +157,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 ## Platforms
 
 - **Windows 10/11**: developed and tested here.
-- **Linux**: partly tested, under WSL2 (Ubuntu 24.04) only. Runs without a window (listing, standard scene, load check) work in both Blender versions and give the same results as on Windows. Window runs (recipes, add-ons that register nothing in background mode) work with Blender 5.3. Blender 4.5 cannot open a window under WSLg (graphics driver: `EGL_BAD_MATCH`), so a recipe run there is incomplete. A regular Linux desktop is not tested yet. Use `python3` and `tools/get_blender.py` as above. If Blender reports a missing `libSM.so.6`, install `libsm6 libice6` (`sudo apt install libsm6 libice6`).
+- **Linux**: partly tested, under WSL2 (Ubuntu 24.04) only. Runs without a window (listing, standard scene, load check) work in both Blender versions and give the same results as on Windows. Window runs (recipes, add-ons that register nothing in background mode) work with Blender 5.3. Blender 4.5 cannot open a window under WSLg (graphics driver: `EGL_BAD_MATCH`), so a recipe run there is incomplete; its runs with a window end within seconds as ⚠️ `NO_WINDOW` (not tested on this machine, not compared with the other version) instead of waiting for the time limit. A regular Linux desktop is not tested yet. Use `python3` and `tools/get_blender.py` as above. If Blender reports a missing `libSM.so.6`, install `libsm6 libice6` (`sudo apt install libsm6 libice6`).
 - **macOS**: not supported yet (the `.app` layout is not handled). Pull requests welcome.
 
 ## Other tools in this repository
