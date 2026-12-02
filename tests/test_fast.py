@@ -116,6 +116,24 @@ class Hints(unittest.TestCase):
         self.assertIsNone(apidiff.hint(d, "KeyError: 'nothing known'"))
 
 
+class Variants(unittest.TestCase):
+    def test_rows(self):
+        old = {"standard": {"a.op": {"status": "OK", "variants": [
+            {"props": {"mode": "OLD"}, "status": "OK"}, {"props": {"flag": True}, "status": "OK"},
+            {"props": {"mode": "BAD"}, "status": "ERROR", "detail": "KeyError: 'x'"}]},
+            "b.op": {"status": "OK", "variants": [{"props": {"mode": "X"}, "status": "OK"}]}}}
+        new = {"standard": {"a.op": {"status": "OK", "variants": [
+            {"props": {"flag": True}, "status": "OK"},
+            {"props": {"mode": "OLD"}, "status": "ERROR", "detail": "AttributeError: 'SequenceEditor' object has no attribute 'sequences'"},
+            {"props": {"mode": "BAD"}, "status": "ERROR", "detail": "KeyError: 'x'"}]},
+            "b.op": {"status": "ERROR", "variants": []}}}
+        rows = ac.variant_rows({"4.5": old, "5.3": new}, ("4.5", "5.3"), None)
+        got = {(r["op"], ac.props_text(r["props"])): r["compare"] for r in rows}
+        self.assertEqual(got, {("a.op", "mode='OLD'"): "REGRESSION", ("a.op", "flag=True"): "",
+                               ("a.op", "mode='BAD'"): "broken in both",
+                               ("b.op", "mode='X'"): ""})   # default values already fail in 5.3: no row result
+
+
 class Options(unittest.TestCase):
     def test_jobs(self):
         self.assertTrue(1 <= ac.jobs_from("auto") <= 4)

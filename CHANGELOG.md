@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Other property values.** Until now every operator ran with its default values only. Now an operator that ran ✅ in the old version runs again, in the same Blender process, mode and editor, with up to 8 other values of its own properties: each other item of an enum (static items), each bool flipped, one value per property in turn (nothing whose name speaks of files, paths, saving, exporting or the network). The new version runs exactly the values the old one picked. "✅ in 4.5, ❌ in 5.3 with `mode='X'`" is a regression of its own, listed with the value in a new report section, *Other property values*, and in What to fix first; it is not added to the operator count. A crash or hang in one value is that value's result; the operator's own result stays. `--variants N` sets the number (0 = off).
 - `--jobs auto` is the default: half the CPU cores, at most 4 (on the reference laptop: 4, the setting all check runs used; results are the same as with 1). `--jobs 1` runs one at a time as before.
 - The console shows progress and a rough time left (`[34/132, ~6 min left]`), also while background runs go on in parallel.
 - An operator that did nothing on the standard scene (it returned "cancelled" or refused: "no cutter yet", "no brushstrokes") is run once more after the add-on's own operators that worked, as an operator whose `poll()` failed already was. The new result counts only if every one of those operators worked in that version too, so a setup operator that broke in the new version can't make a false regression.

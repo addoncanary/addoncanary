@@ -162,6 +162,28 @@ def code_scan_case():
     return not ok
 
 
+def variants_case(out_root):
+    """Other property values: the listing picks them (each other enum item, each bool flipped), each runs in
+    its own Blender; the new version runs the old version's list. source='STRIPS' reads a name removed in 5.0."""
+    import addoncanary
+    lst = run_once("4.5", SELFTEST, out_root=out_root, label="4.5-variants-list")
+    op = next(o for o in lst["operators"] if o["id"] == "canary_selftest.value_breaks")
+    ops = [op]
+    got, lists = [], None
+    for v in ("4.5", "5.3"):
+        res, _ = addoncanary.standard_pass(v, SELFTEST, ops, os.path.join(out_root, f"{v}-variants"), timeout=30,
+                                           settle=0, variant_lists=lists)
+        r = res[op["id"]]
+        lists = {op["id"]: r.get("variant_list")}
+        got.append(f"{r['status']}; " + ", ".join(f"{addoncanary.props_text(x['props'])} {x['status']}"
+                                                  for x in r.get("variants") or []))
+    want = ["OK; source='STRIPS' OK, twice=True OK", "OK; source='STRIPS' ERROR, twice=True OK"]
+    ok = got == want
+    print(f"{'v10: other property values':<32} {'✅' if ok else '❌'} 4.5: {got[0]} · 5.3: {got[1]}"
+          + ("" if ok else f" (expected {want})"))
+    return not ok
+
+
 def retry_case(out_root):
     """standard_pass: an operator that cancels on the standard scene works after the add-on's own operator."""
     import addoncanary
@@ -197,6 +219,7 @@ def main():
         rows.append((name, *got))
         print(f"{name:<32} 4.5: {got[0]:<40} 5.3: {got[1]}", flush=True)
     bad += retry_case(out_root)
+    bad += variants_case(out_root)
     bad += hint_cases()
     bad += code_scan_case()
     print(f"\n{'ALL AS EXPECTED' if not bad else f'{bad} UNEXPECTED RESULT(S)'}  · runs in {out_root}")

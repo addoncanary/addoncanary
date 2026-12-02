@@ -508,6 +508,22 @@ class CANARY_OT_never_runs(bpy.types.Operator):
         return {'FINISHED'} if strips else {'CANCELLED'}
 
 
+class CANARY_OT_value_breaks(bpy.types.Operator):
+    """Works with its default values in both versions; with source='STRIPS' it reads SequenceEditor.sequences
+    (removed in 5.0): only a run with that value finds it (--variants)."""
+    bl_idname = "canary_selftest.value_breaks"
+    bl_label = "Value Breaks"
+
+    source: bpy.props.EnumProperty(items=[('NONE', "None", ""), ('STRIPS', "Strips", "")], default='NONE')
+    twice: bpy.props.BoolProperty(default=False)
+
+    def execute(self, context):
+        if self.source == 'STRIPS':
+            ed = context.scene.sequence_editor
+            return {'FINISHED'} if ed is None or len(ed.sequences) >= 0 else {'CANCELLED'}
+        return {'FINISHED'}
+
+
 classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang,
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
            CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state, CANARY_OT_cancels_without_state,
@@ -517,7 +533,7 @@ classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang
            CANARY_OT_refuses, CANARY_OT_bad_init,
            CANARY_OT_two_objects, CANARY_OT_two_bones, CANARY_OT_curve_edit,
            CANARY_OT_edit_cancels,
-           CANARY_OT_make_object, CANARY_OT_needs_made_object, CANARY_OT_never_runs, CANARY_PT_panel)
+           CANARY_OT_make_object, CANARY_OT_needs_made_object, CANARY_OT_never_runs, CANARY_OT_value_breaks, CANARY_PT_panel)
 _keymaps = []
 
 

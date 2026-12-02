@@ -225,7 +225,8 @@ def say_result(oid, r, prefix="    "):
     say(f"{prefix}{icon(r['status'])} {oid:<45} {r['status']}{where}  {PROGRESS.text()}".rstrip())
 
 
-def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, setup_ops=None, prefer=None):
+def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, setup_ops=None, prefer=None,
+                  variant_lists=None):
     """One Blender process per operator, cube scene, modes tried until poll() passes.
 
     gui=True: with a window (for add-ons that register nothing in --background).
@@ -241,7 +242,7 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
     def extra(oid):
         return ["--prefer", prefer[oid]] if oid in prefer else []
 
-    def run_std(oid, label, pa, mouse=False, window_retry=True):
+    def run_std(oid, label, pa, mouse=False, window_retry=True, props=None):
         if mouse:
             # INVOKE with a simulated mouse: needs a window and Blender's event simulation
             s = run_once(version, addon, gui=True, op=oid, try_modes=True, settle=max(settle, 1.0),
@@ -252,16 +253,17 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
                 r.update(status="NEEDS_INPUT", detail=f"with a simulated mouse it did nothing ({r.get('detail')})")
             return r
         s = run_once(version, addon, gui=gui, op=oid, try_modes=True, settle=settle, timeout=timeout,
-                     out_root=out_root, label=label, probe_args=pa)
+                     out_root=out_root, label=label, probe_args=pa, props=props)
         r = std_result(s)
-        return crash_retry(oid, label, pa, r) if window_retry else r
+        return crash_retry(oid, label, pa, r, props) if window_retry else r
 
-    def crash_retry(oid, label, pa, r):
+    def crash_retry(oid, label, pa, r, props=None):
         if r["status"] == "CRASH" and not gui:
             # Some Blender code crashes only without a window (e.g. adding a scene strip in 5.3):
             # what a user sees is the run with a window.
             w = std_result(run_once(version, addon, gui=True, op=oid, try_modes=True, settle=max(settle, 1.0),
-                                    timeout=timeout, out_root=out_root, label=label + "w", probe_args=pa))
+                                    timeout=timeout, out_root=out_root, label=label + "w", probe_args=pa,
+                                    props=props))
             if w["status"] != "CRASH":
                 w["background_crash"] = clean_stack(r.get("stack"))[:1]
                 return w
@@ -311,6 +313,39 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
         say_result(oid, results[oid])
     if setup_ops is None:
         setup_ops = [oid for oid, r in results.items() if r["status"] == "OK" and oid not in mouse]
+    # Other property values: each one in its own fresh Blender on the standard scene, like the default run
+    # (one process for all of them let an earlier value change the scene of the next one). The old
+    # version picks them (the listing's list); the new version runs the old version's list.
+    todo = []
+    for o in ops:
+        oid, r = o["id"], results.get(o["id"]) or {}
+        if VARIANTS and not gui and oid not in mouse and r.get("status") == "OK" and not r.get("setup"):
+            lst = variant_lists.get(oid) if variant_lists is not None else o.get("variants")
+            lst = lst[:VARIANTS] if isinstance(lst, list) else []
+            r["variant_list"], r["variants"] = lst, []
+            todo += [(oid, i, v) for i, v in enumerate(lst)]
+    if todo:
+        say(f"  other property values: {len(todo)} runs of {len({t[0] for t in todo})} operators that worked ...")
+        if variant_lists is None:   # the old version: its runs and (about) as many in the new version
+            PROGRESS.total += 2 * len(todo)
+
+        def one(t):
+            oid, i, v = t
+            x = run_std(oid, f"{version}-v{num[oid]:02d}{i}", extra(oid), props=v)
+            x["props"] = v
+            return t, x
+        if JOBS > 1:
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=JOBS) as pool:
+                done = list(pool.map(one, todo))
+        else:
+            done = [one(t) for t in todo]
+        for (oid, i, v), x in sorted(done, key=lambda d: (d[0][0], d[0][1])):
+            PROGRESS.tick()
+            results[oid]["variants"].append(x)
+            if group(x["status"]) != "ok":
+                say(f"    {icon(x['status'])} {oid} ({props_text(v)}): {x['status']}  {PROGRESS.text()}")
+        say(f"    done  {PROGRESS.text()}")
     def where(x):
         # repeat each setup operator in the mode and area where it ran in this version
         r = results.get(x) or {}
@@ -437,9 +472,10 @@ def collect_recipe(attempts, crashed):
 
 
 JOBS = 1   # --jobs: background standard-scene runs at the same time
+VARIANTS = 8   # --variants: other property values per operator that worked
 
 
-def run_version(version, addon, recipe, out_root, timeout, settle, no_standard, setup_ops=None):
+def run_version(version, addon, recipe, out_root, timeout, settle, no_standard, setup_ops=None, variant_lists=None):
     say(f"\n== Blender {version}")
     t0 = time.time()
     lst = listing_pass(version, addon, out_root, timeout)
@@ -455,7 +491,8 @@ def run_version(version, addon, recipe, out_root, timeout, settle, no_standard, 
             settle = max(settle, 1.0)
         say(f"  0 operators without a window; with a window: {len(lst_gui['operators'])} operators")
     # progress: this version's operators, and as many again for the new version until its listing tells
-    PROGRESS.total = PROGRESS.done + len(ops) * (2 if setup_ops is None else 1)
+    PROGRESS.total = PROGRESS.done + len(ops) * (2 if setup_ops is None else 1) + sum(
+        len(x) for x in (variant_lists or {}).values() if isinstance(x, list))
     draws = draw_results(lst)
     if draws:
         say(f"  panels, menus, headers: {len(draws)} · "
@@ -467,7 +504,8 @@ def run_version(version, addon, recipe, out_root, timeout, settle, no_standard, 
     if not no_standard:
         say("  standard scene, one process per operator" + (", with a window:" if gui else ":"))
         out["standard"], out["setup_ops"] = standard_pass(version, addon, ops, out_root, timeout, settle,
-                                                          gui=gui, setup_ops=setup_ops, prefer=drawn_in(draws))
+                                                          gui=gui, setup_ops=setup_ops, prefer=drawn_in(draws),
+                                                          variant_lists=variant_lists)
     if recipe:
         say(f"  recipe {os.path.basename(recipe)}:")
         out["recipe"] = recipe_pass(version, addon, recipe, out_root, timeout)
@@ -570,6 +608,38 @@ def draw_rows(runs, versions, api):
     return rows
 
 
+def props_text(props):
+    return ", ".join(f"{k}={v!r}" for k, v in (props or {}).items())
+
+
+def variant_rows(runs, versions, api):
+    """--variants: the same operator with other property values, old vs new. Only operators whose default
+    values ran OK in the old version have them; the new version ran the old version's list."""
+    old, new = versions
+    rows = []
+    for oid, a in runs[old]["standard"].items():
+        b = runs[new]["standard"].get(oid) or {}
+        bv = {json.dumps(x.get("props"), sort_keys=True): x for x in b.get("variants") or []}
+        for x in a.get("variants") or []:
+            y = bv.get(json.dumps(x.get("props"), sort_keys=True))
+            if y is None:   # the new version didn't get to it: its default run failed, or it crashed earlier
+                y = {"status": "NOT_RUN", "detail": "the new version did not run this value"
+                     + (" (the default values already fail)" if group(b.get("status")) in ("fail", "crash") else "")}
+            res = {}
+            for v, r in ((old, x), (new, y)):
+                r = dict(r)
+                r["error"], r["where"] = short_error(r.get("detail")) if group(r["status"]) == "fail" else ("", None)
+                res[v] = r
+            h = fix_hint(api, res[new])
+            row = {"op": oid, "props": x.get("props"), old: res[old], new: res[new],
+                   "compare": refine(compare(res[old]["status"], res[new]["status"]), res[old], res[new], h)
+                   if y.get("status") not in ("NOT_RUN", "NOT_APPLICABLE") else ""}
+            if h:
+                row["hint"] = h
+            rows.append(row)
+    return rows
+
+
 def build_report(addon, info, versions, runs, expect_path, api=None, scan=None):
     old, new = versions
     finals = {v: final_results(runs[v]) for v in versions}
@@ -600,6 +670,7 @@ def build_report(addon, info, versions, runs, expect_path, api=None, scan=None):
                 c["hint"] = h
             checks.append(c)
     draws = draw_rows(runs, versions, api)
+    variants = variant_rows(runs, versions, api)
     summary = {}
     for v in versions:
         cnt = {"ok": 0, "fail": 0, "crash": 0, "warn": 0}
@@ -621,13 +692,19 @@ def build_report(addon, info, versions, runs, expect_path, api=None, scan=None):
                     "fails_differently": sum(r["compare"] == "fails differently" for r in rows),
                     "regressions_standard_scene_only": sum(r["standard"]["compare"] == "REGRESSION" for r in rows),
                     "regressions_with_hint": sum(r["compare"] == "REGRESSION" and "hint" in r for r in rows),
+                    "variants": {"ran": sum(group(x[versions[0]]["status"]) != "warn" for x in variants),
+                                 "operators": len({x["op"] for x in variants}),
+                                 "regressions": sum(x["compare"] == "REGRESSION" for x in variants),
+                                 "regressed_operators": len({x["op"] for x in variants if x["compare"] == "REGRESSION"}),
+                                 "broken_in_both": sum(x["compare"] in ("broken in both", "fails differently")
+                                                       for x in variants)},
                     "warn_reasons": why,
                     "draw": {"items": len(draws),
                              "regressions": sum(d["compare"] == "REGRESSION" for d in draws),
                              "broken_in_both": sum(d["compare"] in ("broken in both", "fails differently") for d in draws),
                              "per_version": {v: {g: sum(group(d[v]["status"]) == g for d in draws)
                                                  for g in ("ok", "fail", "crash", "warn")} for v in versions}}},
-        "draw": draws,
+        "draw": draws, "variants": variants,
         "hints": ({"from": f"Python API diff {api['old']} → {api['new']}"} if api else None),
         "operators": rows, "checks": checks,
         "install": {v: runs[v]["install"] for v in versions},
@@ -744,6 +821,14 @@ def print_report(rep, versions):
         say("  what to fix first (regressions by cause):")
         for g in gs:
             say(f"    {len(g['items']):>3} × {g['cause'][:100]}" + (f"  [{g['where'][0]}]" if g["where"] else ""))
+    vr = [r for r in rep.get("variants") or [] if r["compare"]]
+    if rep.get("variants"):
+        vs = s["variants"]
+        say(f"  other property values: {vs['ran']} runs of {vs['operators']} operators, regressions {vs['regressions']}, "
+            f"broken in both {vs['broken_in_both']}")
+        for r in vr[:12]:
+            say(f"    {r['op']} ({props_text(r['props'])[:60]}): {cell(r[old])} → {cell(r[new])} {r['compare']}"
+                + (f"  {note_for(r, new)[:90]}" if note_for(r, new) else ""))
     cs = rep.get("code_scan")
     if cs:
         c = s["code_scan"]
@@ -819,6 +904,7 @@ def fix_groups(rep, versions):
     rows = [(f"`{r['op']}`", r) for r in rep["operators"]]
     rows += [(f"`{r['id']}` (draw)", r) for r in rep.get("draw") or []]
     rows += [(c["label"] or c["id"], c) for c in rep["checks"]]
+    rows += [(f"`{r['op']}` ({props_text(r['props'])})", r) for r in rep.get("variants") or []]
     for name, r in rows:
         if r.get("compare") not in ("REGRESSION", "fails differently", "fails in new (old not tested)"):
             continue
@@ -861,6 +947,28 @@ def fix_first_lines(rep, versions):
             L.append("   💡 " + g["hint"].replace(". Use `", ". **Use** `").replace(". Maybe `", ". *Maybe* `"))
         L.append(f"   Affects: {shown}")
     return L + [""]
+
+
+def variant_lines(rep, versions):
+    vr = rep.get("variants") or []
+    if not vr:
+        return []
+    old, new = versions
+    shown = [r for r in vr if r["compare"]]
+    vs = rep["summary"]["variants"]
+    L = ["", "## Other property values", "",
+         f"Every operator that ran ✅ in {old} with its default values was run again, in the same mode and editor, with "
+         "other values of its own properties: each other item of an enum, each bool flipped, up to "
+         f"{max(len([x for x in vr if x['op'] == o]) for o in {x['op'] for x in vr})} per operator (nothing that names "
+         f"files, paths or the network). {new} ran the same values. {vs['ran']} runs of {vs['operators']} operators; "
+         + (f"{len(shown)} differ:" if shown else "all give the same result in both versions.")]
+    if shown:
+        L += ["", f"| Operator | Values | {old} | {new} | Compare | Details ({new}) |", "| --- | --- | --- | --- | --- | --- |"]
+        for r in shown:
+            comp = f"**{r['compare']}**" if r["compare"] == "REGRESSION" else r["compare"]
+            L.append(f"| `{r['op']}` | `{md_escape(props_text(r['props']))}` | {cell(r[old])} | {cell(r[new])} | {comp} | "
+                     f"{md_escape(note_for(r, new) or note_for(r, old))} |")
+    return L
 
 
 def code_scan_lines(rep, versions):
@@ -936,6 +1044,11 @@ def write_markdown(rep, versions, path):
         d = s["draw"]
         L.append(f"- Panels, menus, headers: {d['items']}, **regressions: {d['regressions']}**, "
                  f"broken in both: {d['broken_in_both']} (see Panels and menus below)")
+    if rep.get("variants"):
+        vs = s["variants"]
+        L.append(f"- Other property values: {vs['ran']} runs of {vs['operators']} operators, **regressions: "
+                 f"{vs['regressions']}** (in {vs['regressed_operators']} operator{'s' if vs['regressed_operators'] != 1 else ''} "
+                 f"whose default values work in both), broken in both: {vs['broken_in_both']} (see Other property values below)")
     if rep.get("code_scan"):
         c = s["code_scan"]
         L.append(f"- Found in the code, without running it (not counted above): **{c['sure']} removed "
@@ -961,6 +1074,7 @@ def write_markdown(rep, versions, path):
         L.append(f"| `{r['op']}` | {cell(r[old])} | {cell(r[new])} | {comp} | {md_escape(src)} | "
                  f"{md_escape(note_for(r, new) or note_for(r, old))} | "
                  f"{icon(r['standard'][old])} → {icon(r['standard'][new])} |")
+    L += variant_lines(rep, versions)
     if rep.get("draw"):
         L += ["", "## Panels and menus", "",
               "Everything the add-on draws: its panels, menus and headers, and the items it adds to Blender's own "
@@ -1073,6 +1187,9 @@ def main():
                     help="background runs of the standard scene at the same time (default: auto = half the CPU "
                          "cores, at most 4). Runs with a window or the mouse are always one at a time. "
                          "1 = one at a time (for a slow machine or when a run hits the time limit)")
+    ap.add_argument("--variants", type=int, default=8, metavar="N",
+                    help="after an operator ran OK, run it with up to N other values of its own properties (each "
+                         "other enum item, each bool flipped) in both versions (default: 8; 0 = off)")
     ap.add_argument("--out", metavar="DIR", default=os.path.join(ROOT, "reports"),
                     help="where to write the report (default: reports/)")
     ap.add_argument("--name", help="report file name without extension (default: <add-on id>-<date>)")
@@ -1152,11 +1269,15 @@ def check(a):
     globals()["JOBS"] = jobs_from(a.jobs)
     say(f"recipe: {scrub(recipe) if recipe else 'none'} · {JOBS} background run{'s' if JOBS > 1 else ''} at a time"
         f" · runs in {scrub(out_root)}")
+    globals()["VARIANTS"] = max(0, a.variants)
     if not a.rebuild:
         runs = {}
-        for v in versions:   # the new version reuses the old version's setup chain (see standard_pass)
+        for v in versions:   # the new version reuses the old version's setup chain and variants (see standard_pass)
+            first = runs.get(versions[0])
             runs[v] = run_version(v, addon, recipe, out_root, a.timeout, a.settle, a.no_standard,
-                                  setup_ops=runs[versions[0]].get("setup_ops") if runs else None)
+                                  setup_ops=first.get("setup_ops") if first else None,
+                                  variant_lists={oid: r.get("variant_list") for oid, r in first["standard"].items()}
+                                  if first else None)
     api = None
     if not a.no_hints:
         try:

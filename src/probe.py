@@ -271,6 +271,7 @@ def operator_info(idname):
         "methods": sorted(methods),
         "options": sorted(getattr(cls, "bl_options", ()) or ()),
         "props": [p.identifier for p in rna.properties if p.identifier != "rna_type"],
+        "variants": safe_variants(idname),
         "poll": poll,
         "keymap": sorted(set(keymap_spaces(idname))),
     }
@@ -992,6 +993,42 @@ def _mouse_call(win, idname, area, props, fnote):
     run.save()
     yield 0.5
     run.log("STEP_END settle")
+
+
+# property values never varied: files and paths are ours or empty, and words that can mean writing,
+# deleting files or the network (the operator's code was found safe with its defaults; keep it so)
+RISKY_PROP = ("file", "path", "dir", "save", "export", "write", "overwrite", "url", "download", "upload",
+              "network", "online", "server", "send", "quit", "delete_file", "remove_file")
+
+
+def safe_variants(idname, limit=8):
+    try:
+        return variant_list(idname, limit)
+    except Exception as exc:   # an add-on's property that can't be read: no variants, not a failure
+        return {"error": str(exc).strip()[-200:]}
+
+
+def variant_list(idname, limit):
+    """Other values of the operator's own properties: each other item of an enum (static items only),
+    each bool flipped. One value per property in turn, so 8 variants touch 8 properties first."""
+    rna = run.op(idname).get_rna_type()
+    per_prop = []
+    for p in rna.properties:
+        pid = p.identifier
+        if pid == "rna_type" or p.is_hidden or p.is_readonly or any(w in pid.lower() for w in RISKY_PROP):
+            continue
+        if p.type == "BOOLEAN" and not getattr(p, "is_array", False):
+            per_prop.append([{pid: not p.default}])
+        elif p.type == "ENUM" and not p.is_enum_flag:
+            vals = [{pid: i.identifier} for i in p.enum_items_static if i.identifier != p.default]
+            if vals:
+                per_prop.append(vals)
+    out = []
+    while len(out) < limit and any(per_prop):
+        for vals in per_prop:
+            if vals and len(out) < limit:
+                out.append(vals.pop(0))
+    return out
 
 
 def try_modes(idname):

@@ -112,6 +112,7 @@ The standard scene is enough for many add-ons. Add-ons that need their own works
 | `--out DIR`, `--name NAME` | Where to write the report and under which name |
 | `--expect FILE` | Compare with a hand-made table (see `tests/expected/`) |
 | `--rebuild REPORT.json` | Rebuild the report from an earlier JSON report without running Blender |
+| `--variants 8` | After an operator ran ✅ with its default values, run it with up to 8 other values of its own properties (each other enum item, each bool flipped) in both versions; 0 = off |
 | `--no-hints` | No 💡 fix hints (they need one extra Blender start per build, about 10 s, cached afterwards); also no code scan |
 | `--no-code-scan` | Don't search the add-on's code for names removed in the new version |
 
@@ -121,7 +122,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 
 ## What it can't do yet
 
-- **Dialogs and real mouse work.** Default property values only (plus a test file for operators that read one). Options typed into a popup or a file dialog are not tested. Mouse operators get one simulated position and a short drag: enough to run their `invoke()` and `modal()` code, not to check what a real drawing or dragging does. Operators that need the mouse over a particular thing other than a strip (a node, a vertex, a marker) may do nothing and stay ⚠️.
+- **Dialogs and real mouse work.** Default property values, plus up to 8 other values of enum and bool properties for operators that work with their defaults (and a test file for operators that read one). Numbers, text typed into a popup and file dialogs are not tested. Mouse operators get one simulated position and a short drag: enough to run their `invoke()` and `modal()` code, not to check what a real drawing or dragging does. Operators that need the mouse over a particular thing other than a strip (a node, a vertex, a marker) may do nothing and stay ⚠️.
 - **The code scan knows only names.** It finds a removed name, a removed argument or enum value written in the code. It does not see names built at run time (`getattr(x, name)`), changes in behaviour, or Python-only helpers that Blender's API listing doesn't describe (`bmesh` types such as `BMLoopUV`). Whether the line actually runs, it can't tell: a removed name in dead code is still listed.
 - **Correctness.** It sees errors and crashes, not wrong results. An operator that silently does nothing, or returns "cancelled" after swallowing an exception, looks fine.
 - **One standard scene.** A cube, an armature, a Grease Pencil object, a camera, an annotation, sequencer strips, timeline markers; as a last try two objects, two bones and Bezier curves. No movie strip, no node trees, no UV or selection set up for a specific tool yet. Complex add-ons need a recipe.
