@@ -149,6 +149,19 @@ def hint_cases():
     return bad
 
 
+def code_scan_case():
+    """The fixture's never_runs operator: poll() never passes, so only reading the code finds its removed
+    name; its hasattr() use is handled and must not be listed."""
+    import apidiff
+    import codescan
+    res = codescan.scan(SELFTEST, apidiff.get_diff("4.5", "5.3"))
+    got = ", ".join(f"{i['name']} {'sure' if i['sure'] else 'possible'}" for i in res["items"]) + f", {res['guarded']} handled"
+    want = "SequenceEditor.sequences sure, context.selected_sequences sure, 1 handled"
+    ok = got == want
+    print(f"{'code scan: never-run operator':<32} {'✅' if ok else '❌'} {got}" + ("" if ok else f" (expected {want})"))
+    return not ok
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     no_gui = "--no-gui" in sys.argv
@@ -168,6 +181,7 @@ def main():
         rows.append((name, *got))
         print(f"{name:<32} 4.5: {got[0]:<40} 5.3: {got[1]}", flush=True)
     bad += hint_cases()
+    bad += code_scan_case()
     print(f"\n{'ALL AS EXPECTED' if not bad else f'{bad} UNEXPECTED RESULT(S)'}  · runs in {out_root}")
     return 1 if bad else 0
 

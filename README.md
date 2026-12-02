@@ -72,6 +72,14 @@ storypencil.switch   ✅ OK   ❌ ERROR   REGRESSION   AttributeError: 'Sequence
 
 "Use" means a known rename (`sequence` → `strip`, `grease_pencil` → `annotation`); "Maybe" is a guess by name and type. A few changes in behaviour have a hand-written note (since 5.0 the sequencer has its own scene). Errors in the add-on's own logic get no hint. For Storypencil all 8 regressions get one.
 
+**Found in the code.** A run only sees the operators it could start. The report also reads the add-on's `.py` files (without running them) and lists every name the API diff says is gone: `context.selected_sequences`, `scene.sequence_editor.sequences`, `bpy.ops.mesh.loop_multi_select`, `bpy.types.X`, removed function arguments and enum values, with the file, the line and the 💡 replacement. This covers what no run reaches: operators skipped as dangerous, ones whose `poll()` never passed, menus, handlers. **Sure** means only Blender has this name there; *possible* means a short name on something we can't tell (it may be the add-on's own field), or a use the add-on may already handle with its own `hasattr()`. Uses the add-on handles (a version check that sends the new version elsewhere, `hasattr()`, `try/except AttributeError`) are counted but not listed; a wrong version check (`if bpy.app.version >= (4, 4): ... .sequences`) is listed. These are not counted as regressions. On 39 add-ons checked so far it found all 6 sequencer add-ons that are broken in 5.x and nothing marked sure in the 14 that work (one of the 6 is broken only in a menu its run can't open). For Storypencil it adds 2 broken places that no run reached:
+
+```
+found in the code (not run, not counted above): 6 sure in 19 places (2 not seen in any run), 1 possible
+  sure     Action.fcurves                                utils.py:37, utils.py:86, utils.py:96  (no run saw it)
+  sure     bpy.ops.sequencer.image_strip_add(frame_end=) render.py:252  (no run saw it)
+```
+
 Examples: [Storypencil with a recipe](examples/storypencil-1.2.0-with-recipe.md) (8 regressions) and [the same add-on on the standard scene only](examples/storypencil-1.2.0-standard-scene.md) (3 regressions).
 
 ## What it does
@@ -102,7 +110,8 @@ The standard scene is enough for many add-ons. Add-ons that need their own works
 | `--out DIR`, `--name NAME` | Where to write the report and under which name |
 | `--expect FILE` | Compare with a hand-made table (see `tests/expected/`) |
 | `--rebuild REPORT.json` | Rebuild the report from an earlier JSON report without running Blender |
-| `--no-hints` | No 💡 fix hints (they need one extra Blender start per build, about 10 s, cached afterwards) |
+| `--no-hints` | No 💡 fix hints (they need one extra Blender start per build, about 10 s, cached afterwards); also no code scan |
+| `--no-code-scan` | Don't search the add-on's code for names removed in the new version |
 
 Exit code: 0 done, 1 mismatch with `--expect`, 2 setup problem (no Blender, not an add-on, missing file).
 
@@ -111,6 +120,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 ## What it can't do yet
 
 - **Dialogs and real mouse work.** Default property values only (plus a test file for operators that read one). Options typed into a popup or a file dialog are not tested. Mouse operators get one simulated position and a short drag: enough to run their `invoke()` and `modal()` code, not to check what a real drawing or dragging does. Operators that need the mouse over a particular thing other than a strip (a node, a vertex, a marker) may do nothing and stay ⚠️.
+- **The code scan knows only names.** It finds a removed name, a removed argument or enum value written in the code. It does not see names built at run time (`getattr(x, name)`), changes in behaviour, or Python-only helpers that Blender's API listing doesn't describe (`bmesh` types such as `BMLoopUV`). Whether the line actually runs, it can't tell: a removed name in dead code is still listed.
 - **Correctness.** It sees errors and crashes, not wrong results. An operator that silently does nothing, or returns "cancelled" after swallowing an exception, looks fine.
 - **One standard scene.** A cube, an armature, a Grease Pencil object, a camera, an annotation, sequencer strips, timeline markers; as a last try two objects, two bones and Bezier curves. No movie strip, no node trees, no UV or selection set up for a specific tool yet. Complex add-ons need a recipe.
 - **The editor is guessed.** When the add-on gives no hint (no shortcut, no `sequencer.*` name, no button in a panel), an operator runs in the first mode and editor where its `poll()` passes, and may fail there for that reason in both versions. Editors other than the 3D view, the Video Sequencer and those of the default layout are not opened for operators yet.
@@ -131,6 +141,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 - `python src/selftest.py`: self-test with test add-ons and known results in both versions, about 3 minutes. Run it after changing `src/`.
 - `python -m unittest discover -s tests`: fast checks of the pure functions (comparing results, error texts, log parsing, fix hints, report grouping), no Blender needed, under a second.
 - `python src/run.py 5.3 addon.zip --op some.operator`: one Blender run of one operator, for debugging.
+- `python src/codescan.py addon.zip`: only the code scan (names removed between 4.5 and 5.3 in the add-on's code), no operator runs; seconds once the API of both builds is cached.
 - `python src/apidiff.py 4.5 5.3 --md api-changes.md`: the whole Python API diff between two builds as a table (removed types, properties, context members, operators and their arguments, function arguments and enum values, with likely replacements).
 - `python tools/report_image.py report.json out.png`: a picture of a report (used for this README).
 

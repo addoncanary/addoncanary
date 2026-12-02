@@ -22,8 +22,8 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(os.path.dirname(HERE), "reports", "tmp", "api-cache")
-DIFF_FORMAT = 2   # bump when diff() output changes, so old cached diffs are rebuilt
-DUMP_FORMAT = 2   # bump when api_dump.py output changes, so old cached dumps are remade
+DIFF_FORMAT = 6   # bump when diff() output changes, so old cached diffs are rebuilt
+DUMP_FORMAT = 3   # bump when api_dump.py output changes, so old cached dumps are remade
 
 # Word-level renames Blender has done; used to guess replacements by name.
 WORD_RENAMES = [
@@ -68,6 +68,8 @@ def _members(t):
         m[k] = ("prop", v.get("type"), v.get("fixed_type"))
     for k in t.get("functions", {}):
         m[k] = ("func", None, None)
+    for k in t.get("python", []):   # defined in Blender's Python code (dumps format 3+)
+        m.setdefault(k, ("py", None, None))
     return m
 
 
@@ -179,9 +181,25 @@ def diff(old, new):
     for name in sorted(set(ot) - set(nt)):
         res["types_removed"][name] = _type_candidates(name, ot, nt, res["types_added"])
 
+    children = {}   # new version: type -> its direct subclasses
+    for n, t in nt.items():
+        if t.get("base"):
+            children.setdefault(t["base"], []).append(n)
+
+    def in_subclass(name, member):
+        """5.x moved some members down to a new subclass, and the collections now hold that subclass
+        (FilePaths.asset_libraries: UserAssetLibrary -> PreferencesAssetLibrary with .path): not removed."""
+        todo = list(children.get(name, []))
+        while todo:
+            c = todo.pop()
+            if member in _members(nt[c]):
+                return True
+            todo += children.get(c, [])
+        return False
+
     for name in sorted(set(ot) & set(nt)):
         om, nm = _members(ot[name]), _members(nt[name])
-        gone = sorted(set(om) - set(nm))
+        gone = sorted(g for g in set(om) - set(nm) if not in_subclass(name, g))
         if gone:
             res["members_removed"][name] = {g: _candidates(g, om[g], om, nm) for g in gone}
         added = sorted(set(nm) - set(om))
@@ -197,6 +215,29 @@ def diff(old, new):
         res["context_removed"][g] = _candidates(g, None, {k: None for k in oc}, {k: None for k in nc})
 
     _params_and_enums(res, old, new)
+    # Property names that point to a type which lost something (Scene.sequence_editor -> SequenceEditor),
+    # and member names no type of the new version has: src/codescan.py guesses with them what a name
+    # in the add-on's code is (`scene.sequence_editor.sequences` is SequenceEditor.sequences).
+    lost = set(res["members_removed"]) | {k.split(".")[0] for k in res["params_removed"]}
+    lost |= {k.split(".")[0] for k in res["enum_items_removed"] if not k.startswith("bpy.ops.")}
+    points = {}   # property name -> every type it points to anywhere (`active` -> Bone, Strip, ...)
+    for t in ot.values():
+        for p, v in t.get("properties", {}).items():
+            if v.get("fixed_type"):
+                points.setdefault(p, set()).add(v["fixed_type"])
+    holders = {}  # property name -> {"types": lost types it may point to, "unsure": members another type it
+    for p, ts in sorted(points.items()):   # may point to still has (`active.select`: Bone lost it, Strip not)
+        lt = ts & lost
+        if not lt:
+            continue
+        gone = set().union(*(set(res["members_removed"].get(t, {})) for t in lt))
+        unsure = sorted(m for m in gone if any(t in nt and m in _members(nt[t]) for t in ts))
+        holders[p] = {"types": sorted(lt), "unsure": unsure}
+    res["holders"] = holders
+    everywhere = set()
+    for t in nt.values():
+        everywhere |= set(_members(t))
+    res["members_gone"] = sorted({m for ms in res["members_removed"].values() for m in ms} - everywhere)
     oo, no = old["operators"], new["operators"]
     for g in sorted(set(oo) - set(no)):
         res["operators_removed"][g] = _candidates(g, None, {k: None for k in oo}, {k: None for k in no})

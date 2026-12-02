@@ -34,6 +34,7 @@ import zipfile  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apidiff  # noqa: E402
+import codescan  # noqa: E402
 import run as runner  # noqa: E402
 from run import (ROOT, TOOL_VERSION, SetupError, check_addon, find_blender, last_step,  # noqa: E402
                  parse_log, run_once, scrub)
@@ -513,7 +514,7 @@ def draw_rows(runs, versions, api):
     return rows
 
 
-def build_report(addon, info, versions, runs, expect_path, api=None):
+def build_report(addon, info, versions, runs, expect_path, api=None, scan=None):
     old, new = versions
     finals = {v: final_results(runs[v]) for v in versions}
     ids = sorted(set(finals[old]) | set(finals[new]))
@@ -579,9 +580,40 @@ def build_report(addon, info, versions, runs, expect_path, api=None):
                    for v in versions},
         "seconds": {v: runs[v].get("seconds") for v in versions},
     }
+    if scan:
+        mark_seen(scan, report, versions)
+        report["code_scan"] = scan
+        sure = [i for i in scan["items"] if i["sure"]]
+        report["summary"]["code_scan"] = {
+            "sure": len(sure), "sure_places": sum(len(i["where"]) for i in sure),
+            "possible": len(scan["items"]) - len(sure),
+            "possible_places": sum(len(i["where"]) for i in scan["items"] if not i["sure"]),
+            "not_seen_in_runs": sum(not i["seen"] for i in sure), "handled": scan["guarded"]}
     if expect_path:
         report["expected"] = check_expected(report, versions, expect_path)
     return report
+
+
+def _scan_token(name):
+    """What an error text of a run shows for this removed name: 'sequences', 'mesh.loop_multi_select'..."""
+    if name.startswith("bpy.ops."):
+        return name[len("bpy.ops."):].split("(")[0]
+    if "(" in name:                       # Type.func(arg=) -> arg
+        return name.split("(")[1].split("=")[0]
+    return name.split(" ")[0].split(".")[-1]
+
+
+def mark_seen(scan, rep, versions):
+    """item["seen"]: a run already failed on this name in the new version (same hint, or the name in the error)."""
+    new = versions[1]
+    rows = rep["operators"] + (rep.get("draw") or []) + rep["checks"]
+    fails = [r for r in rows if group(r[new]["status"]) in ("fail", "crash")]
+    hints = {r.get("hint") for r in fails if r.get("hint")}
+    text = " | ".join(str(r[new].get("detail") or "") + " " + str(r[new].get("error") or "") for r in fails)
+    for i in scan["items"]:
+        tok = _scan_token(i["name"])
+        i["seen"] = bool(i.get("hint") and i["hint"] in hints) or (len(tok) > 3 and (
+            f"'{tok}'" in text or f'"{tok}"' in text or f"({tok})" in text or f"bpy.ops.{tok}" in text))
 
 
 def check_expected(report, versions, path):
@@ -653,6 +685,14 @@ def print_report(rep, versions):
         say("  what to fix first (regressions by cause):")
         for g in gs:
             say(f"    {len(g['items']):>3} × {g['cause'][:100]}" + (f"  [{g['where'][0]}]" if g["where"] else ""))
+    cs = rep.get("code_scan")
+    if cs:
+        c = s["code_scan"]
+        say(f"  found in the code (not run, not counted above): {c['sure']} sure in {c['sure_places']} places "
+            f"({c['not_seen_in_runs']} not seen in any run), {c['possible']} possible")
+        for i in cs["items"][:12]:
+            say(f"    {'sure    ' if i['sure'] else 'possible'} {i['name']:<45} {', '.join(i['where'][:3])}"
+                + (f" +{len(i['where']) - 3}" if len(i["where"]) > 3 else "") + ("" if i["seen"] else "  (no run saw it)"))
     say("")
     w = max(len(r["op"]) for r in rep["operators"]) if rep["operators"] else 20
     say(f"{'operator':<{w}}  {old:<18} {new:<18} {'compare':<14} source / {new} details")
@@ -751,6 +791,34 @@ def fix_first_lines(rep, versions):
     return L + [""]
 
 
+def code_scan_lines(rep, versions):
+    cs = rep.get("code_scan")
+    if not cs:
+        return []
+    old, new = versions
+    L = ["## Found in the code", "",
+         f"Names that exist in {old} but not in {new}, found by reading the add-on's code (nothing is run). "
+         "They also show what the runs above can't reach: operators that were not run, menus, handlers. "
+         "**Sure**: only Blender has this name there (`context.X`, `bpy.ops.x.y`, `scene.sequence_editor.X`); "
+         "*possible*: a short name on something we can't tell, maybe the add-on's own, or a use the add-on "
+         "may handle with its own `hasattr()` check. Not counted in the numbers above.", ""]
+    if not cs["items"]:
+        L.append(f"Nothing found in {cs['files']} file{'s' if cs['files'] != 1 else ''}.")
+    else:
+        L += ["| Name | | Where | Seen in a run | 💡 |", "| --- | --- | --- | --- | --- |"]
+        for i in cs["items"]:
+            where = ", ".join(f"`{w}`" for w in i["where"][:6]) + (f" and {len(i['where']) - 6} more" if len(i["where"]) > 6 else "")
+            h = (i.get("hint") or "").replace(". Use `", ". **Use** `").replace(". Maybe `", ". *Maybe* `")
+            L.append(f"| `{md_escape(i['name'])}` | {'**sure**' if i['sure'] else '*possible*'} | {where} | "
+                     f"{'yes' if i['seen'] else '**no**'} | {md_escape(h)} |")
+    if cs["guarded"]:
+        L += ["", f"{cs['guarded']} more use{'s' if cs['guarded'] != 1 else ''} the add-on already handles "
+                  f"(a version check that sends {new} elsewhere, `hasattr()`, `try/except AttributeError`): not listed."]
+    if cs.get("not_parsed"):
+        L += ["", "Not parsed as Python (searched as text only): " + ", ".join(f"`{f}`" for f in cs["not_parsed"])]
+    return L + [""]
+
+
 def write_markdown(rep, versions, path):
     old, new = versions
     s = rep["summary"]
@@ -771,6 +839,12 @@ def write_markdown(rep, versions, path):
         d = s["draw"]
         L.append(f"- Panels, menus, headers: {d['items']}, **regressions: {d['regressions']}**, "
                  f"broken in both: {d['broken_in_both']} (see Panels and menus below)")
+    if rep.get("code_scan"):
+        c = s["code_scan"]
+        L.append(f"- Found in the code, without running it (not counted above): **{c['sure']} removed "
+                 f"name{'s' if c['sure'] != 1 else ''}** in {c['sure_places']} place{'s' if c['sure_places'] != 1 else ''}"
+                 + (f", {c['not_seen_in_runs']} of them not seen in any run" if c["sure"] else "")
+                 + (f"; {c['possible']} possible" if c["possible"] else "") + " (see Found in the code below)")
     L += ["",
          "| Version | ✅ | ❌ | 💥 | ⚠️ |", "| --- | --- | --- | --- | --- |"]
     for v in versions:
@@ -779,6 +853,7 @@ def write_markdown(rep, versions, path):
     L += ["", "Legend: ✅ ran without errors · ❌ Python error (in the operator or in the console) · "
           "💥 Blender crashed or hung · ⚠️ not tested, with the reason.", ""]
     L += fix_first_lines(rep, versions)
+    L += code_scan_lines(rep, versions)
     L += ["## Operators", "",
           f"| Operator | {old} | {new} | Compare | Tested by | Details ({new}) | Standard scene only |",
           "| --- | --- | --- | --- | --- | --- | --- |"]
@@ -920,6 +995,8 @@ def main():
                     help="table to check against, 'auto' (tests/expected/<id>.json if it exists) or 'none'")
     ap.add_argument("--no-hints", action="store_true",
                     help="no 💡 fix hints (they need one extra Blender start per build, cached afterwards)")
+    ap.add_argument("--no-code-scan", action="store_true",
+                    help="don't search the add-on's code for names removed in the new version")
     ap.add_argument("--rebuild", metavar="JSON", help="rebuild the report from an earlier JSON report, no Blender runs")
     ap.add_argument("--version", action="version", version=f"AddonCanary {TOOL_VERSION}")
     a = ap.parse_args()
@@ -985,7 +1062,13 @@ def check(a):
             api = apidiff.get_diff(versions[0], versions[1])
         except Exception as e:   # hints are extra: never lose the report because of them
             say(f"fix hints skipped: {scrub(str(e))[:300]}")
-    rep = build_report(addon, info, versions, runs, expect, api)
+    scan = None
+    if api and not a.no_code_scan:
+        try:
+            scan = codescan.scan(addon, api)
+        except Exception as e:   # the scan is extra, like the hints
+            say(f"code scan skipped: {scrub(str(e))[:300]}")
+    rep = build_report(addon, info, versions, runs, expect, api, scan)
     rep["runs_dir"] = out_root
     rep["raw"] = runs
     rep = scrub(rep)   # no folders of this computer in the report (user name, drive): relative paths

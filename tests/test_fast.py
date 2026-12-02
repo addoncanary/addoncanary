@@ -116,5 +116,53 @@ class Hints(unittest.TestCase):
         self.assertIsNone(apidiff.hint(d, "KeyError: 'nothing known'"))
 
 
+class CodeScan(unittest.TestCase):
+    """src/codescan.py on small sources with a hand-made diff (no Blender)."""
+    DIFF = {"old": "4.5.17", "new": "5.3.0", "types_removed": {"GPencilStroke": []},
+            "context_removed": {"selected_sequences": [{"name": "selected_strips", "in_old": True, "sure": True}],
+                                "sequences": [{"name": "strips", "in_old": True, "sure": True}]},
+            "members_removed": {"SequenceEditor": {"sequences": [{"name": "strips", "in_old": True, "sure": True}]},
+                                "Bone": {"select": []}},
+            "members_gone": ["sequences"],
+            "holders": {"sequence_editor": {"types": ["SequenceEditor"], "unsure": []},
+                        "active": {"types": ["Bone"], "unsure": ["select"]}},
+            "operators_removed": {"mesh.loop_multi_select": []}, "operator_props_removed": {},
+            "params_removed": {}, "enum_items_removed": {}}
+
+    def scan(self, src):
+        import ast
+        import codescan
+        idx = codescan.Index(self.DIFF)
+        hits = codescan.scan_tree(ast.parse(src), idx, "x.py", src)
+        return {(h["name"], h["sure"], h["guarded"]) for h in hits}
+
+    def test_sure(self):
+        got = self.scan("import bpy\ndef f(context):\n    for s in context.selected_sequences: pass\n"
+                        "    bpy.ops.mesh.loop_multi_select()\n    ed = context.scene.sequence_editor\n"
+                        "    return ed.sequences, isinstance(s, bpy.types.GPencilStroke)\n")
+        self.assertEqual(got, {("context.selected_sequences", True, False), ("bpy.ops.mesh.loop_multi_select", True, False),
+                               ("SequenceEditor.sequences", True, False), ("bpy.types.GPencilStroke", True, False)})
+
+    def test_handled(self):
+        got = self.scan("import bpy\nNEW = bpy.app.version >= (5, 0)\ndef f(context):\n"
+                        "    a = context.strips if hasattr(context, 'strips') else context.sequences\n"
+                        "    b = context.strips if NEW else context.sequences\n"
+                        "    if bpy.app.version < (5, 0):\n        return context.sequences\n"
+                        "    try:\n        c = context.selected_sequences\n    except AttributeError:\n        c = []\n")
+        self.assertTrue(got and all(g for _, _, g in got), got)
+
+    def test_wrong_version_check(self):
+        # the branch 5.3 takes uses the removed name: a finding, not "handled"
+        got = self.scan("import bpy\ndef f(context):\n    if bpy.app.version >= (4, 4):\n"
+                        "        return context.sequences\n    return context.strips\n")
+        self.assertEqual(got, {("context.sequences", True, False)})
+
+    def test_not_blender(self):
+        # an own field, a variable named like a Blender property, a property another type keeps
+        got = self.scan("class P:\n    sequences = []\ndef f(p, active):\n    p.sequences.append(1)\n"
+                        "    active.select = True\n")
+        self.assertEqual(got, set())
+
+
 if __name__ == "__main__":
     unittest.main()

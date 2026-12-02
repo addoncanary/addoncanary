@@ -36,6 +36,7 @@ def struct_info(rna):
 
 
 types = {}
+COMMON = set(dir(bpy.types.bpy_struct))
 for name in dir(bpy.types):
     cls = getattr(bpy.types, name, None)
     rna = getattr(cls, "bl_rna", None)
@@ -43,6 +44,11 @@ for name in dir(bpy.types):
         continue
     try:
         types[name] = struct_info(rna)
+        # Members Blender defines in Python, not in RNA (5.x UserAssetLibrary.path is one): without them
+        # a name that moved from RNA to Python would look removed.
+        known = set(types[name]["properties"]) | set(types[name]["functions"])
+        types[name]["python"] = sorted(a for a in dir(cls) if not a.startswith("_") and a not in COMMON
+                                       and a not in known and not a.startswith("bl_"))
     except Exception as e:  # keep going, record the problem
         types[name] = {"error": repr(e)}
 
@@ -81,7 +87,7 @@ data = {
     "context": context,
     "operators": operators,
     "operator_enums": operator_enums,
-    "format": 2,
+    "format": 3,
 }
 with open(out_path, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=1, sort_keys=True)

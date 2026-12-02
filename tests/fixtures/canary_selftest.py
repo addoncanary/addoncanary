@@ -482,6 +482,23 @@ class CANARY_OT_needs_made_object(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class CANARY_OT_never_runs(bpy.types.Operator):
+    """poll() never passes, so no run reaches this code: only the code scan (src/codescan.py) finds the
+    removed name in it. The first use is handled by the add-on (hasattr), the second is not."""
+    bl_idname = "canary_selftest.never_runs"
+    bl_label = "Never Runs"
+
+    @classmethod
+    def poll(cls, context):
+        return False
+
+    def execute(self, context):
+        strips = context.strips if hasattr(context, "strips") else context.sequences
+        for s in context.selected_sequences:
+            s.select = False
+        return {'FINISHED'} if strips else {'CANCELLED'}
+
+
 classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang,
            CANARY_OT_crash, CANARY_OT_dialog, CANARY_OT_needs_mesh, CANARY_OT_writes_file,
            CANARY_OT_needs_gp_edit, CANARY_OT_needs_camera_view, CANARY_OT_make_state, CANARY_OT_needs_state,
@@ -491,7 +508,7 @@ classes = (CANARY_OT_ok, CANARY_OT_fail, CANARY_OT_handler_error, CANARY_OT_hang
            CANARY_OT_refuses, CANARY_OT_bad_init,
            CANARY_OT_two_objects, CANARY_OT_two_bones, CANARY_OT_curve_edit,
            CANARY_OT_edit_cancels,
-           CANARY_OT_make_object, CANARY_OT_needs_made_object, CANARY_PT_panel)
+           CANARY_OT_make_object, CANARY_OT_needs_made_object, CANARY_OT_never_runs, CANARY_PT_panel)
 _keymaps = []
 
 
