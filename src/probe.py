@@ -1104,7 +1104,9 @@ def fill_settings(found):
     labels set ("window_manager.sync.master_scene = Scene")."""
     done = []
     for owner, ident, label, kind in found:
-        value = bpy.context.scene if kind == "Scene" else bpy.context.view_layer.objects.active
+        # the standard cube rather than whatever object an earlier attempt left active (a one-face cube)
+        value = bpy.context.scene if kind == "Scene" else (bpy.data.objects.get("Cube")
+                                                           or bpy.context.view_layer.objects.active)
         try:
             setattr(owner, ident, value)
             done.append(f"{label} = {value.name}")
