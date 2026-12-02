@@ -195,7 +195,9 @@ def native_space(idname):
     """(editor, why) the operator belongs to: its keymap, else its name, else where its button is drawn."""
     ks = keymap_spaces(idname)
     if ks:
-        return max(set(ks), key=ks.count), "keymap"
+        # the editor with most keymap entries; a tie goes to the first in Blender's keymap order
+        # (max over a set broke ties by string hash order, which differs from one Blender process to the next)
+        return max(dict.fromkeys(ks), key=ks.count), "keymap"
     sp = PREFIX_SPACE.get(idname.split(".")[0])
     if sp:
         return sp, "name"
