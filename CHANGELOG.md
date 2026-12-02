@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Faster: runs with a window (the simulated mouse, a crash without a window run again with one) and the retries after the add-on's own operators now go `--jobs` at a time, like the background runs; before, one at a time. On the 40 add-ons tried so far the results are the same, operator by operator; the longest add-on (29 operators) took 658 s, now 281 s (both with 2 other add-ons checked at the same time). `ADDONCANARY_WINDOW_JOBS=1` keeps the runs with a window one at a time.
+- `python src/selftest.py` runs its cases 4 at a time (`--jobs`, as `addoncanary.py`): about 6 minutes → under 2.
+
 ## 0.4.0 (2026-12-02)
 
 - **Safety:** the danger check now also reads the add-on's own functions and classes that an operator calls (one call away) for every operator; before, only for operators that get a test file. On the 39 add-ons tried so far this skips 4 more operators. One of them, a batch render, had reached a render of an animation through the add-on's render queue and stopped only because the scene had no camera. The network rule no longer takes node sockets (`socket.name`) for the network module: one operator that only builds a node group is run again.

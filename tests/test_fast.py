@@ -223,5 +223,30 @@ class CodeScan(unittest.TestCase):
         self.assertEqual(got, set())
 
 
+class InParallel(unittest.TestCase):
+    def test_same_as_one_at_a_time(self):
+        import time
+        items = [5, 1, 4, 2, 3]
+
+        def fn(x):
+            time.sleep(x / 200)   # later items finish first: the result must still be per item
+            return x * 10
+        old = ac.WINDOW_JOBS
+        try:
+            for n in (1, 4):
+                ac.WINDOW_JOBS = n
+                got = ac.in_parallel(fn, items)
+                self.assertEqual(got, {x: x * 10 for x in items})
+                self.assertEqual(list(got), items)
+        finally:
+            ac.WINDOW_JOBS = old
+
+    def test_jobs_from(self):
+        self.assertEqual(ac.jobs_from("3"), 3)
+        self.assertTrue(1 <= ac.jobs_from("auto") <= 4)
+        with self.assertRaises(ac.SetupError):
+            ac.jobs_from("0")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3,8 +3,9 @@ check, recipe chain with restarts, Grease Pencil and camera scenes, the add-on's
 Blender versions and compare with what we expect.
 Exit code 0 = everything as expected.
 
-    python src/selftest.py            # all cases, ~2 minutes, opens Blender windows briefly
+    python src/selftest.py            # all cases, a few minutes, opens Blender windows briefly
     python src/selftest.py --no-gui   # background cases only
+    python src/selftest.py --jobs 1   # one Blender at a time (default: auto, as in addoncanary.py)
 """
 import os
 import sys
@@ -214,13 +215,20 @@ def main():
     no_gui = "--no-gui" in sys.argv
     out_root = os.path.join(ROOT, "reports", "tmp", "selftest")
     rows, bad = [], 0
-    for name, kw, *expected in CASES:
-        if no_gui and kw.get("gui"):
-            continue
+    from addoncanary import jobs_from
+    jobs = jobs_from(sys.argv[sys.argv.index("--jobs") + 1] if "--jobs" in sys.argv else "auto")
+    cases = [c for c in CASES if not (no_gui and c[1].get("gui"))]
+    todo = [(name, kw, version, f"{version}-{name.replace(' ', '_').replace(',', '').replace(':', '')}")
+            for name, kw, *expected in cases for version in ("4.5", "5.3")]
+    # every case is its own Blender process with its own run folder: several at a time, printed in order
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        futures = {t[3]: pool.submit(special, t[0], t[2], t[1], out_root, t[3]) for t in todo}
+    for name, kw, *expected in cases:
         got = []
         for version, exp in zip(("4.5", "5.3"), expected):
             label = f"{version}-{name.replace(' ', '_').replace(',', '').replace(':', '')}"
-            st, n_ops, secs = special(name, version, kw, out_root, label)
+            st, n_ops, secs = futures[label].result()
             ok = st == exp
             bad += not ok
             got.append(f"{ICON.get(st.split()[0], '✅' if ok else '?')} {st}" + ("" if ok else f" (expected {exp})")

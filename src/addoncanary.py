@@ -330,7 +330,7 @@ def standard_pass(version, addon, ops, out_root, timeout, settle, gui=False, set
         else:
             if oid in win:
                 results[oid] = win[oid]["first"]
-            elif oid in early:   # a crash without a window is run again with one, one at a time
+            elif oid in early:   # a crash without a window is run again with one
                 results[oid] = crash_retry(oid, label, extra(oid), early[oid])
             else:
                 results[oid] = run_std(oid, label, extra(oid))
@@ -1229,7 +1229,7 @@ def main():
     ap.add_argument("--settle", type=float, default=0, help="seconds to wait after each operator (window runs only)")
     ap.add_argument("--jobs", default="auto", metavar="N",
                     help="background runs of the standard scene at the same time (default: auto = half the CPU "
-                         "cores, at most 4). Runs with a window or the mouse are always one at a time. "
+                         "cores, at most 4). Runs with a window or the mouse and the retries go N at a time too. "
                          "1 = one at a time (for a slow machine or when a run hits the time limit)")
     ap.add_argument("--variants", type=int, default=8, metavar="N",
                     help="after an operator ran OK, run it with up to N other values of its own properties (each "
@@ -1311,6 +1311,9 @@ def check(a):
     say(f"AddonCanary {TOOL_VERSION} · {info['name'] or info['id']} {info['version'] or ''} · "
         f"{scrub(versions[0])} vs {scrub(versions[1])}")
     globals()["JOBS"] = jobs_from(a.jobs)
+    # runs with a window and the retries: as many at a time as --jobs (each its own Blender and window);
+    # ADDONCANARY_WINDOW_JOBS=1 keeps them one at a time
+    globals()["WINDOW_JOBS"] = jobs_from(os.environ.get("ADDONCANARY_WINDOW_JOBS") or JOBS)
     say(f"recipe: {scrub(recipe) if recipe else 'none'} · {JOBS} background run{'s' if JOBS > 1 else ''} at a time"
         f" · runs in {scrub(out_root)}")
     globals()["VARIANTS"] = max(0, a.variants)

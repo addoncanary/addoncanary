@@ -128,7 +128,7 @@ The standard scene is enough for many add-ons. Add-ons that need their own works
 | `--old PATH`, `--new PATH` | Use these Blender executables instead |
 | `--blender-dir DIR` | Look for portable builds in another folder (or set `ADDONCANARY_BLENDER_DIR`) |
 | `--timeout 30` | Time limit per operator, seconds |
-| `--jobs N` | Background Blender processes at the same time (default `auto`: half the CPU cores, at most 4). About 2.5× faster than `--jobs 1` with 4; runs with a window or the simulated mouse stay one at a time. Use `--jobs 1` on a slow machine if runs hit the time limit |
+| `--jobs N` | Background Blender processes at the same time (default `auto`: half the CPU cores, at most 4). Runs with a window or the simulated mouse and the retries go N at a time too (each its own Blender window). Use `--jobs 1` on a slow machine if runs hit the time limit |
 | `--recipe FILE` / `--recipe none` | Use this recipe / no recipe (default: `recipes/<id>.py` if it exists) |
 | `--no-standard` | Recipe only, skip the standard scene |
 | `--out DIR`, `--name NAME` | Where to write the report and under which name |
@@ -163,7 +163,7 @@ Files of every Blender run (console log, results, crash report) stay in `reports
 ## Other tools in this repository
 
 - `python src/loadcheck.py addon.zip`: load check only (install, enable, `poll()`, disable, enable again), for comparison.
-- `python src/selftest.py`: self-test with test add-ons and known results in both versions, about 3 minutes. Run it after changing `src/`.
+- `python src/selftest.py`: self-test with test add-ons and known results in both versions, about 2 minutes (`--jobs 1`: about 6). Run it after changing `src/`.
 - `python -m unittest discover -s tests`: fast checks of the pure functions (comparing results, error texts, log parsing, fix hints, report grouping), no Blender needed, under a second.
 - `python src/run.py 5.3 addon.zip --op some.operator`: one Blender run of one operator, for debugging.
 - `python src/codescan.py addon.zip`: only the code scan (names removed between 4.5 and 5.3 in the add-on's code), no operator runs; seconds once the API of both builds is cached.
