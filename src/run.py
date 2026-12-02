@@ -27,7 +27,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROBE = os.path.join(ROOT, "src", "probe.py")
-TOOL_VERSION = "0.3.0"
+TOOL_VERSION = "0.4.0"
 # Where portable Blender builds live: blender/blender-<version>-<platform>/ (see README).
 BLENDER_DIR = os.environ.get("ADDONCANARY_BLENDER_DIR") or os.path.join(ROOT, "blender")
 WINDOWS = os.name == "nt"

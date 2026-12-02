@@ -134,7 +134,7 @@ class CANARY_OT_needs_camera_view(bpy.types.Operator):
 
 
 class CANARY_OT_make_state(bpy.types.Operator):
-    """Creates the state needs_state polls for (like "New Brushstrokes" in Brushstroke Tools)"""
+    """Creates the state needs_state polls for (like an add-on's "New ..." button that makes the object its other buttons work on)"""
     bl_idname = "canary_selftest.make_state"
     bl_label = "Make State"
 

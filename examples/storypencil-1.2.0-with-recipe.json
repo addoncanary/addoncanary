@@ -1,6 +1,6 @@
 {
- "tool": "AddonCanary 0.3.0",
- "date": "2026-12-01",
+ "tool": "AddonCanary 0.4.0",
+ "date": "2026-12-02",
  "addon": {
   "file": "storypencil-1.2.0.zip",
   "id": "storypencil_storyboard_tools",
@@ -33,6 +33,13 @@
   "fails_differently": 0,
   "regressions_standard_scene_only": 3,
   "regressions_with_hint": 8,
+  "variants": {
+   "ran": 0,
+   "operators": 0,
+   "regressions": 0,
+   "regressed_operators": 0,
+   "broken_in_both": 0
+  },
   "warn_reasons": {},
   "draw": {
    "items": 9,
@@ -52,6 +59,14 @@
      "warn": 0
     }
    }
+  },
+  "code_scan": {
+   "sure": 6,
+   "sure_places": 19,
+   "possible": 1,
+   "possible_places": 1,
+   "not_seen_in_runs": 2,
+   "handled": 0
   }
  },
  "draw": [
@@ -302,6 +317,7 @@
    "compare": ""
   }
  ],
+ "variants": [],
  "hints": {
   "from": "Python API diff 4.5.17 LTS → 5.3.0"
  },
@@ -399,12 +415,12 @@
     "label": null,
     "has_fallback": false,
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
     "info": null,
     "attempt": 2,
     "console": [
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
     ],
     "hook_console": [],
     "after": {
@@ -475,11 +491,11 @@
     "label": null,
     "has_fallback": false,
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
     "info": null,
     "attempt": 2,
     "console": [
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
     ],
     "hook_console": [],
     "after": {
@@ -560,16 +576,16 @@
     "label": null,
     "has_fallback": false,
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene\nLocation: src\\harness.py:92",
     "info": null,
     "attempt": 2,
     "console": [
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
     ],
     "hook_console": [],
     "after": {
@@ -644,11 +660,11 @@
     "label": null,
     "has_fallback": false,
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\render.py\", line 94, in execute\n    sequences = scene.sequence_editor.sequences_all\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences_all'\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\render.py\", line 94, in execute\n    sequences = scene.sequence_editor.sequences_all\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences_all'\nLocation: src\\harness.py:92",
     "info": null,
     "attempt": 2,
     "console": [
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\render.py\", line 94, in execute\n    sequences = scene.sequence_editor.sequences_all\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences_all'"
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\render.py\", line 94, in execute\n    sequences = scene.sequence_editor.sequences_all\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences_all'"
     ],
     "hook_console": [],
     "after": {
@@ -723,14 +739,14 @@
     "status": "CRASH",
     "detail": "exit code 1",
     "stack": [
-     "blender.exe         :0x00007FF7E88015B0  blender::seq::tool_settings_overlap_mode_get",
-     "blender.exe         :0x00007FF7EBFE21E0  blender::ed::transform::applySeqSlide",
-     "blender.exe         :0x00007FF7EB87B1C0  blender::ed::transform::transformApply",
-     "blender.exe         :0x00007FF7EA267900  blender::ed::transform::transform_modal",
-     "blender.exe         :0x00007FF7E84E9380  blender::wm_handler_operator_call",
-     "blender.exe         :0x00007FF7E84E9D50  blender::wm_handlers_do_intern",
-     "blender.exe         :0x00007FF7E84E2A40  blender::wm_handlers_do",
-     "blender.exe         :0x00007FF7E84E1590  blender::wm_event_do_handlers"
+     "blender.exe         :0x00007FF61ECC15B0  blender::seq::tool_settings_overlap_mode_get",
+     "blender.exe         :0x00007FF6224A21E0  blender::ed::transform::applySeqSlide",
+     "blender.exe         :0x00007FF621D3B1C0  blender::ed::transform::transformApply",
+     "blender.exe         :0x00007FF620727900  blender::ed::transform::transform_modal",
+     "blender.exe         :0x00007FF61E9A9380  blender::wm_handler_operator_call",
+     "blender.exe         :0x00007FF61E9A9D50  blender::wm_handlers_do_intern",
+     "blender.exe         :0x00007FF61E9A2A40  blender::wm_handlers_do",
+     "blender.exe         :0x00007FF61E9A1590  blender::wm_event_do_handlers"
     ],
     "during": "c:setup:settle",
     "returned": "OK",
@@ -785,11 +801,11 @@
     "label": null,
     "has_fallback": false,
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 768, in execute\n    strip = self.act_strip(context)\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 716, in act_strip\n    sequences = scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 768, in execute\n    strip = self.act_strip(context)\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 716, in act_strip\n    sequences = scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
     "info": null,
     "attempt": 2,
     "console": [
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 768, in execute\n    strip = self.act_strip(context)\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 716, in act_strip\n    sequences = scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 768, in execute\n    strip = self.act_strip(context)\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 716, in act_strip\n    sequences = scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
     ],
     "hook_console": [],
     "step": "switch",
@@ -847,14 +863,14 @@
     "label": null,
     "has_fallback": false,
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py:99\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py:99\nLocation: src\\harness.py:92",
     "info": null,
     "attempt": 2,
     "console": [
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):"
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):"
     ],
     "hook_console": [],
     "after": {
@@ -1021,11 +1037,11 @@
     "label": null,
     "has_fallback": false,
     "status": "ERROR",
-    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'\nLocation: src\\harness.py:92",
+    "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'\nLocation: src\\harness.py:92",
     "info": null,
     "attempt": 2,
     "console": [
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'"
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'"
     ],
     "hook_console": [],
     "step": "tabswitch",
@@ -1073,16 +1089,16 @@
     "label": "frame_change_post handler while sync is on",
     "has_fallback": false,
     "status": "ERROR",
-    "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+    "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
     "info": {
      "frames": 4
     },
     "attempt": 2,
     "console": [
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
     ],
     "hook_console": [],
     "console_count": 4
@@ -1101,14 +1117,14 @@
     "label": "Mode New Window -> Switch with a second window open (save_mode)",
     "has_fallback": false,
     "status": "ERROR",
-    "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-recipe-1\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 106, in __call__\n    C_exec, C_undo = _BPyOpsSubModOp._parse_args(args)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 60, in _parse_args\n    raise ValueError(\"1-2 args execution context is supported\")\nValueError: 1-2 args execution context is supported",
+    "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-recipe-1\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 106, in __call__\n    C_exec, C_undo = _BPyOpsSubModOp._parse_args(args)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 60, in _parse_args\n    raise ValueError(\"1-2 args execution context is supported\")\nValueError: 1-2 args execution context is supported",
     "info": {
      "windows_before": 2,
      "windows_after": 2
     },
     "attempt": 1,
     "console": [
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-recipe-1\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 106, in __call__\n    C_exec, C_undo = _BPyOpsSubModOp._parse_args(args)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 60, in _parse_args\n    raise ValueError(\"1-2 args execution context is supported\")\nValueError: 1-2 args execution context is supported"
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-recipe-1\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 106, in __call__\n    C_exec, C_undo = _BPyOpsSubModOp._parse_args(args)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 60, in _parse_args\n    raise ValueError(\"1-2 args execution context is supported\")\nValueError: 1-2 args execution context is supported"
     ],
     "hook_console": [],
     "console_count": 1
@@ -1121,14 +1137,14 @@
     "label": "Mode New Window -> Switch with a second window open (save_mode)",
     "has_fallback": false,
     "status": "ERROR",
-    "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^\nValueError: 1-2 args execution context is supported",
+    "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^\nValueError: 1-2 args execution context is supported",
     "info": {
      "windows_before": 2,
      "windows_after": 2
     },
     "attempt": 2,
     "console": [
-     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^\nValueError: 1-2 args execution context is supported"
+     "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^\nValueError: 1-2 args execution context is supported"
     ],
     "hook_console": [],
     "console_count": 1
@@ -1163,9 +1179,9 @@
    "attempts": 1,
    "crashed": {},
    "runs": [
-    "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-recipe-1"
+    "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-recipe-1"
    ],
-   "seconds": 35.7,
+   "seconds": 37.3,
    "recipe_problems": []
   },
   "5.3": {
@@ -1175,30 +1191,124 @@
      "status": "CRASH",
      "attempt": 1,
      "stack": [
-      "blender.exe         :0x00007FF7E88015B0  blender::seq::tool_settings_overlap_mode_get",
-      "blender.exe         :0x00007FF7EBFE21E0  blender::ed::transform::applySeqSlide",
-      "blender.exe         :0x00007FF7EB87B1C0  blender::ed::transform::transformApply",
-      "blender.exe         :0x00007FF7EA267900  blender::ed::transform::transform_modal",
-      "blender.exe         :0x00007FF7E84E9380  blender::wm_handler_operator_call",
-      "blender.exe         :0x00007FF7E84E9D50  blender::wm_handlers_do_intern",
-      "blender.exe         :0x00007FF7E84E2A40  blender::wm_handlers_do",
-      "blender.exe         :0x00007FF7E84E1590  blender::wm_event_do_handlers"
+      "blender.exe         :0x00007FF61ECC15B0  blender::seq::tool_settings_overlap_mode_get",
+      "blender.exe         :0x00007FF6224A21E0  blender::ed::transform::applySeqSlide",
+      "blender.exe         :0x00007FF621D3B1C0  blender::ed::transform::transformApply",
+      "blender.exe         :0x00007FF620727900  blender::ed::transform::transform_modal",
+      "blender.exe         :0x00007FF61E9A9380  blender::wm_handler_operator_call",
+      "blender.exe         :0x00007FF61E9A9D50  blender::wm_handlers_do_intern",
+      "blender.exe         :0x00007FF61E9A2A40  blender::wm_handlers_do",
+      "blender.exe         :0x00007FF61E9A1590  blender::wm_event_do_handlers"
      ],
      "detail": "exit code 1",
      "during": "c:setup:settle"
     }
    },
    "runs": [
-    "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-1",
-    "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2"
+    "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-1",
+    "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2"
    ],
-   "seconds": 38.0,
+   "seconds": 38.6,
    "recipe_problems": []
   }
  },
  "seconds": {
-  "4.5": 53.4,
-  "5.3": 66.3
+  "4.5": 49.9,
+  "5.3": 63.0
+ },
+ "code_scan": {
+  "items": [
+   {
+    "name": "SequenceEditor.sequences",
+    "kind": "member",
+    "sure": true,
+    "where": [
+     "sound.py:21",
+     "sound.py:44",
+     "sound.py:59",
+     "sound.py:61",
+     "sound.py:99",
+     "synchro.py:325",
+     "synchro.py:327",
+     "synchro.py:402",
+     "synchro.py:475",
+     "synchro.py:506",
+     "synchro.py:716",
+     "synchro.py:829"
+    ],
+    "hint": "`SequenceEditor.sequences` exists in 4.5.17 but not in 5.3.0. Use `strips` (also in 4.5.17, so the fix works in both).",
+    "seen": true
+   },
+   {
+    "name": "Action.fcurves",
+    "kind": "member",
+    "sure": true,
+    "where": [
+     "utils.py:37",
+     "utils.py:86",
+     "utils.py:96"
+    ],
+    "hint": "`Action.fcurves` exists in 4.5.17 but not in 5.3.0; no direct replacement found.",
+    "seen": false
+   },
+   {
+    "name": "SequenceEditor.sequences_all",
+    "kind": "member",
+    "sure": true,
+    "where": [
+     "render.py:94"
+    ],
+    "hint": "`SequenceEditor.sequences_all` exists in 4.5.17 but not in 5.3.0. Use `strips_all` (also in 4.5.17, so the fix works in both).",
+    "seen": true
+   },
+   {
+    "name": "bpy.ops.sequencer.image_strip_add(frame_end=)",
+    "kind": "argument",
+    "sure": true,
+    "where": [
+     "render.py:252"
+    ],
+    "hint": "argument `frame_end` of `bpy.ops.sequencer.image_strip_add` exists in 4.5.17 but not in 5.3.0.",
+    "seen": false
+   },
+   {
+    "name": "context.active_sequence_strip",
+    "kind": "context",
+    "sure": true,
+    "where": [
+     "synchro.py:819"
+    ],
+    "hint": "`context.active_sequence_strip` exists in 4.5.17 but not in 5.3.0. Use `active_strip` (also in 4.5.17, so the fix works in both).",
+    "seen": true
+   },
+   {
+    "name": "context.sequences",
+    "kind": "context",
+    "sure": true,
+    "where": [
+     "synchro.py:378"
+    ],
+    "hint": "`context.sequences` exists in 4.5.17 but not in 5.3.0. Use `strips` (also in 4.5.17, so the fix works in both).",
+    "seen": true
+   },
+   {
+    "name": "MetaStrip/SequenceEditor.sequences",
+    "kind": "member",
+    "sure": false,
+    "where": [
+     "synchro.py:396"
+    ],
+    "hint": "`MetaStrip.sequences` exists in 4.5.17 but not in 5.3.0. Use `strips` (also in 4.5.17, so the fix works in both).",
+    "seen": true
+   }
+  ],
+  "guarded": 0,
+  "files": 8,
+  "not_parsed": [],
+  "versions": [
+   "4.5.17 LTS",
+   "5.3.0"
+  ]
  },
  "expected": {
   "source": "manual check of every operator, done by hand",
@@ -1388,7 +1498,7 @@
   ],
   "mismatches": 0
  },
- "runs_dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734",
+ "runs_dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907",
  "raw": {
   "4.5": {
    "version": "4.5",
@@ -1422,6 +1532,7 @@
      "props": [
       "win_id"
      ],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -1447,6 +1558,7 @@
       "INTERNAL"
      ],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -1474,6 +1586,7 @@
       "UNDO"
      ],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": false,
       "DOPESHEET_EDITOR": false,
@@ -1506,6 +1619,7 @@
       "scene_name",
       "num_strips"
      ],
+     "variants": [],
      "poll": {
       "(no area)": false,
       "DOPESHEET_EDITOR": false,
@@ -1532,6 +1646,7 @@
      ],
      "options": [],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -1559,6 +1674,7 @@
       "UNDO"
      ],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -1586,6 +1702,7 @@
       "UNDO"
      ],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": false,
       "DOPESHEET_EDITOR": false,
@@ -1613,6 +1730,7 @@
      "props": [
       "win_id"
      ],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -1640,6 +1758,7 @@
      "props": [
       "win_id"
      ],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -1667,6 +1786,7 @@
      "props": [
       "win_id"
      ],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -1692,6 +1812,7 @@
       "INTERNAL"
      ],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -1711,16 +1832,18 @@
     },
     "storypencil.create_secondary_window": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
      "stack": null,
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s02",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.8,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s02",
+     "during": null,
+     "setup_statuses": null
     },
     "storypencil.duplicate_sound_in_edit_scene": {
      "status": "OK",
@@ -1733,9 +1856,13 @@
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s03",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.9,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s03",
+     "during": null,
+     "setup_statuses": null,
+     "variant_list": [],
+     "variants": []
     },
     "storypencil.new_scene": {
      "status": "OK",
@@ -1748,9 +1875,16 @@
      "own_editor": "button",
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-t04",
+     "saved_file": null,
+     "seconds": 1.8,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-t04",
      "during": null,
+     "setup_statuses": [
+      "OK",
+      "OK",
+      "OK",
+      "ERROR"
+     ],
      "setup": [
       "storypencil.duplicate_sound_in_edit_scene",
       "storypencil.setup",
@@ -1773,36 +1907,44 @@
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s06",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.8,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s06",
+     "during": null,
+     "setup_statuses": null,
+     "variant_list": [],
+     "variants": []
     },
     "storypencil.switch": {
      "status": "POLL_FAILED",
-     "detail": "poll() failed in modes SEQUENCER, SEQUENCER_PREVIEW, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER, SEQUENCER_ONLY_COLOR, SEQUENCER_ONLY_IMAGE, SEQUENCER_ONLY_SCENE, SEQUENCER_ONLY_SOUND",
+     "detail": "poll() failed in modes SEQUENCER, SEQUENCER_PREVIEW, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER, SEQUENCER_ONLY_COLOR, SEQUENCER_ONLY_IMAGE, SEQUENCER_ONLY_SCENE, SEQUENCER_ONLY_SOUND, OBJECT_TWO, POSE_TWO, CURVE, CURVE_TWO, EDIT_CURVE, EDIT_ONE_FACE",
      "stack": null,
      "mode": null,
      "area": null,
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s07",
+     "saved_file": null,
+     "seconds": 1.9,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s07",
      "during": null,
+     "setup_statuses": null,
      "after_setup": "POLL_FAILED"
     },
     "storypencil.sync_set_main": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:109\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 109, in __call__\n    ret = _op_call(self.idname_py(), kw)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:109\nLocation: blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py:107",
      "stack": null,
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.2,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s08",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.5,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s08",
+     "during": null,
+     "setup_statuses": null
     },
     "storypencil.sync_toggle_secondary": {
      "status": "OK",
@@ -1815,9 +1957,13 @@
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.2,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s09",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.5,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s09",
+     "during": null,
+     "setup_statuses": null,
+     "variant_list": [],
+     "variants": []
     },
     "storypencil.sync_window_bring_front": {
      "status": "NOT_FINISHED",
@@ -1830,9 +1976,12 @@
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.2,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s10",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.9,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s10",
+     "during": null,
+     "setup_statuses": null,
+     "after_setup": "setup did not work here (ERROR)"
     },
     "storypencil.tabswitch": {
      "status": "OK",
@@ -1845,9 +1994,13 @@
      "own_editor": "keymap",
      "test_files": null,
      "mouse": null,
+     "saved_file": null,
      "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-s11",
-     "during": null
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-s11",
+     "during": null,
+     "setup_statuses": null,
+     "variant_list": [],
+     "variants": []
     }
    },
    "recipe": {
@@ -2205,14 +2358,14 @@
       "label": "Mode New Window -> Switch with a second window open (save_mode)",
       "has_fallback": false,
       "status": "ERROR",
-      "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-recipe-1\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 106, in __call__\n    C_exec, C_undo = _BPyOpsSubModOp._parse_args(args)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 60, in _parse_args\n    raise ValueError(\"1-2 args execution context is supported\")\nValueError: 1-2 args execution context is supported",
+      "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-recipe-1\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 106, in __call__\n    C_exec, C_undo = _BPyOpsSubModOp._parse_args(args)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 60, in _parse_args\n    raise ValueError(\"1-2 args execution context is supported\")\nValueError: 1-2 args execution context is supported",
       "info": {
        "windows_before": 2,
        "windows_after": 2
       },
       "attempt": 1,
       "console": [
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-recipe-1\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 106, in __call__\n    C_exec, C_undo = _BPyOpsSubModOp._parse_args(args)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 60, in _parse_args\n    raise ValueError(\"1-2 args execution context is supported\")\nValueError: 1-2 args execution context is supported"
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-recipe-1\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 106, in __call__\n    C_exec, C_undo = _BPyOpsSubModOp._parse_args(args)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"blender\\blender-4.5.17-windows-x64\\4.5\\scripts\\modules\\bpy\\ops.py\", line 60, in _parse_args\n    raise ValueError(\"1-2 args execution context is supported\")\nValueError: 1-2 args execution context is supported"
       ],
       "hook_console": [],
       "console_count": 1
@@ -2259,10 +2412,10 @@
     "crashed": {},
     "attempts": 1,
     "runs": [
-     "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\4.5-recipe-1"
+     "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\4.5-recipe-1"
     ],
     "recipe_problems": [],
-    "seconds": 35.7
+    "seconds": 37.3
    },
    "gui": false,
    "draw": [
@@ -2351,7 +2504,7 @@
     "storypencil.sync_toggle_secondary",
     "storypencil.tabswitch"
    ],
-   "seconds": 53.4
+   "seconds": 49.9
   },
   "5.3": {
    "version": "5.3",
@@ -2385,6 +2538,7 @@
      "props": [
       "win_id"
      ],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -2410,6 +2564,7 @@
       "INTERNAL"
      ],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -2437,6 +2592,7 @@
       "UNDO"
      ],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": false,
       "DOPESHEET_EDITOR": false,
@@ -2469,6 +2625,7 @@
       "scene_name",
       "num_strips"
      ],
+     "variants": [],
      "poll": {
       "(no area)": false,
       "DOPESHEET_EDITOR": false,
@@ -2495,6 +2652,7 @@
      ],
      "options": [],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -2522,6 +2680,7 @@
       "UNDO"
      ],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -2549,6 +2708,7 @@
       "UNDO"
      ],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": false,
       "DOPESHEET_EDITOR": false,
@@ -2576,6 +2736,7 @@
      "props": [
       "win_id"
      ],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -2603,6 +2764,7 @@
      "props": [
       "win_id"
      ],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -2630,6 +2792,7 @@
      "props": [
       "win_id"
      ],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -2655,6 +2818,7 @@
       "INTERNAL"
      ],
      "props": [],
+     "variants": [],
      "poll": {
       "(no area)": true,
       "DOPESHEET_EDITOR": true,
@@ -2674,29 +2838,33 @@
     },
     "storypencil.create_secondary_window": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: src\\harness.py:92",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s02\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: src\\harness.py:92",
      "stack": null,
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s02",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.8,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s02",
+     "during": null,
+     "setup_statuses": null
     },
     "storypencil.duplicate_sound_in_edit_scene": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s03\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
      "stack": null,
      "mode": "SEQUENCER",
      "area": "SEQUENCE_EDITOR",
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s03",
-     "during": null
+     "saved_file": null,
+     "seconds": 2.2,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s03",
+     "during": null,
+     "setup_statuses": null
     },
     "storypencil.new_scene": {
      "status": "OK",
@@ -2709,9 +2877,16 @@
      "own_editor": "button",
      "test_files": null,
      "mouse": null,
-     "seconds": 8.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-t04w",
+     "saved_file": null,
+     "seconds": 9.4,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-t04w",
      "during": null,
+     "setup_statuses": [
+      "ERROR",
+      "ERROR",
+      "OK",
+      "ERROR"
+     ],
      "background_crash": [
       "blender::ed::vse::sequencer_add_generic_exec"
      ],
@@ -2728,43 +2903,49 @@
     },
     "storypencil.setup": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 175, in execute\n    bpy.ops.storypencil.new_scene()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py:175\nLocation: src\\harness.py:92",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 175, in execute\n    bpy.ops.storypencil.new_scene()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s06\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py:175\nLocation: src\\harness.py:92",
      "stack": null,
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s06",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.8,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s06",
+     "during": null,
+     "setup_statuses": null
     },
     "storypencil.switch": {
      "status": "POLL_FAILED",
-     "detail": "poll() failed in modes SEQUENCER, SEQUENCER_PREVIEW, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER, SEQUENCER_ONLY_COLOR, SEQUENCER_ONLY_IMAGE, SEQUENCER_ONLY_SCENE, SEQUENCER_ONLY_SOUND",
+     "detail": "poll() failed in modes SEQUENCER, SEQUENCER_PREVIEW, OBJECT, EDIT, SCULPT, VERTEX_PAINT, WEIGHT_PAINT, TEXTURE_PAINT, POSE, GP_OBJECT, GP_EDIT, GP_DRAW, CAMERA_VIEW, SEQUENCER, SEQUENCER_ONLY_COLOR, SEQUENCER_ONLY_IMAGE, SEQUENCER_ONLY_SCENE, SEQUENCER_ONLY_SOUND, OBJECT_TWO, POSE_TWO, CURVE, CURVE_TWO, EDIT_CURVE, EDIT_ONE_FACE",
      "stack": null,
      "mode": null,
      "area": null,
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.9,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s07",
+     "saved_file": null,
+     "seconds": 1.8,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s07",
      "during": null,
+     "setup_statuses": null,
      "after_setup": "POLL_FAILED"
     },
     "storypencil.sync_set_main": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py:99\nLocation: src\\harness.py:92",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 135, in execute\n    bpy.ops.wm.window_new_main()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Operator bpy.ops.wm.window_new_main.poll() failed, context is incorrect\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s08\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py:99\nLocation: src\\harness.py:92",
      "stack": null,
      "mode": "OBJECT",
      "area": "DOPESHEET_EDITOR",
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s08",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.8,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s08",
+     "during": null,
+     "setup_statuses": null
     },
     "storypencil.sync_toggle_secondary": {
      "status": "OK",
@@ -2777,9 +2958,13 @@
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s09",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.8,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s09",
+     "during": null,
+     "setup_statuses": null,
+     "variant_list": [],
+     "variants": []
     },
     "storypencil.sync_window_bring_front": {
      "status": "NOT_FINISHED",
@@ -2792,22 +2977,27 @@
      "own_editor": null,
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s10",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.9,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s10",
+     "during": null,
+     "setup_statuses": null,
+     "after_setup": "setup did not work here (ERROR, ERROR, ERROR)"
     },
     "storypencil.tabswitch": {
      "status": "ERROR",
-     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s11\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'\nLocation: src\\harness.py:92",
+     "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s11\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'\nLocation: src\\harness.py:92",
      "stack": null,
      "mode": "SEQUENCER",
      "area": "SEQUENCE_EDITOR",
      "own_editor": "keymap",
      "test_files": null,
      "mouse": null,
-     "seconds": 1.5,
-     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-s11",
-     "during": null
+     "saved_file": null,
+     "seconds": 1.9,
+     "dir": "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-s11",
+     "during": null,
+     "setup_statuses": null
     }
    },
    "recipe": {
@@ -2822,14 +3012,14 @@
       "status": "CRASH",
       "detail": "exit code 1",
       "stack": [
-       "blender.exe         :0x00007FF7E88015B0  blender::seq::tool_settings_overlap_mode_get",
-       "blender.exe         :0x00007FF7EBFE21E0  blender::ed::transform::applySeqSlide",
-       "blender.exe         :0x00007FF7EB87B1C0  blender::ed::transform::transformApply",
-       "blender.exe         :0x00007FF7EA267900  blender::ed::transform::transform_modal",
-       "blender.exe         :0x00007FF7E84E9380  blender::wm_handler_operator_call",
-       "blender.exe         :0x00007FF7E84E9D50  blender::wm_handlers_do_intern",
-       "blender.exe         :0x00007FF7E84E2A40  blender::wm_handlers_do",
-       "blender.exe         :0x00007FF7E84E1590  blender::wm_event_do_handlers"
+       "blender.exe         :0x00007FF61ECC15B0  blender::seq::tool_settings_overlap_mode_get",
+       "blender.exe         :0x00007FF6224A21E0  blender::ed::transform::applySeqSlide",
+       "blender.exe         :0x00007FF621D3B1C0  blender::ed::transform::transformApply",
+       "blender.exe         :0x00007FF620727900  blender::ed::transform::transform_modal",
+       "blender.exe         :0x00007FF61E9A9380  blender::wm_handler_operator_call",
+       "blender.exe         :0x00007FF61E9A9D50  blender::wm_handlers_do_intern",
+       "blender.exe         :0x00007FF61E9A2A40  blender::wm_handlers_do",
+       "blender.exe         :0x00007FF61E9A1590  blender::wm_event_do_handlers"
       ],
       "during": "c:setup:settle",
       "returned": "OK",
@@ -2872,11 +3062,11 @@
       "label": null,
       "has_fallback": false,
       "status": "ERROR",
-      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 768, in execute\n    strip = self.act_strip(context)\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 716, in act_strip\n    sequences = scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
+      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 768, in execute\n    strip = self.act_strip(context)\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 716, in act_strip\n    sequences = scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
       "info": null,
       "attempt": 2,
       "console": [
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 768, in execute\n    strip = self.act_strip(context)\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 716, in act_strip\n    sequences = scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 768, in execute\n    strip = self.act_strip(context)\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 716, in act_strip\n    sequences = scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
       ],
       "hook_console": []
      },
@@ -2919,11 +3109,11 @@
       "label": null,
       "has_fallback": false,
       "status": "ERROR",
-      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'\nLocation: src\\harness.py:92",
+      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'\nLocation: src\\harness.py:92",
       "info": null,
       "attempt": 2,
       "console": [
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'"
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 819, in execute\n    if context.active_sequence_strip and context.active_sequence_strip.type == 'META':\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'Context' object has no attribute 'active_sequence_strip'"
       ],
       "hook_console": []
      },
@@ -2966,11 +3156,11 @@
       "label": null,
       "has_fallback": false,
       "status": "ERROR",
-      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
+      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
       "info": null,
       "attempt": 2,
       "console": [
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 131, in execute\n    dispatch_sounds_in_scenes(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^\n        selected_scn_only=scene.storypencil_selected_scn_only,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        skip_mute=scene.storypencil_skip_sound_mute)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\sound.py\", line 99, in dispatch_sounds_in_scenes\n    for strip in edit.sequences:\n                 ^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
       ],
       "hook_console": [],
       "after": {
@@ -3003,11 +3193,11 @@
       "label": null,
       "has_fallback": false,
       "status": "ERROR",
-      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\render.py\", line 94, in execute\n    sequences = scene.sequence_editor.sequences_all\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences_all'\nLocation: src\\harness.py:92",
+      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\render.py\", line 94, in execute\n    sequences = scene.sequence_editor.sequences_all\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences_all'\nLocation: src\\harness.py:92",
       "info": null,
       "attempt": 2,
       "console": [
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\render.py\", line 94, in execute\n    sequences = scene.sequence_editor.sequences_all\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences_all'"
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\render.py\", line 94, in execute\n    sequences = scene.sequence_editor.sequences_all\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences_all'"
       ],
       "hook_console": [],
       "after": {
@@ -3037,14 +3227,14 @@
       "label": null,
       "has_fallback": false,
       "status": "ERROR",
-      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py:99\nLocation: src\\harness.py:92",
+      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py:99\nLocation: src\\harness.py:92",
       "info": null,
       "attempt": 2,
       "console": [
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):"
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 99, in execute\n    bpy.ops.storypencil.create_secondary_window()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nRuntimeError: Error: Python: Traceback (most recent call last):"
       ],
       "hook_console": [],
       "after": {
@@ -3061,16 +3251,16 @@
       "label": "frame_change_post handler while sync is on",
       "has_fallback": false,
       "status": "ERROR",
-      "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+      "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
       "info": {
        "frames": 4
       },
       "attempt": 2,
       "console": [
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
       ],
       "hook_console": [],
       "console_count": 4
@@ -3131,12 +3321,12 @@
       "label": null,
       "has_fallback": false,
       "status": "ERROR",
-      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
+      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'\nLocation: src\\harness.py:92",
       "info": null,
       "attempt": 2,
       "console": [
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 613, in sync_active_update\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 142, in execute\n    on_frame_changed()\n    ~~~~~~~~~~~~~~~~^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
       ],
       "hook_console": [],
       "after": {
@@ -3153,14 +3343,14 @@
       "label": "Mode New Window -> Switch with a second window open (save_mode)",
       "has_fallback": false,
       "status": "ERROR",
-      "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^\nValueError: 1-2 args execution context is supported",
+      "detail": "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^\nValueError: 1-2 args execution context is supported",
       "info": {
        "windows_before": 2,
        "windows_after": 2
       },
       "attempt": 2,
       "console": [
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^\nValueError: 1-2 args execution context is supported"
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\__init__.py\", line 79, in save_mode\n    bpy.ops.wm.window_close(c)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^\nValueError: 1-2 args execution context is supported"
       ],
       "hook_console": [],
       "console_count": 1
@@ -3173,16 +3363,16 @@
       "label": null,
       "has_fallback": false,
       "status": "ERROR",
-      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene\nLocation: src\\harness.py:92",
+      "detail": "Error: Python: Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene\nLocation: src\\harness.py:92",
       "info": null,
       "attempt": 2,
       "console": [
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
-       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\scene_tools.py\", line 81, in execute\n    bpy.ops.sequencer.scene_strip_add(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        frame_start=cfra_prv + offset, scene=scene_new.name)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Operator bpy.ops.sequencer.scene_strip_add.poll() Context missing sequencer scene",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'",
+       "Traceback (most recent call last):\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 455, in on_frame_changed\n    update_sync(bpy.context)\n    ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2\\config\\extensions\\user_default\\storypencil_storyboard_tools\\synchro.py\", line 475, in update_sync\n    sequences = main_scene.sequence_editor.sequences\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'SequenceEditor' object has no attribute 'sequences'"
       ],
       "hook_console": [],
       "after": {
@@ -3208,14 +3398,14 @@
       "status": "CRASH",
       "attempt": 1,
       "stack": [
-       "blender.exe         :0x00007FF7E88015B0  blender::seq::tool_settings_overlap_mode_get",
-       "blender.exe         :0x00007FF7EBFE21E0  blender::ed::transform::applySeqSlide",
-       "blender.exe         :0x00007FF7EB87B1C0  blender::ed::transform::transformApply",
-       "blender.exe         :0x00007FF7EA267900  blender::ed::transform::transform_modal",
-       "blender.exe         :0x00007FF7E84E9380  blender::wm_handler_operator_call",
-       "blender.exe         :0x00007FF7E84E9D50  blender::wm_handlers_do_intern",
-       "blender.exe         :0x00007FF7E84E2A40  blender::wm_handlers_do",
-       "blender.exe         :0x00007FF7E84E1590  blender::wm_event_do_handlers"
+       "blender.exe         :0x00007FF61ECC15B0  blender::seq::tool_settings_overlap_mode_get",
+       "blender.exe         :0x00007FF6224A21E0  blender::ed::transform::applySeqSlide",
+       "blender.exe         :0x00007FF621D3B1C0  blender::ed::transform::transformApply",
+       "blender.exe         :0x00007FF620727900  blender::ed::transform::transform_modal",
+       "blender.exe         :0x00007FF61E9A9380  blender::wm_handler_operator_call",
+       "blender.exe         :0x00007FF61E9A9D50  blender::wm_handlers_do_intern",
+       "blender.exe         :0x00007FF61E9A2A40  blender::wm_handlers_do",
+       "blender.exe         :0x00007FF61E9A1590  blender::wm_event_do_handlers"
       ],
       "detail": "exit code 1",
       "during": "c:setup:settle"
@@ -3223,11 +3413,11 @@
     },
     "attempts": 2,
     "runs": [
-     "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-1",
-     "reports\\tmp\\canary\\storypencil_storyboard_tools-20261201-223734\\5.3-recipe-2"
+     "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-1",
+     "reports\\tmp\\canary\\storypencil_storyboard_tools-20261202-182907\\5.3-recipe-2"
     ],
     "recipe_problems": [],
-    "seconds": 38.0
+    "seconds": 38.6
    },
    "gui": false,
    "draw": [
@@ -3316,7 +3506,7 @@
     "storypencil.sync_toggle_secondary",
     "storypencil.tabswitch"
    ],
-   "seconds": 66.3
+   "seconds": 63.0
   }
  }
 }
