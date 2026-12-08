@@ -1,0 +1,633 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>AddonCanary: CloudRig 2.2.34</title><style>
+:root{--bg:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e3e3e6;--card:#f6f6f8;--bad:#c62828;--badbg:#fdecea;
+--warn:#8a5a00;--warnbg:#fff4dc;--ok:#1b7f3b;--code:#f0f0f3;--link:#1a5fb4}
+@media (prefers-color-scheme:dark){:root{--bg:#18181b;--fg:#ececf0;--mut:#9d9da6;--line:#33333a;--card:#222227;
+--bad:#ff6b6b;--badbg:#3a1d1d;--warn:#f0b94a;--warnbg:#3a2e14;--ok:#5fd38b;--code:#2a2a30;--link:#7fb0ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:36px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+.meta{color:var(--mut);margin:0 0 20px}
+code{font:13px/1.4 ui-monospace,Consolas,monospace;background:var(--code);padding:1px 4px;border-radius:4px}
+pre{font:12.5px/1.45 ui-monospace,Consolas,monospace;background:var(--code);padding:10px;border-radius:6px;
+overflow:auto;white-space:pre-wrap;margin:6px 0}
+.cards{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 16px}
+.card{background:var(--card);border-radius:10px;padding:12px 16px;min-width:150px}
+.card b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.card span{color:var(--mut);font-size:13px}
+.card.bad b{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:13px;position:sticky;top:0;background:var(--bg)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.REGRESSION td,tr.fails-differently td{background:var(--badbg)}
+tr.suspicious td{background:var(--warnbg)}
+.st{white-space:nowrap}
+.cmp-REGRESSION{color:var(--bad);font-weight:700}
+details summary{cursor:pointer;color:var(--link)}
+ol.fix li{margin:0 0 12px}
+.hint{margin:4px 0}
+.mut{color:var(--mut)}
+.controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0;position:sticky;top:0;
+background:var(--bg);padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
+.controls input[type=search]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;
+background:var(--bg);color:var(--fg);min-width:240px}
+nav a{color:var(--link);margin-right:14px;text-decoration:none}
+body.only-bad tr.row:not(.REGRESSION):not(.fails-differently):not(.fails-in-new-old-not-tested){display:none}
+</style></head><body><main>
+<h1>AddonCanary: CloudRig 2.2.34</h1>
+<p class=meta>2026-12-08 · Blender <b>5.0.1</b> vs <b>5.3.0</b> · file <code>add-on-cloudrig-v2.2.34.zip</code></p>
+<div class=cards><div class='card '><b>0</b><span>regressions (✅ in 5.0, ❌/💥 in 5.3)</span></div><div class='card '><b>0</b><span>suspicious (✅ in 5.0, ⚠️ in 5.3)</span></div><div class='card '><b>29</b><span>broken in both</span></div><div class='card '><b>0</b><span>panel/menu regressions</span></div><div class='card '><b>0</b><span>regressions with other property values (4 runs)</span></div><div class='card '><b>0</b><span>removed names in the code, 0 places (not run, not counted)</span></div></div>
+<table style='width:auto'><tr><th>Version</th><th>✅</th><th>❌</th><th>💥</th><th>⚠️</th></tr><tr><td>5.0.1</td><td class=n>39</td><td class=n>29</td><td class=n>0</td><td class=n>31</td></tr><tr><td>5.3.0</td><td class=n>39</td><td class=n>29</td><td class=n>0</td><td class=n>31</td></tr></table>
+<p class=mut>Operators: 99. ✅ ran without errors · ❌ Python error (in the operator or in the console) · 💥 Blender crashed or hung · ⚠️ not tested, with the reason.</p>
+<nav><a href='#fix'>What to fix first</a><a href='#code'>Found in the code</a><a href='#ops'>Operators</a><a href='#variants'>Other property values</a><a href='#draw'>Panels and menus</a><a href='#how'>How it was run</a></nav>
+<h2 id=fix>What to fix first</h2>
+<p>Nothing that works in 5.0 is broken in 5.3.</p>
+<h2 id=code>Found in the code</h2>
+<p>Names that exist in 5.0 but not in 5.3, found by reading the add-on's code (nothing is run): also where no run reaches (operators that were not run, menus, handlers). <b>Sure</b>: only Blender has this name there; <i>possible</i>: maybe the add-on's own name, or a use it may already handle. Not counted in the numbers above.</p>
+<p>Nothing found in 100 files.</p>
+<h2 id=ops>Operators</h2>
+<div class=controls><label><input type=checkbox id=onlybad> only regressions</label><input type=search id=q placeholder='filter: operator, error, file…'></div>
+<table><tr><th>Operator</th><th>5.0</th><th>5.3</th><th>Compare</th><th>Tested by</th><th>Details (5.3)</th></tr>
+<tr class='row broken-in-both'><td><code>action.cloudrig_new</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: action_new</td><td>AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;action&#x27; and no __dict__ for setting new attributes (actions_ui.py:46)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\ui\actions_ui.py&quot;, line 46, in execute
+    active_setup.action = action
+    ^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;action&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\ui\actions_ui.py&quot;, line 46, in execute
+    active_setup.action = action
+    ^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;action&#x27; and no __dict__ for setting new attributes
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row broken-in-both'><td><code>armature.better_bone_duplicate</code></td><td class=st>❌ POLL_ERROR</td><td class=st>❌ POLL_ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene</td><td>AttributeError: type object &#x27;ARMATURE_OT_better_bone_duplicate&#x27; has no attribute &#x27;poll_message_set&#x27; (better_bone_extrude.py:129)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;src\probe.py&quot;, line 1193, in search
+    cls.poll(bpy.context)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s02\config\extensions\user_default\cloudrig\operators\better_bone_extrude.py&quot;, line 129, in poll
+    cls.poll_message_set(&quot;Active Armature must be in edit mode.&quot;)
+    ^^^^^^^^^^^^^^^^^^^^
+AttributeError: type object &#x27;ARMATURE_OT_better_bone_duplicate&#x27; has no attribute &#x27;poll_message_set&#x27;</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;src\probe.py&quot;, line 1193, in search
+    cls.poll(bpy.context)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s02\config\extensions\user_default\cloudrig\operators\better_bone_extrude.py&quot;, line 129, in poll
+    cls.poll_message_set(&quot;Active Armature must be in edit mode.&quot;)
+    ^^^^^^^^^^^^^^^^^^^^
+AttributeError: type object &#x27;ARMATURE_OT_better_bone_duplicate&#x27; has no attribute &#x27;poll_message_set&#x27;</pre></details></td></tr>
+<tr class='row none'><td><code>armature.better_bone_extrude</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: better_bone_extrude</td><td></td></tr>
+<tr class='row none'><td><code>armature.bone_collections_popup</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: bone_collections_popup</td><td></td></tr>
+<tr class='row none'><td><code>armature.cloudrig_create_bone_collections_ui</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: create_bone_collections_ui</td><td></td></tr>
+<tr class='row broken-in-both'><td><code>armature.flatten_ik_chain</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: flatten_ik_chain</td><td>AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;component_pbone_chain&#x27; (flatten_chain.py:61)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\operators\flatten_chain.py&quot;, line 61, in execute
+    pb_chain = comp.component_pbone_chain
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;component_pbone_chain&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\operators\flatten_chain.py&quot;, line 61, in execute
+    pb_chain = comp.component_pbone_chain
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;component_pbone_chain&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row broken-in-both'><td><code>armature.jump_to_bone</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene (OBJECT, DOPESHEET_EDITOR)</td><td>TypeError: Converting py args to operator properties: enum &quot;POSE&quot; not found in (&#x27;OBJECT&#x27;, &#x27;EDIT&#x27;, &#x27;SCULPT&#x27;, &#x27;VERTEX_PAINT&#x27;, &#x27;WEIGHT_PAINT&#x27;, &#x27;TEXTURE_PAINT&#x27;) (troubleshooting.py:995)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s07\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 995, in execute
+    bpy.ops.object.mode_set(mode=&#x27;POSE&#x27;)
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py&quot;, line 109, in __call__
+    ret = _op_call(self.idname_py(), kw)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Converting py args to operator properties: enum &quot;POSE&quot; not found in (&#x27;OBJECT&#x27;, &#x27;EDIT&#x27;, &#x27;SCULPT&#x27;, &#x27;VERTEX_PAINT&#x27;, &#x27;WEIGHT_PAINT&#x27;, &#x27;TEXTURE_PAINT&#x27;)
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s07\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 995, in execute
+    bpy.ops.object.mode_set(mode=&#x27;POSE&#x27;)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TypeError: Converting py args to operator properties: enum &quot;POSE&quot; not found in (&#x27;OBJECT&#x27;, &#x27;EDIT&#x27;, &#x27;SCULPT&#x27;, &#x27;VERTEX_PAINT&#x27;, &#x27;WEIGHT_PAINT&#x27;, &#x27;TEXTURE_PAINT&#x27;)
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>armature.post_process_new_bones</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: post_process_new_bones</td><td></td></tr>
+<tr class='row none'><td><code>armature.set_cloudrig_color_name_preset</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: set_bone_color_name_preset</td><td></td></tr>
+<tr class='row none'><td><code>armature.toggle_action_constraints</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: toggle_action_constraints</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>mesh.bone_chain_from_edge_loops</code></td><td class=st>⚠️ NOT_FINISHED</td><td class=st>⚠️ NOT_FINISHED</td><td class='cmp-'></td><td>standard scene (EDIT, VIEW_3D), its editor (by button)</td><td>it refused on the standard scene: Error: Found only 1 connected loop(s). Select at least 2 separate edge loops to form a chain.</td></tr>
+<tr class='row none'><td><code>mesh.return_to_pose_mode</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: return_to_pose_mode</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>object.cloudrig_cleanup_properties</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: cleanup_properties</td><td></td></tr>
+<tr class='row broken-in-both'><td><code>object.cloudrig_clear_single_keyframes</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: clear_single_keyframes</td><td>IndexError: bpy_prop_collection[index]: index 0 out of range, size 0 (troubleshooting.py:1383)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1383, in execute
+    action_setup = action_setups[self.action_setup_idx]
+                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: bpy_prop_collection[index]: index 0 out of range, size 0
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1383, in execute
+    action_setup = action_setups[self.action_setup_idx]
+                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: bpy_prop_collection[index]: index 0 out of range, size 0
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>object.cloudrig_copy_bone_collections</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: copy_bone_collections</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>object.cloudrig_delete_bone_collection</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: delete_bone_collection</td><td></td></tr>
+<tr class='row none'><td><code>object.cloudrig_delete_object</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (OBJECT, DOPESHEET_EDITOR)</td><td></td></tr>
+<tr class='row broken-in-both'><td><code>object.cloudrig_dismiss_warning</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene (OBJECT, DOPESHEET_EDITOR)</td><td>AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;operator&#x27; (troubleshooting.py:1611)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s18\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1611, in execute
+    if generator.active_log.operator == &#x27;object.cloudrig_dismiss_warning&#x27;:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;operator&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s18\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1611, in execute
+    if generator.active_log.operator == &#x27;object.cloudrig_dismiss_warning&#x27;:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;operator&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>object.cloudrig_edit_action_setup_popup</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: edit_action_setup_popup</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row broken-in-both'><td><code>object.cloudrig_jump_to_action_setup</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: jump_to_action_setup</td><td>UnboundLocalError: cannot access local variable &#x27;i&#x27; where it is not associated with a value (actions_ui.py:64)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\ui\actions_ui.py&quot;, line 64, in execute
+    self.report({&#x27;INFO&#x27;}, rpt_(&#x27;Set active action setup index to {index}.&#x27;).format(index=i))
+                                                                                         ^
+UnboundLocalError: cannot access local variable &#x27;i&#x27; where it is not associated with a value
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\ui\actions_ui.py&quot;, line 64, in execute
+    self.report({&#x27;INFO&#x27;}, rpt_(&#x27;Set active action setup index to {index}.&#x27;).format(index=i))
+                                                                                         ^
+UnboundLocalError: cannot access local variable &#x27;i&#x27; where it is not associated with a value
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>object.cloudrig_merge_actions_of_action_setups</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: merge_actions</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>object.cloudrig_metarig_add</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: metarig_add</td><td></td></tr>
+<tr class='row none'><td><code>object.cloudrig_metarig_toggle</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: metarig_toggle</td><td></td></tr>
+<tr class='row none'><td><code>object.cloudrig_push_to_metarig</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: push_to_metarig</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>object.cloudrig_rename_bone</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: rename_bone</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>object.cloudrig_rename_bone_coll</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: rename_bone_coll</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>object.cloudrig_rename_object</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: rename_object</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>object.cloudrig_render_widget_thumbnails</code></td><td class=st>⚠️ SKIPPED_DANGER</td><td class=st>⚠️ SKIPPED_DANGER</td><td class='cmp-'></td><td>standard scene</td><td>skipped as dangerous: renders and writes images</td></tr>
+<tr class='row none'><td><code>object.cloudrig_reparent_metarig_children</code></td><td class=st>⚠️ NOT_FINISHED</td><td class=st>⚠️ NOT_FINISHED</td><td class='cmp-'></td><td>recipe: reparent_metarig_children</td><td>it refused on the standard scene: Error: Target Rig has been removed. Generate the rig again.</td></tr>
+<tr class='row broken-in-both'><td><code>object.cloudrig_sample_add</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: sample_add</td><td>AssertionError: Object `Sample_CloudRig_Chain` failed to append from `reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\metarigs\MetaRigs.blend`. (__init__.py:150)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\metarigs\__init__.py&quot;, line 75, in execute
+    sample_obj = add_sample_to_current_rig(context, self.sample_name)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\metarigs\__init__.py&quot;, line 220, in add_sample_to_current_rig
+    sample_ob = append_sample(context, sample_name)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\metarigs\__init__.py&quot;, line 179, in append_sample
+    return append_metarig_or_sample(context, sample_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\metarigs\__init__.py&quot;, line 183, in append_metarig_or_sample
+    obj = append_obj_from_file(context, get_metarig_blend_path(), full_name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\metarigs\__init__.py&quot;, line 150, in append_obj_from_file
+    assert new_obj, f&quot;Object `{obj_name}` failed to append from `{blend_path}`.&quot;
+           ^^^^^^^
+AssertionError: Object `Sample_CloudRig_Chain` failed to append from `reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\metarigs\MetaRigs.blend`.
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\metarigs\__init__.py&quot;, line 75, in execute
+    sample_obj = add_sample_to_current_rig(context, self.sample_name)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\metarigs\__init__.py&quot;, line 220, in add_sample_to_current_rig
+    sample_ob = append_sample(context, sample_name)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\metarigs\__init__.py&quot;, line 179, in append_sample
+    return append_metarig_or_sample(context, sample_name)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\metarigs\__init__.py&quot;, line 183, in append_metarig_or_sample
+    obj = append_obj_from_file(context, get_metarig_blend_path(), full_name)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\metarigs\__init__.py&quot;, line 150, in append_obj_from_file
+    assert new_obj, f&quot;Object `{obj_name}` failed to append from `{blend_path}`.&quot;
+           ^^^^^^^
+AssertionError: Object `Sample_CloudRig_Chain` failed to append from `reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\metarigs\MetaRigs.blend`.
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row broken-in-both'><td><code>object.cloudrig_set_fcurve_defaults</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: set_fcurve_defaults</td><td>IndexError: bpy_prop_collection[index]: index 0 out of range, size 0 (troubleshooting.py:1409)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1409, in execute
+    action_setup = action_setups[self.action_setup_idx]
+                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: bpy_prop_collection[index]: index 0 out of range, size 0
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1409, in execute
+    action_setup = action_setups[self.action_setup_idx]
+                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: bpy_prop_collection[index]: index 0 out of range, size 0
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>object.cloudrig_set_param</code></td><td class=st>⚠️ NOT_FINISHED</td><td class=st>⚠️ NOT_FINISHED</td><td class='cmp-'></td><td>recipe: set_param</td><td>it refused on the standard scene: Error: Failed to set &quot;&quot; to &quot;&quot;: &#x27;bpy_prop_collection[key]: key &quot;&quot; not found&#x27;</td></tr>
+<tr class='row none'><td><code>object.cloudrig_split_action_slot</code></td><td class=st>⚠️ NOT_FINISHED</td><td class=st>⚠️ NOT_FINISHED</td><td class='cmp-'></td><td>recipe: split_action_slot</td><td>it refused on the standard scene: Error: Action Setup not found.</td></tr>
+<tr class='row none'><td><code>object.cloudrig_swap_bone_shape</code></td><td class=st>⚠️ NOT_FINISHED</td><td class=st>⚠️ NOT_FINISHED</td><td class='cmp-'></td><td>recipe: swap_bone_shape</td><td>it refused on the standard scene: Error: One of &quot;&quot; or &quot;&quot; were not found.</td></tr>
+<tr class='row broken-in-both'><td><code>object.cloudrig_tweak_bone_rest_pose</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene (OBJECT, DOPESHEET_EDITOR)</td><td>AttributeError: &#x27;Mesh&#x27; object has no attribute &#x27;edit_bones&#x27; (troubleshooting.py:1556)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s35\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1556, in execute
+    ebone = metarig.data.edit_bones.get(self.bone_name)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;Mesh&#x27; object has no attribute &#x27;edit_bones&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s35\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1556, in execute
+    ebone = metarig.data.edit_bones.get(self.bone_name)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;Mesh&#x27; object has no attribute &#x27;edit_bones&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>object.cloudrig_unlink_widget</code></td><td class=st>⚠️ NOT_FINISHED</td><td class=st>⚠️ NOT_FINISHED</td><td class='cmp-'></td><td>recipe: unlink_widget</td><td>it refused on the standard scene: Error: Custom Shape Collection had been removed.</td></tr>
+<tr class='row broken-in-both'><td><code>object.property_unset</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene (OBJECT, DOPESHEET_EDITOR)</td><td>ValueError: not enough values to unpack (expected 2, got 1) (troubleshooting.py:1730)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s37\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1730, in execute
+    rna_path, prop_name = self.rna_path.rsplit(&quot;.&quot;, 1)
+    ^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s37\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1730, in execute
+    rna_path, prop_name = self.rna_path.rsplit(&quot;.&quot;, 1)
+    ^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>object.rename_with_symmetry</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (OBJECT, VIEW_3D), its editor (by keymap)</td><td></td></tr>
+<tr class='row none'><td><code>pose.armature_reset</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: armature_reset</td><td></td></tr>
+<tr class='row broken-in-both'><td><code>pose.assign_selected_custom_shape</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene (POSE, VIEW_3D)</td><td>ValueError: Widget not found: &#x27;&#x27; (widgets.py:26)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s40\config\extensions\user_default\cloudrig\operators\pie_custom_shapes.py&quot;, line 163, in execute
+    widget = ensure_widget(self.widget_name, overwrite=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s40\config\extensions\user_default\cloudrig\rig_component_features\widgets\widgets.py&quot;, line 26, in ensure_widget
+    raise ValueError(f&quot;Widget not found: &#x27;{wgt_name}&#x27;&quot;)
+ValueError: Widget not found: &#x27;&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s40\config\extensions\user_default\cloudrig\operators\pie_custom_shapes.py&quot;, line 163, in execute
+    widget = ensure_widget(self.widget_name, overwrite=False)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s40\config\extensions\user_default\cloudrig\rig_component_features\widgets\widgets.py&quot;, line 26, in ensure_widget
+    raise ValueError(f&quot;Widget not found: &#x27;{wgt_name}&#x27;&quot;)
+ValueError: Widget not found: &#x27;&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>pose.assign_selected_object_as_custom_shape</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>standard scene</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_add_child_property_to_ui</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: add_child_property_to_ui</td><td>AttributeError: &#x27;CLOUDRIG_OT_add_child_property_to_ui&#x27; object has no attribute &#x27;err_msg&#x27; (properties_ui.py:647)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\properties_ui.py&quot;, line 647, in execute
+    if self.err_msg:
+       ^^^^^^^^^^^^
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\scripts\modules\_bpy_types.py&quot;, line 1024, in __getattribute__
+    return super().__getattribute__(attr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;CLOUDRIG_OT_add_child_property_to_ui&#x27; object has no attribute &#x27;err_msg&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\properties_ui.py&quot;, line 647, in execute
+    if self.err_msg:
+       ^^^^^^^^^^^^
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\scripts\modules\_bpy_types.py&quot;, line 1108, in __getattribute__
+    return super().__getattribute__(attr)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+AttributeError: &#x27;CLOUDRIG_OT_add_child_property_to_ui&#x27; object has no attribute &#x27;err_msg&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_add_property_to_ui</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: add_property_to_ui</td><td>AttributeError: &#x27;CLOUDRIG_OT_add_property_to_ui&#x27; object has no attribute &#x27;err_msg&#x27; (properties_ui.py:647)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\properties_ui.py&quot;, line 647, in execute
+    if self.err_msg:
+       ^^^^^^^^^^^^
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\scripts\modules\_bpy_types.py&quot;, line 1024, in __getattribute__
+    return super().__getattribute__(attr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;CLOUDRIG_OT_add_property_to_ui&#x27; object has no attribute &#x27;err_msg&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\properties_ui.py&quot;, line 647, in execute
+    if self.err_msg:
+       ^^^^^^^^^^^^
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\scripts\modules\_bpy_types.py&quot;, line 1108, in __getattribute__
+    return super().__getattribute__(attr)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+AttributeError: &#x27;CLOUDRIG_OT_add_property_to_ui&#x27; object has no attribute &#x27;err_msg&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_assign_component_type</code></td><td class=st>⚠️ NOT_FINISHED</td><td class=st>⚠️ NOT_FINISHED</td><td class='cmp-'></td><td>recipe: assign_component_type</td><td>it refused on the standard scene: Error: A bone must be selected.</td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_bone_set_collection_add</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: bone_set_collection_add</td><td>AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;collections&#x27; (bone_set.py:471)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\bone_set.py&quot;, line 471, in execute
+    bone_set.collections.add()
+    ^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;collections&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\bone_set.py&quot;, line 471, in execute
+    bone_set.collections.add()
+    ^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;collections&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_bone_set_collection_remove</code></td><td class=st>❌ POLL_ERROR</td><td class=st>❌ POLL_ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene</td><td>AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;active_bone_set&#x27; (bone_set.py:487)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;src\probe.py&quot;, line 1193, in search
+    cls.poll(bpy.context)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s46\config\extensions\user_default\cloudrig\rig_component_features\bone_set.py&quot;, line 487, in poll
+    bone_set = component.active_bone_set
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;active_bone_set&#x27;</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;src\probe.py&quot;, line 1193, in search
+    cls.poll(bpy.context)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s46\config\extensions\user_default\cloudrig\rig_component_features\bone_set.py&quot;, line 487, in poll
+    bone_set = component.active_bone_set
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;active_bone_set&#x27;</pre></details></td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_bone_set_collection_reset</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: bone_set_collection_reset</td><td>AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;name&#x27; (properties.py:390)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\bone_set.py&quot;, line 520, in execute
+    component.reset_collections_of_bone_set(component.active_bone_set)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\properties.py&quot;, line 390, in reset_collections_of_bone_set
+    ui_bone_set = self.ui_bone_sets[bone_set.name]
+                                    ^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;name&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\bone_set.py&quot;, line 520, in execute
+    component.reset_collections_of_bone_set(component.active_bone_set)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\properties.py&quot;, line 390, in reset_collections_of_bone_set
+    ui_bone_set = self.ui_bone_sets[bone_set.name]
+                                    ^^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;name&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_collection_add</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: collection_add</td><td></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_collection_assign</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: collection_assign</td><td></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_collection_clipboard_copy</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: collection_clipboard_copy</td><td></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_collection_clipboard_paste</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: collection_clipboard_paste</td><td></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_collection_delete</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: collection_delete</td><td></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_collection_select</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: collection_select</td><td></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_collections_reveal_all</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: collections_reveal_all</td><td></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_copy_component</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: copy_component</td><td></td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_edit_property_in_ui</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: edit_property_in_ui</td><td>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0) (properties_ui.py:782)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\python\Lib\json\decoder.py&quot;, line 355, in raw_decode
+    raise JSONDecodeError(&quot;Expecting value&quot;, s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\properties_ui.py&quot;, line 782, in execute
+    ui_path = json.loads(self.ui_path)
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\python\Lib\json\__init__.py&quot;, line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\python\Lib\json\decoder.py&quot;, line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\python\Lib\json\decoder.py&quot;, line 363, in raw_decode
+    raise JSONDecodeError(&quot;Expecting value&quot;, s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_generate</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: generate</td><td></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_keyframe_all_settings</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: keyframe_all_settings</td><td></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_lock_ik_axes</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: lock_ik_axes</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>pose.cloudrig_refresh_widget_list</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (OBJECT, DOPESHEET_EDITOR)</td><td></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_remove_component_type</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: remove_component_type</td><td></td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_remove_property_from_ui</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: remove_property_from_ui</td><td>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0) (properties_ui.py:838)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\python\Lib\json\decoder.py&quot;, line 355, in raw_decode
+    raise JSONDecodeError(&quot;Expecting value&quot;, s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\properties_ui.py&quot;, line 838, in execute
+    ui_path = json.loads(self.ui_path)
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\python\Lib\json\__init__.py&quot;, line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\python\Lib\json\decoder.py&quot;, line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\python\Lib\json\decoder.py&quot;, line 363, in raw_decode
+    raise JSONDecodeError(&quot;Expecting value&quot;, s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_reorder_collections</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene (OBJECT, DOPESHEET_EDITOR), simulated mouse in the middle of the Dope Sheet</td><td>AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;data&#x27; (cloudrig.py:2916)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s63m\config\extensions\user_default\cloudrig\generation\cloudrig.py&quot;, line 2916, in invoke
+    self.collection = rig.data.collections_all.get(self.collection_name)
+                      ^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;data&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s63m\config\extensions\user_default\cloudrig\generation\cloudrig.py&quot;, line 2916, in invoke
+    self.collection = rig.data.collections_all.get(self.collection_name)
+                      ^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;data&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_reorder_component</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: reorder_component</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_reorder_rows</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: reorder_rows</td><td>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0) (properties_ui.py:926)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\python\Lib\json\decoder.py&quot;, line 355, in raw_decode
+    raise JSONDecodeError(&quot;Expecting value&quot;, s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\properties_ui.py&quot;, line 926, in execute
+    ui_path = json.loads(self.ui_path)
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\python\Lib\json\__init__.py&quot;, line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\python\Lib\json\decoder.py&quot;, line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\python\Lib\json\decoder.py&quot;, line 363, in raw_decode
+    raise JSONDecodeError(&quot;Expecting value&quot;, s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_select_parent_bone</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>recipe: select_parent_bone</td><td></td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_set_default_parent</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: set_default_parent</td><td>IndexError: bpy_prop_collection[index]: index 0 out of range, size 0 (parenting.py:89)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\parenting.py&quot;, line 89, in execute
+    clicked_slot = parent_slots[self.parent_idx]
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+IndexError: bpy_prop_collection[index]: index 0 out of range, size 0
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\rig_component_features\parenting.py&quot;, line 89, in execute
+    clicked_slot = parent_slots[self.parent_idx]
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+IndexError: bpy_prop_collection[index]: index 0 out of range, size 0
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_snap_bake</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: snap_bake</td><td>ValueError: Bone not found in rig: ``. (&lt;string&gt;:269)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 585, in execute
+  File &quot;&lt;string&gt;&quot;, line 247, in init
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\scripts\modules\_bpy_types.py&quot;, line 1024, in __getattribute__
+    return super().__getattribute__(attr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 275, in prop_value
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\scripts\modules\_bpy_types.py&quot;, line 1024, in __getattribute__
+    return super().__getattribute__(attr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 269, in prop_pbone
+ValueError: Bone not found in rig: ``.
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 585, in execute
+  File &quot;&lt;string&gt;&quot;, line 247, in init
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\scripts\modules\_bpy_types.py&quot;, line 1108, in __getattribute__
+    return super().__getattribute__(attr)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 275, in prop_value
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\scripts\modules\_bpy_types.py&quot;, line 1108, in __getattribute__
+    return super().__getattribute__(attr)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 269, in prop_pbone
+ValueError: Bone not found in rig: ``.
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_switch_parent_bake</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: switch_parent_bake</td><td>ValueError: Bone not found in rig: ``. (&lt;string&gt;:269)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 669, in execute
+  File &quot;&lt;string&gt;&quot;, line 247, in init
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\scripts\modules\_bpy_types.py&quot;, line 1024, in __getattribute__
+    return super().__getattribute__(attr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 275, in prop_value
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\scripts\modules\_bpy_types.py&quot;, line 1024, in __getattribute__
+    return super().__getattribute__(attr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 269, in prop_pbone
+ValueError: Bone not found in rig: ``.
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 669, in execute
+  File &quot;&lt;string&gt;&quot;, line 247, in init
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\scripts\modules\_bpy_types.py&quot;, line 1108, in __getattribute__
+    return super().__getattribute__(attr)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 275, in prop_value
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\scripts\modules\_bpy_types.py&quot;, line 1108, in __getattribute__
+    return super().__getattribute__(attr)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 269, in prop_pbone
+ValueError: Bone not found in rig: ``.
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_symmetrize_components</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: symmetrize_components</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row broken-in-both'><td><code>pose.cloudrig_toggle_ikfk_bake</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: toggle_ikfk_bake</td><td>ValueError: Bone not found in rig: ``. (&lt;string&gt;:269)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 742, in execute
+  File &quot;&lt;string&gt;&quot;, line 247, in init
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\scripts\modules\_bpy_types.py&quot;, line 1024, in __getattribute__
+    return super().__getattribute__(attr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 275, in prop_value
+  File &quot;blender\blender-5.0.1-windows-x64\5.0\scripts\modules\_bpy_types.py&quot;, line 1024, in __getattribute__
+    return super().__getattribute__(attr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 269, in prop_pbone
+ValueError: Bone not found in rig: ``.
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 742, in execute
+  File &quot;&lt;string&gt;&quot;, line 247, in init
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\scripts\modules\_bpy_types.py&quot;, line 1108, in __getattribute__
+    return super().__getattribute__(attr)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 275, in prop_value
+  File &quot;blender\blender-5.3.0-windows-x64\5.3\scripts\modules\_bpy_types.py&quot;, line 1108, in __getattribute__
+    return super().__getattribute__(attr)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File &quot;&lt;string&gt;&quot;, line 269, in prop_pbone
+ValueError: Bone not found in rig: ``.
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>pose.cloudrig_troubleshoot_rotationmode</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: troubleshoot_rotationmode</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>pose.copy_custom_shape_to_selected_bones</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (pose mode, two selected bones, VIEW_3D)</td><td></td></tr>
+<tr class='row none'><td><code>pose.delete_selected</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (POSE, VIEW_3D)</td><td></td></tr>
+<tr class='row none'><td><code>pose.disconnect_selected</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (pose mode, two selected bones, VIEW_3D), after the add-on&#x27;s own operators</td><td></td></tr>
+<tr class='row none'><td><code>pose.dissolve_selected</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (pose mode, two selected bones, VIEW_3D), after the add-on&#x27;s own operators</td><td></td></tr>
+<tr class='row none'><td><code>pose.duplicate_and_edit_widget_of_selected_bones</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: duplicate_edit_widget</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>pose.edit_bone_display_props</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (POSE, VIEW_3D)</td><td></td></tr>
+<tr class='row none'><td><code>pose.edit_widget_of_selected_bones</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: edit_widget</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>pose.parent_active_to_all_selected</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (pose mode, two selected bones, VIEW_3D)</td><td></td></tr>
+<tr class='row none'><td><code>pose.parent_and_connect</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (pose mode, two selected bones, VIEW_3D)</td><td></td></tr>
+<tr class='row broken-in-both'><td><code>pose.parent_object_to_selected_bones</code></td><td class=st>❌ POLL_ERROR</td><td class=st>❌ POLL_ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene</td><td>TypeError: &#x27;NoneType&#x27; object is not iterable (rig.py:108)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;src\probe.py&quot;, line 1193, in search
+    cls.poll(bpy.context)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s82\config\extensions\user_default\cloudrig\operators\pie_bone_parenting.py&quot;, line 334, in poll
+    if not get_selected_bone_tuples(context):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s82\config\extensions\user_default\cloudrig\utils\rig.py&quot;, line 108, in get_selected_bone_tuples
+    bone_tuples = [(pb.id_data, pb.bone) for pb in context.selected_pose_bones]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: &#x27;NoneType&#x27; object is not iterable</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;src\probe.py&quot;, line 1193, in search
+    cls.poll(bpy.context)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s82\config\extensions\user_default\cloudrig\operators\pie_bone_parenting.py&quot;, line 334, in poll
+    if not get_selected_bone_tuples(context):
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s82\config\extensions\user_default\cloudrig\utils\rig.py&quot;, line 108, in get_selected_bone_tuples
+    bone_tuples = [(pb.id_data, pb.bone) for pb in context.selected_pose_bones]
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: &#x27;NoneType&#x27; object is not iterable</pre></details></td></tr>
+<tr class='row none'><td><code>pose.parent_selected_to_active</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (pose mode, two selected bones, VIEW_3D)</td><td></td></tr>
+<tr class='row none'><td><code>pose.reload_selected_shapes</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: reload_shapes</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row broken-in-both'><td><code>pose.scale_custom_shape</code></td><td class=st>❌ POLL_ERROR</td><td class=st>❌ POLL_ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene</td><td>TypeError: &#x27;NoneType&#x27; object is not iterable (scale_custom_shape.py:38)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;src\probe.py&quot;, line 1193, in search
+    cls.poll(bpy.context)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s85m\config\extensions\user_default\cloudrig\operators\scale_custom_shape.py&quot;, line 38, in poll
+    bones = [pb for pb in get_pbones_of_selected(context, whole_ebone=True) if poll_bone(pb)]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: &#x27;NoneType&#x27; object is not iterable</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;src\probe.py&quot;, line 1193, in search
+    cls.poll(bpy.context)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s85m\config\extensions\user_default\cloudrig\operators\scale_custom_shape.py&quot;, line 38, in poll
+    bones = [pb for pb in get_pbones_of_selected(context, whole_ebone=True) if poll_bone(pb)]
+                          ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: &#x27;NoneType&#x27; object is not iterable</pre></details></td></tr>
+<tr class='row none'><td><code>pose.select_bone_by_name</code></td><td class=st>⚠️ NOT_FINISHED</td><td class=st>⚠️ NOT_FINISHED</td><td class='cmp-'></td><td>standard scene (POSE, VIEW_3D)</td><td>it refused on the standard scene: Error: Bone name not found in rig:</td></tr>
+<tr class='row none'><td><code>pose.select_bone_by_name_relation</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (POSE, VIEW_3D)</td><td></td></tr>
+<tr class='row broken-in-both'><td><code>pose.select_by_name_search</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>recipe: select_by_name_search</td><td>AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;id_data&#x27; (cloudrig.py:384)<details><summary>error text in 5.0</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\operators\pie_bone_selection_ops.py&quot;, line 230, in execute
+    reveal_and_select_bone(context, bone, extend_selection=self.extend_selection)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\operators\pie_bone_selection_ops.py&quot;, line 296, in reveal_and_select_bone
+    reveal_bone(bone)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\generation\cloudrig.py&quot;, line 375, in reveal_bone
+    ensure_visible_bone_collection(bone)
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-recipe-1\config\extensions\user_default\cloudrig\generation\cloudrig.py&quot;, line 384, in ensure_visible_bone_collection
+    armature = bone.id_data
+               ^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;id_data&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\operators\pie_bone_selection_ops.py&quot;, line 230, in execute
+    reveal_and_select_bone(context, bone, extend_selection=self.extend_selection)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\operators\pie_bone_selection_ops.py&quot;, line 296, in reveal_and_select_bone
+    reveal_bone(bone)
+    ~~~~~~~~~~~^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\generation\cloudrig.py&quot;, line 375, in reveal_bone
+    ensure_visible_bone_collection(bone)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-recipe-1\config\extensions\user_default\cloudrig\generation\cloudrig.py&quot;, line 384, in ensure_visible_bone_collection
+    armature = bone.id_data
+               ^^^^^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;id_data&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>pose.separate_selected_bones</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (POSE, VIEW_3D)</td><td></td></tr>
+<tr class='row none'><td><code>pose.symmetrize_rigging</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: symmetrize_rigging</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>pose.unassign_custom_shape</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>recipe: unassign_custom_shape</td><td>poll() did not pass in any mode/area</td></tr>
+<tr class='row none'><td><code>pose.unparent_selected</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (pose mode, two selected bones, VIEW_3D), after the add-on&#x27;s own operators</td><td></td></tr>
+<tr class='row none'><td><code>preferences.set_bone_color_presets</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (OBJECT, DOPESHEET_EDITOR)</td><td></td></tr>
+<tr class='row none'><td><code>scene.cloudrig_ensure_shape_housekeeping_scripts</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (OBJECT, DOPESHEET_EDITOR)</td><td></td></tr>
+<tr class='row broken-in-both'><td><code>scene.link_object_by_name</code></td><td class=st>❌ ERROR</td><td class=st>❌ ERROR</td><td class='cmp-broken-in-both'>broken in both</td><td>standard scene (OBJECT, DOPESHEET_EDITOR)</td><td>AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;name&#x27; (troubleshooting.py:1596)<details><summary>error text in 5.0</summary><pre>Error: Couldn&#x27;t find .
+Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.0-s95\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1596, in execute
+    self.report({&#x27;INFO&#x27;}, rpt_(&quot;Linked {object} to {scene}.&quot;).format(object=obj.name, scene=context.scene.name))
+                                                                            ^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;name&#x27;
+Location: blender\blender-5.0.1-windows-x64\5.0\scripts\modules\bpy\ops.py:107</pre></details><details><summary>error text in 5.3</summary><pre>Error: Couldn&#x27;t find .
+Error: Python: Traceback (most recent call last):
+  File &quot;reports\tmp\canary\cloudrig-20261208-132300\5.3-s95\config\extensions\user_default\cloudrig\generation\troubleshooting.py&quot;, line 1596, in execute
+    self.report({&#x27;INFO&#x27;}, rpt_(&quot;Linked {object} to {scene}.&quot;).format(object=obj.name, scene=context.scene.name))
+                                                                            ^^^^^^^^
+AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;name&#x27;
+Location: src\harness.py:92</pre></details></td></tr>
+<tr class='row none'><td><code>window.restore_deleted_hotkeys</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>standard scene (OBJECT, DOPESHEET_EDITOR)</td><td></td></tr>
+<tr class='row none'><td><code>wm.cloudrig_python_autorun_popup</code></td><td class=st>⚠️ SKIPPED_DANGER</td><td class=st>⚠️ SKIPPED_DANGER</td><td class='cmp-'></td><td>standard scene</td><td>skipped as dangerous: saves .blend or preferences</td></tr>
+<tr class='row none'><td><code>wm.cloudrig_report_bug</code></td><td class=st>⚠️ SKIPPED_DANGER</td><td class=st>⚠️ SKIPPED_DANGER</td><td class='cmp-'></td><td>standard scene</td><td>skipped as dangerous: uses the network or a browser</td></tr>
+<tr class='row none'><td><code>wm.cloudrig_template_script_create</code></td><td class=st>⚠️ POLL_FAILED</td><td class=st>⚠️ POLL_FAILED</td><td class='cmp-'></td><td>standard scene</td><td>poll() did not pass in any mode/area</td></tr>
+</table>
+<h2 id=variants>Other property values</h2>
+<p>Every operator that ran ✅ in 5.0 with its default values was run again with other values of its own properties (each other item of an enum, each bool flipped), 5.3 with the same values. 4 runs of 3 operators; all give the same result in both versions.</p>
+<h2 id=draw>Panels and menus</h2><p>Everything the add-on draws, each <code>draw()</code> called once in an area of its editor. Blender hides these errors: the panel or menu item just disappears.</p>
+<table><tr><th>Item</th><th>5.0</th><th>5.3</th><th>Compare</th><th>Kind, editor</th><th>Details</th></tr>
+<tr class='row none'><td><code>CLOUDRIG_MT_collections_quick_select</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Menu, —</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>CLOUDRIG_MT_collections_specials</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Menu, —</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>CLOUDRIG_MT_metarigs</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu, —</td><td></td></tr>
+<tr class='row none'><td><code>CLOUDRIG_MT_pie_bone_parenting</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu, —</td><td></td></tr>
+<tr class='row none'><td><code>CLOUDRIG_MT_pie_bone_specials</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu, —</td><td></td></tr>
+<tr class='row none'><td><code>CLOUDRIG_MT_pie_edit_custom_shape</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu, —</td><td></td></tr>
+<tr class='row none'><td><code>CLOUDRIG_MT_pie_select_bone</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu, —</td><td></td></tr>
+<tr class='row none'><td><code>CLOUDRIG_MT_rig_samples</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu, —</td><td></td></tr>
+<tr class='row none'><td><code>CLOUDRIG_PT_base</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Panel, VIEW_3D</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>CLOUDRIG_PT_collections_filter</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Panel, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>CLOUDRIG_PT_collections_sidebar</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Panel, VIEW_3D</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>CLOUDRIG_PT_hotkeys_panel</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Panel, VIEW_3D</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>CLOUDRIG_PT_rig_component</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Panel, PROPERTIES</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>CLOUDRIG_PT_settings</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Panel, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>DOPESHEET_HT_header:draw_toggle_but</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Header item, DOPESHEET_EDITOR</td><td></td></tr>
+<tr class='row none'><td><code>POSE_MT_pie_bone_constraint_targets</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Menu, —</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>POSE_MT_pie_child_bones</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Menu, —</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>POSE_MT_pie_constrained_bones</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Menu, —</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>POSE_PT_cloudrig_popover</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Panel, VIEW_3D</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>POSE_PT_cloudrig_properties</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Panel, PROPERTIES</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+<tr class='row none'><td><code>TOPBAR_MT_edit_armature_add:draw_cloudrig_samples_menu</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu item, —</td><td></td></tr>
+<tr class='row none'><td><code>VIEW3D_HT_header:draw_cloudrig_popover</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Header item, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>VIEW3D_MT_armature_add:draw_cloudrig_metarig_menu</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu item, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>VIEW3D_MT_cloudrig</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>VIEW3D_MT_editor_menus:draw_cloudrig_menu</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu item, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>VIEW3D_MT_mesh_add:draw_menu_entry</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu item, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>VIEW3D_MT_pose:draw_menu_entry</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu item, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>VIEW3D_MT_transform_armature:draw_scale_custom_shape_op</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu item, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>VIEW3D_MT_view:draw_menu</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Menu item, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>VIEW3D_PT_overlay:draw_overlay_panel</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td>Panel item, VIEW_3D</td><td></td></tr>
+<tr class='row none'><td><code>pose.edit_bone_display_props</code></td><td class=st>⚠️ POLL_FALSE</td><td class=st>⚠️ POLL_FALSE</td><td class='cmp-'></td><td>Panel, PROPERTIES</td><td>poll() is False on the standard scene (not shown, not drawn)</td></tr>
+</table>
+<h2>Other checks (not operators)</h2><table><tr><th>Check</th><th>5.0</th><th>5.3</th><th>Compare</th><th></th><th>Details</th></tr>
+<tr class='row none'><td><code>the generated rig after the pose-mode operators</code></td><td class=st>✅ OK</td><td class=st>✅ OK</td><td class='cmp-'></td><td></td><td></td></tr>
+</table>
+<h2>Why ⚠️</h2><ul><li>poll() did not pass in any mode/area: 40</li><li>did nothing with default values (needs a dialog or some state): 16</li><li>skipped as dangerous: 6</li></ul>
+<h2 id=how>How it was run</h2><p>Every operator in its own Blender process on a standard scene (a cube, an armature, Grease Pencil, a camera, an annotation, sequencer strips, markers), modes and editors tried until <code>poll()</code> passes; without network (a dead proxy); dangerous operators (files, network, closing Blender) are not run. The Markdown report next to this file has the details.</p>
+<p class=mut>Time: 5.0.1 410.3 s, 5.3.0 286.1 s. Made with AddonCanary 0.4.0.</p>
+</main><script>
+(function(){
+  var box=document.getElementById('onlybad'), q=document.getElementById('q');
+  function apply(){
+    document.body.classList.toggle('only-bad', box.checked);
+    var t=q.value.toLowerCase();
+    document.querySelectorAll('tr.row').forEach(function(tr){
+      tr.style.display = (!t || tr.textContent.toLowerCase().indexOf(t)>=0) ? '' : 'none';
+    });
+  }
+  box.addEventListener('change',apply); q.addEventListener('input',apply);
+})();
+</script></body></html>
