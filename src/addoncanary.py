@@ -1275,6 +1275,8 @@ def main():
     ap.add_argument("--name", help="report file name without extension (default: <add-on id>-<date>)")
     ap.add_argument("--expect", default="auto",
                     help="table to check against, 'auto' (tests/expected/<id>.json if it exists) or 'none'")
+    ap.add_argument("--fail-on-regressions", action="store_true",
+                    help="exit code 3 when the report has regressions (for CI: the build fails)")
     ap.add_argument("--no-hints", action="store_true",
                     help="no 💡 fix hints (they need one extra Blender start per build, cached afterwards)")
     ap.add_argument("--no-code-scan", action="store_true",
@@ -1388,7 +1390,12 @@ def check(a):
     htmlreport.write_html(rep, versions, base + ".html", sys.modules[__name__])
     say(f"\nreport: {scrub(base)}.md\n        {scrub(base)}.html (one file, opens in a browser)\n        {scrub(base)}.json")
     e = rep.get("expected")
-    return 1 if e and e["mismatches"] else 0
+    if e and e["mismatches"]:
+        return 1
+    sm = rep.get("summary", {})
+    if a.fail_on_regressions and (sm.get("regressions") or (sm.get("draw") or {}).get("regressions")):
+        return 3
+    return 0
 
 
 if __name__ == "__main__":

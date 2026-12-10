@@ -1,0 +1,82 @@
+name: AddonCanary
+description: Run every operator of a Blender add-on in two Blender versions and fail when something that worked in the old version breaks in the new one.
+branding:
+  icon: activity
+  color: yellow
+
+inputs:
+  addon:
+    description: Path to the add-on (.zip, extension or legacy, or a single .py) relative to the workspace.
+    required: true
+  old:
+    description: Blender version to compare from (a release, e.g. 5.3).
+    default: "5.3"
+  new:
+    description: Blender version to compare to. A series without a release yet (e.g. 5.4) uses the newest daily alpha build.
+    default: "5.4"
+  fail-on-regressions:
+    description: Fail the step when an operator that worked in the old version breaks in the new one.
+    default: "true"
+  jobs:
+    description: How many Blender processes run at a time (default - one per CPU, at most 4).
+    default: ""
+  extra-args:
+    description: More arguments for addoncanary.py, for example "--recipe my_recipe.py".
+    default: ""
+
+outputs:
+  regressions:
+    description: Number of regressions found.
+    value: ${{ steps.run.outputs.regressions }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: System libraries for Blender (Linux)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq xvfb libsm6 libice6 libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+
+    - name: Get Blender ${{ inputs.old }} and ${{ inputs.new }}
+      shell: bash
+      run: python "${{ github.action_path }}/tools/get_blender.py" "${{ inputs.old }}" "${{ inputs.new }}"
+
+    - name: Run AddonCanary
+      id: run
+      shell: bash
+      run: |
+        out="${RUNNER_TEMP}/addoncanary"
+        args=(--versions "${{ inputs.old }}" "${{ inputs.new }}" --out "$out" --name report)
+        if [ "${{ inputs.fail-on-regressions }}" = "true" ]; then args+=(--fail-on-regressions); fi
+        if [ -n "${{ inputs.jobs }}" ]; then args+=(--jobs "${{ inputs.jobs }}"); fi
+        run=(python "${{ github.action_path }}/src/addoncanary.py" "${GITHUB_WORKSPACE}/${{ inputs.addon }}" "${args[@]}" ${{ inputs.extra-args }})
+        if [ "$RUNNER_OS" = "Linux" ]; then run=(xvfb-run -a "${run[@]}"); fi
+        set +e
+        "${run[@]}"
+        code=$?
+        set -e
+        echo "report=$out" >> "$GITHUB_OUTPUT"
+        python -I - "$out/report.json" >> "$GITHUB_OUTPUT" <<'PY' || true
+        import json, sys
+        d = json.load(open(sys.argv[1], encoding="utf-8"))
+        print("regressions=%d" % d["summary"]["regressions"])
+        PY
+        # the top of the report (numbers and the table) goes into the job summary
+        if [ -f "$out/report.md" ]; then
+          sed '/^## Found in the code/,$d' "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit $code
+
+    - name: Upload the report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: addoncanary-report
+        path: ${{ runner.temp }}/addoncanary/
+        if-no-files-found: ignore

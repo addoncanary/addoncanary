@@ -1,0 +1,26 @@
+# Copy to .github/workflows/addoncanary.yml in your add-on's repository.
+# On every release (and by hand) it runs each operator of your add-on in Blender 5.3 and in the
+# newest 5.4 alpha, and fails when something that worked in 5.3 breaks in 5.4.
+name: AddonCanary
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  schedule:
+    - cron: "0 6 * * 1"   # every Monday: the daily 5.4 build moves, a new break shows up here first
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the add-on zip
+        run: |
+          # replace with how you build the zip (blender --command extension build, or just zip the folder)
+          zip -r my_addon.zip my_addon -x "*/__pycache__/*"
+      - uses: addoncanary/addoncanary@main
+        with:
+          addon: my_addon.zip
+          old: "5.3"
+          new: "5.4"
