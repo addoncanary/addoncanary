@@ -46,6 +46,29 @@ python src/addoncanary.py my-addon.zip --old "C:/Program Files/Blender Foundatio
 
 Each run uses its own fresh config folder, so your installed add-ons and preferences are never touched.
 
+### Check against the next Blender (5.4 alpha)
+
+A Blender series with no release yet is taken from the [daily builds](https://builder.blender.org/download/daily/) (sha256 checked):
+
+```
+python tools/get_blender.py 5.3 5.4
+python src/addoncanary.py path/to/your-addon.zip --versions 5.3 5.4
+```
+
+The alpha is unpacked as `blender/blender-5.4.0-alpha-<platform>/` (the build hash is in `BUILD.txt`); `python tools/get_blender.py 5.4 --update` replaces it with today's build. A break found there is a break in a Blender that has not shipped: report it to the add-on author, or to Blender if the API change looks unintended.
+
+### Check on every release (GitHub Action)
+
+Put [examples/ci/addoncanary.yml](examples/ci/addoncanary.yml) into `.github/workflows/` of your add-on's repository, change the zip step to how you build yours, and every release (and every Monday) runs each operator in 5.3 and in the newest 5.4 alpha. The job fails when an operator that worked in 5.3 breaks in 5.4; the table is in the job summary and the full report (`.md`, `.html`, `.json`) is an artifact.
+
+```yaml
+      - uses: addoncanary/addoncanary@main
+        with:
+          addon: my_addon.zip     # inputs: old, new, fail-on-regressions, jobs, extra-args
+```
+
+On Linux the runs with a window go through `xvfb`. `--fail-on-regressions` does the same on your own machine (exit code 3).
+
 ## Reading the report
 
 Each run writes three files to `reports/`: `<add-on>-<date>.md` (Markdown, for GitHub and issues), `.html` (the same report as one file that opens in any browser, no internet needed: a switch shows only the regressions, a filter box, error texts and crash stacks fold open under each row) and `.json` (everything, for tools and `--rebuild`).
@@ -131,6 +154,7 @@ The standard scene is enough for many add-ons. Add-ons that need their own works
 | `--jobs N` | Background Blender processes at the same time (default `auto`: half the CPU cores, at most 4). Runs with a window or the simulated mouse and the retries go N at a time too (each its own Blender window). Use `--jobs 1` on a slow machine if runs hit the time limit |
 | `--recipe FILE` / `--recipe none` | Use this recipe / no recipe (default: `recipes/<id>.py` if it exists) |
 | `--no-standard` | Recipe only, skip the standard scene |
+| `--fail-on-regressions` | Exit code 3 when the report has regressions (for CI) |
 | `--out DIR`, `--name NAME` | Where to write the report and under which name |
 | `--expect FILE` | Compare with a hand-made table (see `tests/expected/`) |
 | `--rebuild REPORT.json` | Rebuild the report from an earlier JSON report without running Blender |
