@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-12-10)
 
 - Blender versions with no release yet: `python tools/get_blender.py 5.4` downloads the newest daily alpha build from builder.blender.org (sha256 checked) as `blender/blender-5.4.0-alpha-<platform>/`; `--update` replaces it. `--versions 5.3 5.4` then works like any other pair.
 - A GitHub Action (`uses: addoncanary/addoncanary@main`, `action.yml`) and an example workflow (`examples/ci/addoncanary.yml`): checks an add-on on every release, writes the table into the job summary and attaches the report. `--fail-on-regressions` (exit code 3) for any CI.

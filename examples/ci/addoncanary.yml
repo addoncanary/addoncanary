@@ -19,7 +19,7 @@ jobs:
         run: |
           # replace with how you build the zip (blender --command extension build, or just zip the folder)
           zip -r my_addon.zip my_addon -x "*/__pycache__/*"
-      - uses: addoncanary/addoncanary@main
+      - uses: addoncanary/addoncanary@v0.5.0
         with:
           addon: my_addon.zip
           old: "5.3"

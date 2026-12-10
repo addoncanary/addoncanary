@@ -62,7 +62,7 @@ The alpha is unpacked as `blender/blender-5.4.0-alpha-<platform>/` (the build ha
 Put [examples/ci/addoncanary.yml](examples/ci/addoncanary.yml) into `.github/workflows/` of your add-on's repository, change the zip step to how you build yours, and every release (and every Monday) runs each operator in 5.3 and in the newest 5.4 alpha. The job fails when an operator that worked in 5.3 breaks in 5.4; the table is in the job summary and the full report (`.md`, `.html`, `.json`) is an artifact.
 
 ```yaml
-      - uses: addoncanary/addoncanary@main
+      - uses: addoncanary/addoncanary@v0.5.0
         with:
           addon: my_addon.zip     # inputs: old, new, fail-on-regressions, jobs, extra-args
 ```
