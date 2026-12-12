@@ -42,6 +42,26 @@ class Compare(unittest.TestCase):
         self.assertEqual(ac.refine("broken in both", old, {"status": "CRASH"}), "fails differently")
 
 
+class MissingInput(unittest.TestCase):
+    def r(self, msg):
+        return {"status": "ERROR", "error": msg}
+
+    def test_reads_like_missing_input(self):
+        for msg in ("AttributeError: 'NoneType' object has no attribute 'bones' (a.py:1)",
+                    "IndexError: bpy_prop_collection[index]: index 0 out of range, size 0 (a.py:2)",
+                    "ValueError: Bone not found in rig: ``. (a.py:3)",
+                    "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0) (a.py:4)"):
+            self.assertTrue(ac.looks_like_missing_input(self.r(msg), self.r(msg)), msg)
+
+    def test_api_errors_are_not(self):
+        msg = "AttributeError: 'SequenceEditor' object has no attribute 'sequences' (a.py:5)"
+        self.assertFalse(ac.looks_like_missing_input(self.r(msg), self.r(msg)))
+
+    def test_different_errors_are_not(self):
+        a, b = "AttributeError: 'NoneType' object has no attribute 'x' (a.py:1)", "TypeError: boom (a.py:1)"
+        self.assertFalse(ac.looks_like_missing_input(self.r(a), self.r(b)))
+
+
 class ErrorText(unittest.TestCase):
     def test_short_error(self):
         msg, where = ac.short_error(TB)

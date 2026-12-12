@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- "Broken in both" now says how many of those errors read like missing input: the same error in both versions and a message about a None, an empty name (`''`, ``` `` ```), an empty list or an empty string. They are marked ◌ in the table and counted in the summary ("of them 20 ..."): the operator was probably run without what it needs, not hit by an API change. It is a guess from the message only and nothing is hidden. On CloudRig 20 of 29.
+
 ## 0.5.0 (2026-12-10)
 
 - Blender versions with no release yet: `python tools/get_blender.py 5.4` downloads the newest daily alpha build from builder.blender.org (sha256 checked) as `blender/blender-5.4.0-alpha-<platform>/`; `--update` replaces it. `--versions 5.3 5.4` then works like any other pair.

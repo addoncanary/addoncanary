@@ -632,6 +632,24 @@ def _err_key(r):
     return group(r.get("status")), re.sub(r"0x[0-9A-Fa-f]+|\d+", "#", msg or "")
 
 
+INPUT_PATTERNS = (
+    r"'NoneType' object (has no attribute|is not (iterable|subscriptable))",   # the thing it works on is not there
+    r"(''|``|\"\")",                                                             # an empty name in the message
+    r"index \d+ out of range, size 0",                                            # an empty collection
+    r"JSONDecodeError",                                                          # an empty string where text is read
+)
+
+
+def looks_like_missing_input(old, new):
+    """"Broken in both" with the same error, and the error reads like the operator got nothing to work on
+    (a None, an empty name, an empty list, an empty string): run with default values and no setup, so
+    probably not an API change. A guess from the message only; the report says so."""
+    if _err_key(old) != _err_key(new):
+        return False
+    msg = new.get("error") or ""
+    return bool(msg) and any(re.search(p, msg) for p in INPUT_PATTERNS)
+
+
 def refine(comp, old, new, hint=None):
     """"broken in both", but the new version fails another way, and that way is a removed name (it has
     a 💡 hint) or a crash: shown apart, it is a regression hidden behind an older error. Other
@@ -728,6 +746,8 @@ def build_report(addon, info, versions, runs, expect_path, api=None, scan=None):
                             "compare": refine(compare(sa["status"], sb["status"]), sa, sb, fix_hint(api, sb))}}
         if h:
             row["hint"] = h
+        if row["compare"] == "broken in both" and looks_like_missing_input(a, b):
+            row["missing_input"] = True
         rows.append(row)
     checks = []
     rec_old = (runs[old]["recipe"] or {}).get("steps", {})
@@ -762,6 +782,7 @@ def build_report(addon, info, versions, runs, expect_path, api=None, scan=None):
                     "suspicious": sum(r["compare"] == "suspicious" for r in rows),
                     "broken_in_both": sum(r["compare"] in ("broken in both", "fails differently") for r in rows),
                     "fails_differently": sum(r["compare"] == "fails differently" for r in rows),
+                    "broken_in_both_missing_input": sum(bool(r.get("missing_input")) for r in rows),
                     "regressions_standard_scene_only": sum(r["standard"]["compare"] == "REGRESSION" for r in rows),
                     "regressions_with_hint": sum(r["compare"] == "REGRESSION" and "hint" in r for r in rows),
                     "variants": {"ran": sum(group(x[versions[0]]["status"]) != "warn" for x in variants),
@@ -883,6 +904,7 @@ def print_report(rep, versions):
     say(f"operators: {s['operators']} · regressions: {s['regressions']} · suspicious: {s['suspicious']} · "
         f"broken in both: {s['broken_in_both']}"
         + (f" (fails differently in {new}: {s['fails_differently']})" if s.get("fails_differently") else "")
+        + (f" (look like missing input: {s['broken_in_both_missing_input']})" if s.get("broken_in_both_missing_input") else "")
         + f" · standard scene alone finds: {s['regressions_standard_scene_only']}"
         + (f" · with a fix hint: {s.get('regressions_with_hint', 0)}" if rep.get("hints") else ""))
     for v in versions:
@@ -914,7 +936,7 @@ def print_report(rep, versions):
     say(f"{'operator':<{w}}  {old:<18} {new:<18} {'compare':<14} source / {new} details")
     for r in rep["operators"]:
         detail = note_for(r, new) or note_for(r, old)
-        say(f"{r['op']:<{w}}  {cell(r[old]):<18} {cell(r[new]):<18} {r['compare']:<14} "
+        say(f"{r['op']:<{w}}  {cell(r[old]):<18} {cell(r[new]):<18} {r['compare'] + (' ◌' if r.get('missing_input') else ''):<14} "
             f"[{r[new].get('source') or '-'}] {detail[:110]}")
         if r.get("hint"):
             say(f"{'':<{w}}  💡 {r['hint']}")
@@ -1116,7 +1138,10 @@ def write_markdown(rep, versions, path):
          f"- Suspicious (✅ in {old}, ⚠️ in {new}): {s['suspicious']}",
          f"- Broken in both: {s['broken_in_both']}"
          + (f", of them failing differently in {new}: **{s['fails_differently']}** (a removed name is hit "
-            "before the old error, see the 💡 hints, or Blender crashes)" if s.get("fails_differently") else ""),
+            "before the old error, see the 💡 hints, or Blender crashes)" if s.get("fails_differently") else "")
+         + (f", of them {s['broken_in_both_missing_input']} with an error that reads like missing input (a None, an empty "
+            "name, an empty list): probably the operator was run without what it needs, not an API change (a guess from the "
+            "message, marked ◌ in the table)" if s.get("broken_in_both_missing_input") else ""),
          f"- Regressions the standard scene alone finds (without the recipe): {s['regressions_standard_scene_only']}"]
     if rep.get("hints"):
         L.append(f"- Regressions with a 💡 fix hint: {s.get('regressions_with_hint', 0)} (see Fix hints below)")
@@ -1151,6 +1176,8 @@ def write_markdown(rep, versions, path):
         src = source_text(r, versions)
         comp =(f"**{r['compare']}**" if r["compare"] == "REGRESSION"
                 else f"*{r['compare']}*" if r["compare"] == "fails differently" else r["compare"])
+        if r.get("missing_input"):
+            comp += " ◌"
         L.append(f"| `{r['op']}` | {cell(r[old])} | {cell(r[new])} | {comp} | {md_escape(src)} | "
                  f"{md_escape(note_for(r, new) or note_for(r, old))} | "
                  f"{icon(r['standard'][old])} → {icon(r['standard'][new])} |")

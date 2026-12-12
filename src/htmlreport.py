@@ -239,5 +239,6 @@ def row_html(name, r, versions, ac, how):
     hint = f"<div class=hint>💡 {inline(r['hint'])}</div>" if r.get("hint") else ""
     return (f"<tr class='{cls(comp)}'><td><code>{esc(name)}</code></td>"
             f"<td class=st>{esc(ac.cell(r[old]))}</td><td class=st>{esc(ac.cell(r[new]))}</td>"
-            f"<td class='cmp-{esc(comp.replace(' ', '-'))}'>{esc(comp)}</td><td>{inline(how)}</td>"
+            f"<td class='cmp-{esc(comp.replace(' ', '-'))}'>{esc(comp)}"
+            f"{' <span title=\"the error reads like missing input (a None, an empty name): probably not an API change\">◌</span>' if r.get('missing_input') else ''}</td><td>{inline(how)}</td>"
             f"<td>{esc(note)}{hint}{''.join(folds)}</td></tr>")
